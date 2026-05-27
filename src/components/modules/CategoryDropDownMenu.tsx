@@ -1,0 +1,72 @@
+//@ts-nocheck
+"use client";
+
+import Link from "next/link";
+import { ChevronDown, Menu } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+function CategoryDropDownMenu() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [categoryList, setCategoryList] = useState([]);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const getData = async () => {
+      try {
+        const res = await fetch("/api/categories");
+        const data = await res.json();
+        if (res.status === 200) setCategoryList(data?.categories || []);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    getData();
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative z-50 flex justify-center" ref={dropdownRef}>
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        disabled={!categoryList.length}
+        className="flex items-center gap-2 p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/30 text-sky-600 dark:text-sky-400 hover:bg-sky-600 hover:text-white transition-all duration-300 group shadow-sm hover:shadow-sky-200 dark:hover:shadow-none focus:outline-none cursor-pointer"
+      >
+        <Menu />
+        <span>دسته بندی ها</span>
+        <ChevronDown
+          strokeWidth={1.5}
+          className={`transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+      {isOpen && (
+        <div
+          className="absolute mt-2 min-w-56! px-4 top-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl flex flex-col gap-3 text-center divide-y divide-gray-300 dark:divide-gray-700 animate-in fade-in zoom-in-95 duration-200"
+          dir="rtl"
+        >
+          <div className="flex flex-col dark:text-gray-300 divide-y divide-gray-200 dark:divide-gray-700 ">
+            {categoryList?.map((cat) => (
+              <Link
+                key={cat._id}
+                href={`/filter?category=${cat.slug}`}
+                className="py-4 hover:text-sky-600 transition-colors duration-200"
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default CategoryDropDownMenu;

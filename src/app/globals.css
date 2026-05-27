@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #353535;
+    --foreground: #e8e8e8;
+  }
+}
+
+body {
+  background: var(--foreground);
+  color: var(--background);
+  min-height: 100vh;
+  max-width: 100%;
+  margin: auto;
+  overflow-x: hidden;
+}
+
+input,
+textarea,
+select {
+  padding: 16px;
+  background-color: rgba(209, 213, 220, 0.5);
+  border: none;
+  outline: none;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 16px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #0069a8;
+  border-radius: 16px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #0069a8;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* مثال برای استایل‌دهی به اسکرول‌بار فقط یک عنصر خاص */
+
+/* .my-custom-scrollable-div::-webkit-scrollbar {
+  width: 8px;
+}
+
+.my-custom-scrollable-div::-webkit-scrollbar-track {
+  background: #e0e0e0;
+}
+
+.my-custom-scrollable-div::-webkit-scrollbar-thumb {
+  background-color: #4a90e2;
+  border-radius: 4px;
+} */

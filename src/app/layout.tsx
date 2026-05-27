@@ -1,0 +1,25 @@
+import "./globals.css";
+import vazir from "@/utils/fonts";
+import { Toaster } from "react-hot-toast";
+import { ThemeProvider } from "@/context/ThemeContext";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "فروشگاه اینترنتی",
+  description: "پروژه فروشگاه اینترنتی توسعه داده شده توسط nextjs",
+};
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
+      <body className={`${vazir.className} antialiased dark:bg-gray-700!`}>
+        <ThemeProvider>{children}</ThemeProvider>
+        <Toaster />
+      </body>
+    </html>
+  );
+}

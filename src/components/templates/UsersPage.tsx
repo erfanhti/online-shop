@@ -1,0 +1,148 @@
+//@ts-nocheck
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import ConfirmModal from "../modules/ConfirmModal";
+import EditUserModal from "../modules/EditUserModal";
+import { e2p } from "@/utils/replaceNumbers";
+import Pagination from "../modules/Pagination";
+import DeleteButton from "../elements/DeleteButton";
+
+function UsersPage({ users, currentPage, totalPages, totalUsers }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const deleteUserHandler = (id) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("deleteId", id);
+    router.replace(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    });
+  };
+
+  const editUserHandler = (id) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("editUserId", id);
+    router.replace(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    });
+  };
+
+  return (
+    <div className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-800">
+      <div className="flex items-center justify-between mb-8">
+        <h2 className="text-xl font-bold text-gray-800 dark:text-gray-300 flex items-center gap-3">
+          <span className="w-2 h-8 bg-sky-500 rounded-full"></span>
+          لیست کاربران
+        </h2>
+        <span className="text-sm text-gray-500 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 px-4 py-2 rounded-lg border border-gray-100 dark:border-gray-700">
+          تعداد کل: {e2p(totalUsers) || 0} نفر
+        </span>
+      </div>
+
+      <div className="overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-md">
+        <table className="w-full text-md text-right text-gray-600 dark:text-gray-300">
+          <thead className="bg-gray-200/70 text-gray-800 dark:bg-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">
+            <tr className=" text-gray-500 dark:text-gray-300 text-sm [&_th]:px-4 [&_th]:py-5 [&_th]:font-semibold [&_th]:text-center">
+              <th className="w-12">#</th>
+              <th>نام کاربر</th>
+              <th>ایمیل</th>
+              <th>تاریخ ثبت‌نام</th>
+              <th>نقش</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+            {users?.map((user, index) => (
+              <tr
+                key={user._id}
+                className="hover:bg-blue-50/40 dark:hover:bg-gray-600/30 transition-colors duration-200 [&_td]:px-4 [&_td]:py-4 [&_td]:text-center whitespace-nowrap"
+              >
+                <td>
+                  <div className="font-medium text-gray-800 dark:text-gray-300">
+                    {e2p(index + 1 + (currentPage - 1) * 10)}
+                  </div>
+                </td>
+                <td>
+                  <div className="font-medium text-gray-800 dark:text-gray-300">
+                    {user.name}
+                  </div>
+                </td>
+                <td>
+                  <div className="text-gray-600 dark:text-gray-300 text-sm dir-ltr inline-block">
+                    {user.email}
+                  </div>
+                </td>
+                <td>
+                  <div className="text-gray-600 text-sm dark:text-gray-400">
+                    {new Date(user.createdAt).toLocaleDateString("fa-IR")}
+                  </div>
+                </td>
+                <td>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      user.role === "ADMIN"
+                        ? "bg-sky-100 text-sky-700 dark:bg-sky-700/60 dark:text-sky-300"
+                        : "bg-emerald-100 text-emerald-700  dark:bg-emerald-700/60 dark:text-emerald-300"
+                    }`}
+                  >
+                    {user.role === "ADMIN" ? "مدیر کل (ادمین)" : "کاربر عادی"}
+                  </span>
+                </td>
+                <td>
+                  <div className="flex items-center justify-center gap-2 [&_button]:cursor-pointer">
+                    {/* دکمه ویرایش */}
+                    <button
+                      onClick={() => editUserHandler(user._id)}
+                      className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
+                      title="ویرایش"
+                    >
+                      <svg
+                        className="w-6 h-6"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        />
+                      </svg>
+                    </button>
+                    {/* دکمه حذف */}
+
+                    <DeleteButton
+                      deleteHandler={deleteUserHandler}
+                      item={user}
+                    />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {(!users || users.length === 0) && (
+          <div className="py-20 text-center text-gray-400">
+            هیچ کاربری برای نمایش یافت نشد.
+          </div>
+        )}
+      </div>
+      <Pagination currentPage={currentPage} totalPages={totalPages} />
+      {users && (
+        <>
+          {searchParams.get("editUserId") && (
+            <EditUserModal users={users} key={searchParams.get("editUserId")} />
+          )}
+
+          <ConfirmModal actionType="user" />
+        </>
+      )}
+    </div>
+  );
+}
+
+export default UsersPage;

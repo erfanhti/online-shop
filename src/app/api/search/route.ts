@@ -1,0 +1,23 @@
+//@ts-nocheck
+import Product from "@/models/Product";
+import connectDB from "@/utils/connectDB";
+import { NextResponse } from "next/server";
+
+export async function GET(req) {
+  try {
+    await connectDB();
+
+    const { searchParams } = new URL(req.url);
+    const query = searchParams.get("search") || "";
+
+    if (!query) return NextResponse.json([]);
+
+    const products = await Product.find({
+      name: { $regex: query, $options: "i" },
+    }).select(["name", "finalPrice", "price", "images", "discount"]);
+
+    return NextResponse.json({ products, status: 200 });
+  } catch (error) {
+    NextResponse.json({ error: "خطا در جستجو", status: 500 });
+  }
+}
