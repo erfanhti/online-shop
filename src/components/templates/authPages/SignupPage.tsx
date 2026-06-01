@@ -1,65 +1,45 @@
 //@ts-nocheck
 "use client";
 
-import Link from "next/link";
-import { e2p } from "@/utils/replaceNumbers";
-import { useActionState } from "react";
-import { signinSchema } from "@/lib/validation";
-import { signIn } from "next-auth/react";
+import { useActionState, useEffect } from "react";
+import { signupHandler } from "@/actions/authAction";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { ThemeContext } from "@/context/ThemeContext";
-import InputError from "../elements/InputError";
+import Link from "next/link";
+import { e2p } from "@/utils/replaceNumbers";
+import InputError from "../../elements/InputError";
 
-function SigninPage() {
-  const [state, formAction, isPending] = useActionState(signinHandler, null);
+function SignupPage() {
+  const [state, formAction, isPending] = useActionState(signupHandler, null);
   const router = useRouter();
 
-  async function signinHandler(previousState, formData) {
-    const form = Object.fromEntries(formData.entries());
+  useEffect(() => {
+    if (!state) return;
 
-    const validateFields = signinSchema.safeParse(form);
-
-    if (!validateFields.success) {
-      return {
-        errors: validateFields.error.flatten().fieldErrors,
-        message: "لطفا خطاهای مشخص شده را اصلاح کنید",
-      };
-    }
-
-    try {
-      const res = await signIn("credentials", {
-        email: form.email,
-        password: form.password,
-        redirect: false,
-      });
-
-      if (!res.error) {
-        toast.success("با موفقیت وارد حساب کاربری خود شدید", {
-          duration: 1500,
-        });
-        setTimeout(() => router.replace("/"), 1500);
-        return {
-          success: true,
-          message: "با موفقیت وارد حساب کاربری خود شدید",
-        };
-      } else if (res.error) {
-        toast.error(res.error, { duration: 2000 });
-        return { success: false, error: res.error };
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error("مشکلی در سمت سرور رخ داده است");
-    }
-  }
+    if (state.success === true) {
+      toast.success(state.message, { duration: 1500 });
+      const timer = setTimeout(() => router.push("/signin"), 1600);
+      return () => clearTimeout(timer);
+    } else if (state.success === false) toast.error(state.message);
+  }, [state, router]);
 
   return (
     <div className="flex flex-col items-center p-14 gap-5 max-w-lg w-full shadow-xl rounded-4xl bg-gray-50 dark:bg-gray-800">
-      <h2 className="text-4xl font-bold text-sky-600">فرم ورود </h2>
+      <h2 className="text-4xl font-bold text-sky-600">فرم ثبت نام</h2>
       <form
         action={formAction}
         className="flex flex-col gap-2 min-w-full max-w-xl [&_input]:bg-gray-300/50 [&_input]:p-3 [&_input]:rounded-lg [&_input]:focus:outline-none [&_input]:dark:bg-gray-600! [&_input]:dark:text-gray-300! [&_input]:focus:ring-1 [&_input]:focus:ring-sky-600 [&_input]:transition-all [&_input]:duration-300"
       >
+        <label htmlFor="name" className="dark:text-gray-300">
+          نام
+        </label>
+        <input
+          type="text"
+          name="name"
+          id="name"
+          placeholder="نام خود را وارد کنید"
+        />
+        <p>{state?.errors?.name && <InputError error={state.errors.name} />}</p>
         <label htmlFor="email" className="dark:text-gray-300">
           ایمیل
         </label>
@@ -93,25 +73,25 @@ function SigninPage() {
         >
           {isPending ? (
             <>
-              <span>در حال ورود</span>
+              <span>در حال ثبت نام</span>
               <span className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full animate-spin mr-2"></span>
             </>
           ) : (
-            "ورود"
+            "ثبت نام"
           )}
         </button>
       </form>
       <p className="mt-4 text-center dark:text-gray-300">
-        حساب کاربری ندارید؟{" "}
+        قبلا ثبت نام کرده‌اید؟{" "}
         <Link
           className="text-sky-600 underline hover:text-sky-70 transition"
-          href="/signup"
+          href="/signin"
         >
-          ثبت نام
+          ورود
         </Link>
       </p>
     </div>
   );
 }
 
-export default SigninPage;
+export default SignupPage;

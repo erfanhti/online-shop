@@ -4,12 +4,12 @@
 import { addCategory, deleteCategory } from "@/actions/createCategoryAction";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect } from "react";
-import InputError from "../elements/InputError";
-import ConfirmModal from "../modules/ConfirmModal";
+import InputError from "@/components/elements/InputError";
+import ConfirmModal from "@/components/modules/modals/ConfirmModal";
 import { e2p } from "@/utils/replaceNumbers";
 import toast from "react-hot-toast";
-import Pagination from "../modules/Pagination";
-import DeleteButton from "../elements/DeleteButton";
+import Pagination from "@/components/modules/Pagination";
+import DeleteButton from "@/components/elements/DeleteButton";
 
 function CategoryPage({
   categoryList,

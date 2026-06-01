@@ -1,6 +1,6 @@
 //@ts-nocheck
 
-import CategoryChart from "../charts/CategoryChart";
+import CategoryPieChart from "@/components/charts/CategoryChart";
 import { e2p } from "@/utils/replaceNumbers";
 import { Boxes, FolderTree, ShieldCheck, Users } from "lucide-react";
 
@@ -41,7 +41,7 @@ const DashboardPage = ({ categoryData, totalUsers, totalAdmins }) => {
         </div>
 
         <div className="lg:col-span-1">
-          <CategoryChart data={categoryData} />
+          <CategoryPieChart data={categoryData} />
         </div>
       </div>
     </div>

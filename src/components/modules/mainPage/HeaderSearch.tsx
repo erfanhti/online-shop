@@ -64,7 +64,7 @@ export default function HeaderSearch() {
   return (
     <div
       ref={searchRef}
-      className="hidden md:flex flex-1 max-w-xl relative group z-50"
+      className="hidden md:flex flex-1 relative group z-50"
     >
       {/* آیکون سرچ */}
       <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none dark:text-gray-300">

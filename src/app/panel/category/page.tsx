@@ -1,6 +1,6 @@
 //@ts-nocheck
 
-import CategoryPage from "@/components/templates/CategoryPage";
+import CategoryPage from "@/components/templates/adminPanelPages/CategoryPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import connectDB from "@/utils/connectDB";

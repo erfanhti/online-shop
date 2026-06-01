@@ -35,6 +35,7 @@ const productSchema = new Schema(
     }, //موجودی در انبار
     sku: { type: Number, unique: true }, //کد محصول
     //بخش امتیاز دهی به محصول
+    numReviews: { type: Number, default: 0 },
     rating: { type: Number, default: 0 },
     // قسمت کمکی برای نمایش یا عدم نمایش محصول
     isActive: { type: Boolean, required: [true, "انتخاب وضعیت الزامی است"] },

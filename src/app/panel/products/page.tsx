@@ -1,7 +1,7 @@
 //@ts-nocheck
 
 import ErrorPage from "@/components/templates/ErrorPage";
-import ProductsPage from "@/components/templates/ProductsPage";
+import ProductsPage from "@/components/templates/adminPanelPages/ProductsPage";
 import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";

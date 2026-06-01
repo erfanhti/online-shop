@@ -3,14 +3,14 @@
 
 import { e2p, sp } from "@/utils/replaceNumbers";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import FilterSection from "../modules/FilterSection";
-import StatsCard from "../modules/StatsCard";
-import ConfirmModal from "../modules/ConfirmModal";
+import FilterSection from "@/components/modules/adminPanel/FilterSection";
+import StatsCard from "@/components/modules/adminPanel/StatsCard";
+import ConfirmModal from "@/components/modules/modals/ConfirmModal";
 import Link from "next/link";
-import SearchInput from "../modules/SearchInput";
-import HighlightText from "../elements/HighlightText";
-import Pagination from "../modules/Pagination";
-import DeleteButton from "../elements/DeleteButton";
+import SearchInput from "@/components/modules/adminPanel/SearchInput";
+import HighlightText from "@/components/elements/HighlightText";
+import Pagination from "@/components/modules/Pagination";
+import DeleteButton from "@/components/elements/DeleteButton";
 
 function ProductsPage({
   productList,

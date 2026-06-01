@@ -1,7 +1,7 @@
 //@ts-nocheck
 
 import Product from "@/models/Product";
-import HomePage from "@/components/templates/HomePage";
+import HomePage from "@/components/templates/mainPages/HomePage";
 import connectDB from "@/utils/connectDB";
 import ErrorPage from "@/components/templates/ErrorPage";
 
@@ -32,7 +32,7 @@ export default async function Home({ searchParams }) {
       </>
     );
   } catch (error) {
-    console.log(error);
+    console.error("Database error:", error);
     return (
       <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
     );

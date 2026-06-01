@@ -1,6 +1,6 @@
 //@ts-nocheck
 
-import DashboardPage from "@/components/templates/DashboardPage";
+import DashboardPage from "@/components/templates/adminPanelPages/DashboardPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Product from "@/models/Product";
 import User_Shop from "@/models/User";

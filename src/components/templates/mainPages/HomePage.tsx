@@ -1,10 +1,10 @@
 //@ts-nocheck
-import AddToCartButton from "@/components/modules/AddToCartButton";
+import AddToCartButton from "@/components/modules/mainPage/AddToCartButton";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import { DollarSign, Image, TrendingUp } from "lucide-react";
 import Link from "next/link";
-import Pagination from "../modules/Pagination";
-import ProductCard from "../elements/ProductCard";
+import Pagination from "../../modules/Pagination";
+import ProductCard from "../../modules/mainPage/ProductCard";
 
 function HomePage({ products, totalPages, currentPage }) {
   return (

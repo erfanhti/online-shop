@@ -2,11 +2,11 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import ConfirmModal from "../modules/ConfirmModal";
-import EditUserModal from "../modules/EditUserModal";
+import ConfirmModal from "@/components/modules/modals/ConfirmModal";
+import EditUserModal from "@/components/modules/modals/EditUserModal";
 import { e2p } from "@/utils/replaceNumbers";
-import Pagination from "../modules/Pagination";
-import DeleteButton from "../elements/DeleteButton";
+import Pagination from "@/components/modules/Pagination";
+import DeleteButton from "@/components/elements/DeleteButton";
 
 function UsersPage({ users, currentPage, totalPages, totalUsers }) {
   const router = useRouter();

@@ -2,7 +2,7 @@
 
 import connectDB from "@/utils/connectDB";
 import User_Shop from "@/models/User";
-import UsersPage from "@/components/templates/UsersPage";
+import UsersPage from "@/components/templates/adminPanelPages/UsersPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 
 async function Users({ searchParams }) {

@@ -1,9 +1,9 @@
 //@ts-nocheck
 "use client";
 
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useCallback } from "react";
-import PriceFilter from "../elements/PriceFilter";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import PriceFilter from "@/components/elements/PriceFilter";
 
 function FilterSection({ categoryList }) {
   const router = useRouter();

@@ -28,7 +28,7 @@ export default function ProductActionSidebar({ product, initialInCart }) {
   };
 
   return (
-    <div className="sticky top-24 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm flex flex-col gap-6">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm flex flex-col gap-6">
       {/* بخش قیمت */}
       <div className="flex justify-between items-center pb-4 border-b border-gray-100 dark:border-gray-800">
         <span className="text-gray-500 dark:text-gray-400 text-sm">

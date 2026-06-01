@@ -1,7 +1,7 @@
 //@ts-nocheck
 
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import CartPage from "@/components/templates/CartPage";
+import CartPage from "@/components/templates/mainPages/CartPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import connectDB from "@/utils/connectDB";
 import { getServerSession } from "next-auth";

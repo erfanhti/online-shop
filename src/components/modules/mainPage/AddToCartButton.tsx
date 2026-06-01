@@ -32,7 +32,6 @@ function AddToCartButton({ productId, setIsInCart, stock }) {
           toast.success(result.message);
         }
       } catch (error) {
-        setCartCount((prev) => prev - 1);
         toast.error("خطا در افزودن محصول به سبد خرید");
         console.log("خطا در افزودن محصول به سبد خرید", error);
       }

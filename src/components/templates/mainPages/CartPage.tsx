@@ -193,7 +193,7 @@ export default function CartPage({ cartData }) {
           ))}
         </div>
         <div className="w-full lg:w-87.5">
-          <div className="sticky p-6 border border-gray-200 dark:border-gray-900 shadow-sm top-24 bg-white dark:bg-gray-900 rounded-2xl">
+          <div className="sticky top-38 p-6 border border-gray-200 dark:border-gray-900 shadow-sm bg-white dark:bg-gray-900 rounded-2xl">
             <h3 className="mb-6 text-xl font-bold dark:text-gray-300">
               خلاصه سفارش
             </h3>

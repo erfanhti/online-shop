@@ -1,6 +1,6 @@
 //@ts-nocheck
 
-import EditProductPage from "@/components/templates/EditProductPage";
+import EditProductPage from "@/components/templates/adminPanelPages/EditProductPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import Product from "@/models/Product";

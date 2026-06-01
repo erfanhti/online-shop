@@ -1,0 +1,53 @@
+//@ts-nocheck
+
+"use server";
+import mongoose from "mongoose";
+import Review from "@/models/Review";
+import Product from "@/models/Product";
+import connectDB from "@/utils/connectDB";
+import { revalidatePath } from "next/cache";
+
+export async function submitReview(productId, userId, rating, comment) {
+  try {
+    await connectDB();
+
+    await Review.create({ product: productId, user: userId, rating, comment });
+
+    // ۲. محاسبه مجدد و سریع میانگین فقط برای همین محصول
+    const stats = await Review.aggregate([
+      { $match: { product: new mongoose.Types.ObjectId(productId) } },
+      {
+        $group: {
+          _id: "$product",
+          numReviews: { $sum: 1 },
+          avgRating: { $avg: "$rating" },
+        },
+      },
+    ]);
+
+    // ۳. به‌روزرسانی فیلدهای میانگین و تعداد در محصول
+    if (stats.length > 0) {
+      await Product.findByIdAndUpdate(productId, {
+        numReviews: stats[0].numReviews,
+        rating: Math.round(stats[0].avgRating * 10) / 10, // گرد کردن یک رقم اعشار
+      });
+    }
+
+    // ۴. رفرش کردن کش صفحه محصول برای نمایش تغییرات
+    revalidatePath(`/product/${productId}`);
+
+    return { success: true, message: "امتیاز شما با موفقیت ثبت شد." };
+  } catch (error) {
+    // خطای ۱۱۰۰۰ مربوط به Unique Index است (جلوگیری از رأی تکراری)
+    if (error.code === 11000) {
+      return {
+        success: false,
+        message: "شما قبلاً برای این محصول امتیاز ثبت کرده‌اید.",
+      };
+    }
+    return {
+      success: false,
+      message: "خطایی در ثبت امتیاز رخ داد. لطفاً دوباره تلاش کنید.",
+    };
+  }
+}
