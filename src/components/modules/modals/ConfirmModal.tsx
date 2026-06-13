@@ -8,6 +8,7 @@ import deleteProductAction from "@/actions/deleteProductAction";
 import deleteUserAction from "@/actions/deleteUserAction";
 import deleteCategoryAction from "@/actions/deleteCategoryAction";
 import toast from "react-hot-toast";
+import { deleteCoupon } from "@/actions/couponActions";
 
 const ConfirmModal = ({ actionType }) => {
   const router = useRouter();
@@ -60,6 +61,17 @@ const ConfirmModal = ({ actionType }) => {
           toast.error(result.message, { duration: 3000 });
         }
       }
+
+      if (actionType === "coupon") {
+        const result = await deleteCoupon(deleteId);
+
+        if (result.success) {
+          toast.success(result.message, { duration: 2000 });
+          closeModal();
+        } else {
+          toast.error(result.message, { duration: 3000 });
+        }
+      }
     });
   };
 
@@ -82,6 +94,8 @@ const ConfirmModal = ({ actionType }) => {
             "آیا از حذف این دسته بندی اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
           {actionType === "user" &&
             "آیا از حذف این کاربر اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
+          {actionType === "coupon" &&
+            "آیا از حذف این کد تخفیف اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
         </p>
 
         <div className="flex gap-3">

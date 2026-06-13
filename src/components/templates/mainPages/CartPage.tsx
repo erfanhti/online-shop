@@ -109,7 +109,10 @@ export default function CartPage({ cartData }) {
               key={item._id}
               className="relative flex flex-col items-center justify-between p-4 transition border border-gray-200 dark:border-gray-900 bg-white dark:bg-gray-900 shadow-sm md:flex-row rounded-2xl hover:shadow-md"
             >
-              <div className="flex items-center gap-4 w-full md:w-auto dark:text-gray-300">
+              <Link
+                href={`/product/${item.productId._id}`}
+                className="flex items-center gap-4 w-full md:w-auto dark:text-gray-300"
+              >
                 <Image size={128} strokeWidth={1.5} className="text-gray-400" />
                 <div className="flex flex-col gap-2">
                   <h3 className="text-xl font-semibold dark:text-gray-300">
@@ -131,7 +134,7 @@ export default function CartPage({ cartData }) {
                     )}
                   </div>
                 </div>
-              </div>
+              </Link>
 
               <div className="flex items-center justify-between w-full mt-4 md:mt-0 md:w-auto md:gap-10">
                 <div className="flex items-center bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-none">
@@ -213,13 +216,15 @@ export default function CartPage({ cartData }) {
               <span className="text-sm font-bold dark:text-gray-400">
                 مبلغ قابل پرداخت:
               </span>
-              <span className="text-lg font-bold text-blue-500">
+              <span className="text-lg font-bold text-green-600">
                 {sp(totalPrice)} تومان
               </span>
             </div>
-            <button className="w-full py-4 text-lg font-bold text-white transition-all duration-300 bg-sky-700 rounded-xl hover:bg-sky-600 hover:shadow-lg cursor-pointer">
-              تایید و ادامه پرداخت
-            </button>
+            <Link href="/checkout">
+              <button className="w-full py-4 text-lg font-bold text-white transition-all duration-300 bg-sky-700 rounded-xl hover:bg-sky-600 hover:shadow-lg cursor-pointer">
+                تایید و ادامه پرداخت
+              </button>
+            </Link>
           </div>
         </div>
       </div>

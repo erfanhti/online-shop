@@ -1,0 +1,202 @@
+//@ts-nocheck
+"use client";
+
+import { createCoupon, deleteCoupon } from "@/actions/couponActions";
+import { useActionState, useEffect, useState } from "react";
+import { e2p, sp } from "@/utils/replaceNumbers";
+import toast from "react-hot-toast";
+import InputError from "@/components/elements/InputError";
+import { usePathname, useRouter } from "next/navigation";
+import DeleteButton from "@/components/elements/DeleteButton";
+import ConfirmModal from "@/components/modules/modals/ConfirmModal";
+
+export default function CouponsPage({ coupons: initialCoupons }) {
+  const [coupons, setCoupons] = useState(initialCoupons);
+  const [state, formAction, isPending] = useActionState(createCoupon, {});
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (state.success === true) {
+      toast.success(state.message, { duration: 2000 });
+    } else if (state.success === false || state.errors) {
+      if (!state.existCoupon)
+        toast.error(state.message || "خطایی رخ داد", { duration: 2000 });
+    }
+  }, [state]);
+
+  const deleteCouponHandler = (id) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("deleteId", id);
+    router.replace(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    });
+  };
+
+  const isExpired = (c) => c.expiresAt && new Date(c.expiresAt) < new Date();
+  const isExhausted = (c) => c.maxUse && c.used >= c.maxUse;
+  const isValid = (c) => c.isActive && !isExpired(c) && !isExhausted(c);
+
+  return (
+    <div className="flex flex-col lg:flex-row gap-8 bg-gray-50 dark:bg-gray-700">
+      {/* فرم ساخت کوپن */}
+      <div className="w-full lg:w-1/3">
+        <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg">
+          <h2 className="text-lg font-bold text-gray-800 dark:text-gray-300 mb-6 flex items-center gap-2">
+            <span className="w-2 h-7 bg-sky-500 rounded-full"></span>
+            ایجاد کد تخفیف جدید
+          </h2>
+          <form action={formAction} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                کد تخفیف
+              </label>
+              <input
+                type="text"
+                name="code"
+                placeholder="مثلاً: SUMMER20"
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-600! dark:text-gray-300!"
+              />
+              <InputError error={state?.errors?.code} />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                درصد تخفیف
+              </label>
+              <input
+                type="number"
+                name="percent"
+                min="1"
+                max="100"
+                placeholder="مثلاً: 20"
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-600! dark:text-gray-300!"
+              />
+              <InputError error={state?.errors?.percent} />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                حداکثر استفاده (اختیاری)
+              </label>
+              <input
+                type="number"
+                name="maxUse"
+                min="1"
+                placeholder="بدون محدودیت"
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-600! dark:text-gray-300!"
+              />
+              <InputError error={state?.errors?.maxUse} />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                تاریخ انقضا (اختیاری)
+              </label>
+              <input
+                type="date"
+                name="expiresAt"
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-600! dark:text-gray-300!"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isPending}
+              className="w-full bg-sky-700 hover:bg-sky-600 disabled:bg-gray-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg active:scale-95 flex items-center justify-center cursor-pointer"
+            >
+              {isPending ? (
+                <>
+                  <span>در حال ذخیره‌سازی</span>
+                  <span className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin mr-2"></span>
+                </>
+              ) : (
+                "ثبت کد تخفیف"
+              )}
+            </button>
+
+            {state.existCoupon && (
+              <p className="text-md text-center text-red-500 bg-red-50 p-2 rounded-lg border border-red-100">
+                {state.message}
+              </p>
+            )}
+          </form>
+        </div>
+      </div>
+
+      {/* لیست کوپن‌ها */}
+      <div className="w-full lg:w-2/3">
+        <div className="bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg overflow-hidden">
+          <div className="p-6 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800">
+            <h2 className="text-lg font-bold text-gray-800 dark:text-gray-300 mb-1 flex items-center gap-2">
+              <span className="w-2 h-7 bg-sky-500 rounded-full"></span>
+              لیست کدهای تخفیف
+            </h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              مدیریت و حذف کدهای تخفیف موجود
+            </p>
+          </div>
+
+          <div className="divide-y divide-gray-100 dark:divide-gray-700">
+            {initialCoupons?.length < 1 ? (
+              <div className="p-10 text-center">
+                <p className="text-gray-400 dark:text-gray-300 italic">
+                  هنوز هیچ کد تخفیفی ایجاد نشده است!
+                </p>
+              </div>
+            ) : (
+              initialCoupons?.map((coupon, index) => (
+                <div
+                  key={coupon._id}
+                  className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/70 transition-colors group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-sky-50 dark:bg-gray-700 text-sky-600 dark:text-gray-300 rounded-lg flex items-center justify-center font-bold text-md">
+                      {e2p(index + 1)}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="text-gray-700 dark:text-gray-300 font-bold font-mono tracking-wider">
+                          {coupon.code}
+                        </p>
+                        <span
+                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                            isValid(coupon)
+                              ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
+                              : "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400"
+                          }`}
+                        >
+                          {isValid(coupon)
+                            ? "فعال"
+                            : isExpired(coupon)
+                              ? "منقضی"
+                              : "تمام‌شده"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                        {e2p(coupon.percent)}٪ تخفیف
+                        {coupon.maxUse
+                          ? ` · حداکثر ${e2p(coupon.maxUse)} بار`
+                          : ""}
+                        {" · "}استفاده شده: {e2p(coupon.used)} بار
+                        {coupon.expiresAt
+                          ? ` · انقضا: ${new Date(coupon.expiresAt).toLocaleDateString("fa-IR")}`
+                          : ""}
+                      </p>
+                    </div>
+                  </div>
+
+                  <DeleteButton
+                    deleteHandler={deleteCouponHandler}
+                    item={coupon}
+                  />
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+      {initialCoupons && <ConfirmModal actionType="coupon" />}
+    </div>
+  );
+}

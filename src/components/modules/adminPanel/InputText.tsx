@@ -55,7 +55,12 @@ function InputText({
           <label htmlFor={id} className="text-sm dark:text-gray-300 ">
             {label}
           </label>
-          <select name="category" id={id} defaultValue={defaultValue || ""} className="dark:bg-gray-600! dark:text-gray-300!">
+          <select
+            name="category"
+            id={id}
+            defaultValue={defaultValue || ""}
+            className="dark:bg-gray-600! dark:text-gray-300!"
+          >
             <option value="">انتخاب دسته بندی</option>
             {categoryList?.map((i) => (
               <option key={i._id} value={i._id}>
@@ -71,10 +76,15 @@ function InputText({
           <label htmlFor={id} className="text-sm dark:text-gray-300">
             {label}
           </label>
-          <select name={name} id={id} defaultValue={defaultValue || ""} className="dark:bg-gray-600! dark:text-gray-300!">
+          <select
+            name={name}
+            id={id}
+            defaultValue={defaultValue ?? ""}
+            className="dark:bg-gray-600! dark:text-gray-300!"
+          >
             <option value="">انتخاب وضعیت</option>
-            <option value={true}>فعال</option>
-            <option value={false}>غیر فعال</option>
+            <option value="true">فعال</option>
+            <option value="false">غیر فعال</option>
           </select>
         </div>
       )}

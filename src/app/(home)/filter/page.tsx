@@ -18,6 +18,7 @@ async function Filter({ searchParams }) {
     minPrice,
     maxPrice,
     page,
+    sort,
   } = await searchParams;
 
   try {
@@ -27,7 +28,7 @@ async function Filter({ searchParams }) {
     const limit = 15;
     const skip = (currentPage - 1) * limit;
 
-    let query = {};
+    let query = { isActive: true };
 
     if (category) query.category = category;
     if (isActive) query.isActive = isActive === "true";
@@ -41,9 +42,17 @@ async function Filter({ searchParams }) {
       if (minPrice) query.price.$gte = +minPrice;
       if (maxPrice) query.price.$lte = +maxPrice;
     }
+    let sortQuery = { createdAt: -1 };
+    if (sort === "price_desc") sortQuery = { price: -1 };
+    if (sort === "price_asc") sortQuery = { price: 1 };
+    if (sort === "discount_desc") sortQuery = { discount: -1 };
 
     const [paginatedProducts, totalCount, categoryList] = await Promise.all([
-      Product.find(query).populate("category").skip(skip).limit(limit),
+      Product.find(query)
+        .sort(sortQuery)
+        .populate("category")
+        .skip(skip)
+        .limit(limit),
 
       Product.countDocuments(query),
 
@@ -59,6 +68,7 @@ async function Filter({ searchParams }) {
           categoryList={serialize(categoryList)}
           totalPages={totalPages}
           currentPage={currentPage}
+          totalCount={totalCount}
         />
       </div>
     );

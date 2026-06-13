@@ -13,6 +13,8 @@ import {
   LogOut,
   Menu,
   X,
+  Percent,
+  ShoppingBag,
 } from "lucide-react";
 import ThemeHandler from "../elements/ThemeHandler";
 import { useState } from "react";
@@ -141,6 +143,24 @@ function Layout({ children }: { children: React.ReactNode }) {
             >
               <Users className="w-5 h-5" />
               لیست کاربرها
+            </Link>
+
+            <Link
+              href="/panel/orders"
+              onClick={closeMenu}
+              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass("/panel/orders")}`}
+            >
+              <ShoppingBag className="w-5 h-5" />
+              مدیریت سفارشات
+            </Link>
+
+            <Link
+              href="/panel/coupons"
+              onClick={closeMenu}
+              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass("/panel/coupons")}`}
+            >
+              <Percent className="w-5 h-5" />
+              مدیریت کد های تخفیف
             </Link>
           </nav>
 

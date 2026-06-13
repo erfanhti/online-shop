@@ -40,7 +40,7 @@ export default function AddToWishlistButton({
     <button
       onClick={handleToggle}
       disabled={isPending}
-      className={`p-3 rounded-xl border transition-all duration-300 flex items-center justify-center gap-2 font-medium w-full md:w-auto cursor-pointer ${
+      className={`p-3 rounded-xl border transition-all duration-300 flex items-center justify-center gap-2 font-medium w-fit md:w-auto cursor-pointer ${
         isFavorite
           ? "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400"
           : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800"

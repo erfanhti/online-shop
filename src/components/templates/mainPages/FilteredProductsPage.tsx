@@ -7,21 +7,24 @@ import ProductCard from "@/components/modules/mainPage/ProductCard";
 import Pagination from "@/components/modules/Pagination";
 import { Filter, Search } from "lucide-react";
 import SidebarFiltersSection from "@/components/modules/mainPage/SidebarFiltersSection";
+import TopFilterSection from "@/components/modules/mainPage/TopFilterSection";
 
 function FilteredProductsPage({
   productList,
   categoryList,
   totalPages,
   currentPage,
+  totalCount,
 }) {
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   return (
     <div>
       {/* موبایل فیلتر هدر */}
-      <div className="md:hidden sticky top-0 z-40 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex justify-between items-center">
-        <h1 className="text-base font-bold dark:text-white">
-          محصولات
+      <div className="md:hidden sticky top-0 z-40 rounded-xl bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3  flex justify-between items-center">
+        <h1 className="text-base font-bold dark:text-white flex items-center gap-2">
+          <Filter size={20} />
+          فیلترها
         </h1>
         <button
           onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)}
@@ -47,16 +50,16 @@ function FilteredProductsPage({
 
       {/* محتوای اصلی */}
       <div className="max-w-full ">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 ">
           {/* Sidebar - فیلترها */}
           <aside
             className={`md:col-span-3 ${
-              isMobileFilterOpen ? "block mb-6" : "hidden md:block"
+              isMobileFilterOpen ? "block " : "hidden md:block"
             }`}
           >
-            <div className="sticky top-38 bg-white dark:bg-gray-800 rounded-2xl shadow-sm md:shadow-md overflow-hidden border border-gray-100 dark:border-gray-700">
+            <div className="max-md:mt-2 sticky top-38 bg-white dark:bg-gray-800 rounded-2xl shadow-sm md:shadow-md overflow-hidden border border-gray-50 dark:border-gray-700">
               {/* هدر فیلتر */}
-              <div className="bg-sky-700 px-4 py-3">
+              <div className="bg-sky-700 px-4 py-3.5">
                 <h3 className="text-white font-bold text-sm md:text-base flex items-center gap-2">
                   <Filter />
                   فیلترها
@@ -72,10 +75,11 @@ function FilteredProductsPage({
 
           {/* محتوای اصلی - محصولات */}
           <main className="md:col-span-9">
-            <div>
-              <h2 className="text-3xl font-bold dark:text-gray-300 mb-4 pr-2">
+            <div className=" flex justify-between items-center my-4">
+              <h2 className="max-lg:hidden text-3xl font-bold dark:text-gray-300 pr-2">
                 محصولات
               </h2>
+              <TopFilterSection totalCount={totalCount} />
             </div>
 
             {/* شبکه محصولات */}

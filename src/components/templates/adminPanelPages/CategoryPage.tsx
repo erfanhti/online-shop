@@ -131,7 +131,10 @@ function CategoryPage({
             )}
           </div>
         </div>
-        <Pagination currentPage={currentPage} totalPages={totalPages} />
+
+        {totalPages > 1 && (
+          <Pagination currentPage={currentPage} totalPages={totalPages} />
+        )}
       </div>
       {categoryList && <ConfirmModal actionType="category" />}
     </div>

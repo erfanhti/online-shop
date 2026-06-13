@@ -5,7 +5,7 @@ const wishlistSchema = new Schema(
   {
     userId: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: "User_Shop",
       required: true,
     },
     products: [{ type: Schema.Types.ObjectId, ref: "Product" }],

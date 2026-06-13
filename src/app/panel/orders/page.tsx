@@ -1,0 +1,33 @@
+//@ts-nocheck
+
+import { getOrders } from "@/actions/orderManagementActions";
+import OrdersPage from "@/components/templates/adminPanelPages/OrdersPage";
+import ErrorPage from "@/components/templates/ErrorPage";
+
+export default async function Orders({ searchParams }) {
+  try {
+    const page = Number((await searchParams)?.page) || 1;
+    const status = (await searchParams)?.status || "";
+    const search = (await searchParams)?.search || "";
+
+    const { orders, totalPages, total } = await getOrders({
+      page,
+      status,
+      search,
+    });
+
+    return (
+      <OrdersPage
+        orders={orders}
+        totalPages={totalPages}
+        total={total}
+        currentPage={page}
+        currentStatus={status}
+        currentSearch={search}
+      />
+    );
+  } catch (error) {
+    console.log(error);
+    return <ErrorPage error="خطا در دریافت سفارشات" />;
+  }
+}

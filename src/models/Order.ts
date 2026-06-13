@@ -1,0 +1,145 @@
+//@ts-nocheck
+
+import { model, models, Schema } from "mongoose";
+
+const orderSchema = new Schema(
+  {
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User_Shop",
+      required: [true, "شناسه کاربر الزامی است"],
+    },
+    orderNumber: {
+      type: String,
+      unique: true,
+      required: [true, "شماره سفارش الزامی است"],
+    },
+    products: [
+      {
+        productId: {
+          type: Schema.Types.ObjectId,
+          ref: "Product",
+          required: true,
+        },
+        name: {
+          type: String,
+          required: true,
+        },
+        price: {
+          type: Number,
+          required: true,
+        },
+        quantity: {
+          type: Number,
+          required: true,
+          min: 1,
+        },
+        image: String,
+      },
+    ],
+    subtotal: {
+      type: Number,
+      required: [true, "مجموع الزامی است"],
+      min: 0,
+    },
+    discountAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    shippingCost: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    taxAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    totalPrice: {
+      type: Number,
+      required: [true, "قیمت کل الزامی است"],
+      min: 0,
+    },
+
+    shippingAddress: {
+      fullName: {
+        type: String,
+        required: [true, "نام کامل الزامی است"],
+      },
+      phone: {
+        type: String,
+        required: [true, "شماره تلفن الزامی است"],
+      },
+      email: {
+        type: String,
+        required: [true, "ایمیل الزامی است"],
+      },
+      address: {
+        type: String,
+        required: [true, "آدرس الزامی است"],
+      },
+      city: {
+        type: String,
+        required: [true, "شهر الزامی است"],
+      },
+      postalCode: {
+        type: String,
+        required: [true, "کد پستی الزامی است"],
+      },
+    },
+
+    status: {
+      type: String,
+      enum: [
+        "pending",
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+      ],
+      default: "pending",
+    },
+
+    paymentMethod: {
+      type: String,
+      enum: ["card", "bank_transfer", "cash_on_delivery"],
+      default: "card",
+      required: [true, "روش پرداخت الزامی است"],
+    },
+
+    shippingMethod: {
+      type: String,
+      enum: ["standard", "express", "overnight"],
+      default: "standard",
+      required: [true, "روش ارسال الزامی است"],
+    },
+
+    transactionId: String,
+
+    trackingNumber: String,
+
+    estimatedDelivery: Date,
+
+    couponCode: String,
+
+    notes: String,
+
+    adminNotes: String,
+  },
+  {
+    timestamps: true,
+  },
+);
+
+orderSchema.index({ userId: 1, createdAt: -1 });
+orderSchema.index({ orderNumber: 1 });
+orderSchema.index({ status: 1 });
+orderSchema.index({ paymentStatus: 1 });
+
+const Order = models.Order || model("Order", orderSchema);
+
+export default Order;

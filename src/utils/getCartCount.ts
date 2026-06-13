@@ -21,10 +21,10 @@ async function fetchData() {
       0,
     );
 
-    return { cartCount, session };
+    return { cartCount, session, success: true };
   } catch (error) {
     console.error("خطا در دریافت تعداد سبد خرید:", error);
-    return { cartCount: 0, session };
+    return { cartCount: 0, session: session ? session : null, success: false };
   }
 }
 

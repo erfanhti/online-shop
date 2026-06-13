@@ -23,7 +23,7 @@ function ThemeHandler() {
   }
   return (
     <div
-      className={`p-3 flex items-center justify-center rounded-2xl cursor-pointer transition-all duration-200 ease-in-out transform active:scale-95 text-sky-600 dark:text-sky-400 hover:text-white hover:bg-sky-600 shadow-sm hover:shadow-sky-200 dark:hover:shadow-none
+      className={`p-3 flex items-center justify-center rounded-2xl cursor-pointer transition transform active:scale-95 text-sky-600 dark:text-sky-400 hover:text-white hover:bg-sky-600 shadow-sm hover:shadow-sky-200 dark:hover:shadow-none
          ${theme === "dark" ? " bg-sky-950/30" : " bg-sky-50"}`}
       onClick={toggleTheme}
     >

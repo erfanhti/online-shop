@@ -3,6 +3,7 @@ import vazir from "@/utils/fonts";
 import { Toaster } from "react-hot-toast";
 import { ThemeProvider } from "@/context/ThemeContext";
 import type { Metadata } from "next";
+import { Providers } from "@/context/Providers";
 
 export const metadata: Metadata = {
   title: "فروشگاه اینترنتی",
@@ -17,7 +18,9 @@ export default async function RootLayout({
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body className={`${vazir.className} antialiased dark:bg-gray-700!`}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <Providers>
+          <ThemeProvider>{children}</ThemeProvider>
+        </Providers>
         <Toaster />
       </body>
     </html>

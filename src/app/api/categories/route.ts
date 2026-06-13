@@ -11,7 +11,7 @@ export async function GET() {
 
     return NextResponse.json({ categories, status: 200 });
   } catch (error) {
-    NextResponse.json({
+    return NextResponse.json({
       error: "خطا در دریافت لیست دسته بندی ها",
       status: 500,
     });

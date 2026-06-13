@@ -6,7 +6,7 @@ function InputError({ error }) {
   return (
     <>
       {error && (
-        <span className="text-xs text-red-500 font-medium">{error}</span>
+        <span className="text-xs text-red-500 font-medium">{e2p(error)}</span>
       )}
     </>
   );

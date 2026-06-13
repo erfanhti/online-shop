@@ -29,7 +29,8 @@ function SidebarFiltersSection({ categoryList }) {
   const clearFiltersHandler = () => {
     const params = new URLSearchParams(searchParams.toString());
     Array.from(params.keys()).forEach((key) => {
-      if (key !== "search" && key !== "page") params.delete(key);
+      if (key !== "search" && key !== "page" && key !== "sort")
+        params.delete(key);
     });
     router.push(
       params.toString() ? `${pathName}?${params.toString()}` : pathName,
@@ -41,6 +42,7 @@ function SidebarFiltersSection({ categoryList }) {
     searchParams
       .toString()
       .replace(/search=[^&]*&?/, "")
+      .replace(/sort=[^&]*&?/, "")
       .replace(/page=[^&]*&?/, "").length > 0;
 
   const selectWrapper = "flex flex-col gap-2";
@@ -48,9 +50,8 @@ function SidebarFiltersSection({ categoryList }) {
     "w-full bg-white border border-gray-200 text-gray-600 text-sm rounded-xl p-2 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all cursor-pointer shadow-sm hover:border-gray-300 dark:bg-gray-600! dark:border-gray-600 dark:text-gray-300";
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <PriceFilter />
-      </div>
+      <PriceFilter />
+
       <div className={selectWrapper}>
         <label className="text-xs font-bold text-gray-400 dark:text-gray-300 mr-1 uppercase">
           دسته بندی

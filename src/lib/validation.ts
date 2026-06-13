@@ -25,11 +25,12 @@ export const productSchema = z
     name: z.string().trim().min(2, "عنوان محصول باید حداقل 2 کاراکتر باشد"),
     description: z.string().min(1, "وارد کردن توضیحات الزامی است"),
     category: z.string().min(1, "وارد کردن دسته بندی الزامی است"),
-    isActive: z.coerce.boolean("وضعیت محصول را مشخص کنید"),
+    isActive: z.boolean("وضعیت محصول را مشخص کنید"),
     price: z.coerce.number().positive("قیمت باید عدد مثبت باشد"),
-    discountPrice: z.coerce
+    discount: z.coerce
       .number()
-      .min(0, "مقدار تخفیف باید عدد مثبت باشد")
+      .min(0, "مقدار تخفیف باید عددی مثبت بین 1 تا 100 باشد")
+      .max(100, "مقدار تخفیف باید عددی مثبت بین 1 تا 100 باشد")
       .default(0)
       .optional(),
     stock: z.coerce
@@ -45,7 +46,7 @@ export const productSchema = z
           url: z
             .string({ required_errors: "وارد کردن لینک الزامی است" })
             .url("لینک عکس معتبر نیست")
-            .min(1, "aaaa")
+            .min(1, "لطفا مقدار معتبر وارد کنید")
             .trim(),
         }),
       )
@@ -101,4 +102,66 @@ export const filterSchema = z.object({
 
 export const editUserSchema = z.object({
   name: z.string().trim().min(3, "نام باید حداقل شامل 3 کاراکتر باشد"),
+});
+
+export const checkoutSchema = z.object({
+  shippingAddress: z.object({
+    fullName: z
+      .string()
+      .min(3, "نام کامل باید حداقل ۳ کاراکتر باشد")
+      .max(100, "نام کامل نباید بیشتر از ۱۰۰ کاراکتر باشد"),
+
+    phone: z
+      .string()
+      .regex(/^09[0-9]{9}$/, "شماره تلفن معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)"),
+
+    email: z.string().email("ایمیل معتبر نیست"),
+
+    address: z
+      .string()
+      .min(10, "آدرس باید حداقل ۱۰ کاراکتر باشد")
+      .max(300, "آدرس نباید بیشتر از ۳۰۰ کاراکتر باشد"),
+
+    city: z
+      .string()
+      .min(2, "نام شهر باید حداقل ۲ کاراکتر باشد")
+      .max(100, "نام شهر نباید بیشتر از ۱۰۰ کاراکتر باشد"),
+
+    postalCode: z.string().regex(/^[0-9]{10}$/, "کد پستی باید ۱۰ رقم باشد"),
+  }),
+
+  paymentMethod: z.enum(["card", "bank_transfer", "cash_on_delivery"], {
+    errorMap: () => ({ message: "روش پرداخت معتبر نیست" }),
+  }),
+
+  shippingMethod: z.enum(["standard", "express", "overnight"], {
+    errorMap: () => ({ message: "روش حمل‌ونقل معتبر نیست" }),
+  }),
+
+  couponCode: z
+    .string()
+    .max(5, "کد تخفیف نباید بیشتر از ۵۰ کاراکتر باشد")
+    .optional()
+    .nullable(),
+
+  notes: z
+    .string()
+    .max(500, "یادداشت نباید بیشتر از ۵۰۰ کاراکتر باشد")
+    .optional()
+    .nullable(),
+});
+
+export const couponSchema = z.object({
+  code: z.string().uppercase().trim().min(1, "وارد کردن کد تخفیف اجباری است"),
+
+  percent: z
+    .number()
+    .min(1, "درصد باید بین ۱ تا ۱۰۰ باشد")
+    .max(100, "درصد باید بین ۱ تا ۱۰۰ باشد"),
+
+  maxUse: z
+    .number()
+    .min(0, "این مقدار باید عدد مثبت باشد")
+    .optional()
+    .nullable(),
 });

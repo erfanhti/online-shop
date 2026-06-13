@@ -15,8 +15,8 @@ export default async function Home({ searchParams }) {
 
   try {
     await connectDB();
-    const totalCount = await Product.countDocuments();
-    const products = await Product.find()
+    const totalCount = await Product.countDocuments({ isActive: true });
+    const products = await Product.find({ isActive: true })
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
