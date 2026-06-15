@@ -2,22 +2,21 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
+import ThemeHandler from "../elements/ThemeHandler";
+import SignOutButton from "../elements/SignOutButton";
 import {
   Home,
   PlusCircle,
   Layers,
   Grid,
   Users,
-  LogOut,
   Menu,
   X,
   Percent,
   ShoppingBag,
 } from "lucide-react";
-import ThemeHandler from "../elements/ThemeHandler";
-import { useState } from "react";
 
 function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -61,11 +60,11 @@ function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Hamburger */}
         <button
-          className="md:hidden text-gray-700 dark:text-gray-300"
+          className="md:hidden p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-xl transition-colors"
           onClick={() => setIsOpenMenu(!isOpenMenu)}
           aria-label="Toggle menu"
         >
-          <Menu className="w-7 h-7" />
+          <Menu size={26} strokeWidth={1.5} />
         </button>
       </header>
 
@@ -81,7 +80,7 @@ function Layout({ children }: { children: React.ReactNode }) {
         {/* Sidebar - Desktop + Mobile Drawer */}
         <aside
           className={`
-            fixed md:static top-20 inset-y-0 right-0 w-72 bg-white dark:bg-gray-800 
+            fixed md:static top-22 inset-y-0 right-0 w-72 bg-white dark:bg-gray-800 
             border-l border-gray-200 dark:border-gray-700 p-4 
             flex flex-col gap-2 shadow-xl md:shadow-[2px_0_10px_rgba(0,0,0,0.02)]
             z-50 md:z-auto
@@ -190,17 +189,3 @@ function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default Layout;
-
-function SignOutButton() {
-  return (
-    <div className="flex gap-3 text-md">
-      <button
-        onClick={() => signOut()}
-        className="relative p-3 flex gap-2 items-center flex-row-reverse md:flex-row text-sm rounded-2xl bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white transition-all duration-300 group shadow-sm hover:shadow-red-200 dark:hover:shadow-none cursor-pointer"
-      >
-        خروج
-        <LogOut strokeWidth={1.5} className="scale-x-[-1]" />
-      </button>
-    </div>
-  );
-}

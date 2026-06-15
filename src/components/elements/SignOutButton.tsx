@@ -1,20 +1,18 @@
 //@ts-nocheck
 "use client";
 
+import { LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
-import { HiArrowLeftStartOnRectangle } from "react-icons/hi2";
 
 function SignOutButton() {
   return (
-    <div className="flex gap-3 text-md">
-      <button
-        onClick={() => signOut()}
-        className="flex gap-2 items-center bg-red-50 dark:bg-red-700/40 text-red-500 dark:text-gray-300 px-2 py-1 rounded-xl hover:bg-red-100 dark:hover:bg-red-700/50 transition-all border border-red-100 dark:border-red-700/50 cursor-pointer"
-      >
-        خروج
-        <HiArrowLeftStartOnRectangle size="1.4rem" />
-      </button>
-    </div>
+    <button
+      onClick={() => signOut({ callbackUrl: "/" })}
+      className="relative p-2.5 flex gap-2 items-center text-sm rounded-2xl bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 hover:bg-red-700 hover:text-white transition-all duration-300 cursor-pointer shadow-md"
+    >
+      خروج
+      <LogOut strokeWidth={1.5} className="scale-x-[-1]" />
+    </button>
   );
 }
 

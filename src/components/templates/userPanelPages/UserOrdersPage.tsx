@@ -1,0 +1,258 @@
+// @ts-nocheck
+"use client";
+
+import { useState } from "react";
+import { sp, e2p } from "@/utils/replaceNumbers";
+import {
+  ShoppingBag,
+  ChevronDown,
+  ChevronUp,
+  Package,
+  MapPin,
+  Calendar,
+} from "lucide-react";
+import Link from "next/link";
+
+const STATUS_MAP = {
+  pending: {
+    label: "در انتظار تایید",
+    color:
+      "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400",
+  },
+  confirmed: {
+    label: "تایید شده",
+    color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
+  },
+  processing: {
+    label: "در حال پردازش",
+    color:
+      "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400",
+  },
+  shipped: {
+    label: "ارسال شده",
+    color: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-400",
+  },
+  delivered: {
+    label: "تحویل داده شده",
+    color:
+      "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400",
+  },
+  cancelled: {
+    label: "لغو شده",
+    color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400",
+  },
+};
+
+const FILTER_OPTIONS = [
+  { value: "", label: "همه سفارشات" },
+  { value: "pending", label: "در انتظار" },
+  { value: "processing", label: "در پردازش" },
+  { value: "shipped", label: "ارسال شده" },
+  { value: "delivered", label: "تحویل شده" },
+  { value: "cancelled", label: "لغو شده" },
+];
+
+export default function UserOrdersPage({ orders }) {
+  const [filter, setFilter] = useState("");
+  const [expandedId, setExpandedId] = useState(null);
+
+  const filteredOrders = filter
+    ? orders.filter((o) => o.status === filter)
+    : orders;
+
+  const toggleExpand = (id) =>
+    setExpandedId((prev) => (prev === id ? null : id));
+
+  return (
+    <div className="space-y-6">
+      {/* هدر */}
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
+        <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-4">
+          <span className="w-1.5 h-7 bg-sky-500 rounded-full"></span>
+          سفارشات من
+          <span className="text-sm font-normal text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
+            {e2p(filteredOrders.length)} سفارش
+          </span>
+        </h2>
+
+        {/* فیلتر */}
+        <div className="flex flex-wrap gap-2">
+          {FILTER_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => setFilter(opt.value)}
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition border cursor-pointer ${
+                filter === opt.value
+                  ? "bg-sky-700 text-white border-sky-700"
+                  : "bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:border-sky-500"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* لیست سفارشات */}
+      {filteredOrders.length === 0 ? (
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-16 text-center">
+          <Package className="w-12 h-12 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
+          <p className="text-gray-400 mb-4">سفارشی در این دسته‌بندی یافت نشد</p>
+          <Link
+            href="/"
+            className="inline-block px-6 py-2.5 bg-sky-700 hover:bg-sky-600 text-white rounded-xl text-sm transition"
+          >
+            خرید کنید
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {filteredOrders.map((order) => (
+            <div
+              key={order._id}
+              className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 overflow-hidden"
+            >
+              {/* هدر سفارش */}
+              <button
+                onClick={() => toggleExpand(order._id)}
+                className="w-full flex items-center justify-between p-5 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition cursor-pointer"
+              >
+                <div className="flex items-center gap-4 text-right">
+                  <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-900/30 flex items-center justify-center">
+                    <ShoppingBag className="w-5 h-5 text-sky-600" />
+                  </div>
+                  <div>
+                    <p className="font-mono text-xs text-gray-400 mb-1">
+                      {order.orderNumber}
+                    </p>
+                    <p className="font-bold text-gray-800 dark:text-gray-200">
+                      {sp(order.totalPrice)} تومان
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`text-xs px-3 py-1.5 rounded-full font-medium hidden sm:inline ${STATUS_MAP[order.status]?.color}`}
+                  >
+                    {STATUS_MAP[order.status]?.label}
+                  </span>
+                  <div className="text-left">
+                    <p className="text-xs text-gray-400">
+                      {e2p(
+                        new Date(order.createdAt).toLocaleDateString("fa-IR"),
+                      )}
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      {e2p(order.products?.length || 0)} محصول
+                    </p>
+                  </div>
+                  {expandedId === order._id ? (
+                    <ChevronUp className="w-5 h-5 text-gray-400" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 text-gray-400" />
+                  )}
+                </div>
+              </button>
+
+              {/* وضعیت موبایل */}
+              <div className="sm:hidden px-5 pb-3">
+                <span
+                  className={`text-xs px-3 py-1.5 rounded-full font-medium ${STATUS_MAP[order.status]?.color}`}
+                >
+                  {STATUS_MAP[order.status]?.label}
+                </span>
+              </div>
+
+              {/* جزئیات بازشونده */}
+              {expandedId === order._id && (
+                <div className="border-t border-gray-100 dark:border-gray-700 p-5 space-y-5 bg-gray-50/50 dark:bg-gray-700/30">
+                  {/* محصولات */}
+                  <div>
+                    <h4 className="text-sm font-bold text-gray-600 dark:text-gray-400 mb-3 flex items-center gap-2">
+                      <Package className="w-4 h-4" /> محصولات سفارش
+                    </h4>
+                    <div className="space-y-2">
+                      {order.products?.map((product, i) => (
+                        <div
+                          key={i}
+                          className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700 last:border-0"
+                        >
+                          <div>
+                            <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                              {product.name}
+                            </p>
+                            <p className="text-xs text-gray-400">
+                              {e2p(product.quantity)} عدد × {sp(product.price)}{" "}
+                              تومان
+                            </p>
+                          </div>
+                          <p className="text-sm font-bold text-gray-700 dark:text-gray-300">
+                            {sp(product.price * product.quantity)} تومان
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* آدرس */}
+                  <div>
+                    <h4 className="text-sm font-bold text-gray-600 dark:text-gray-400 mb-2 flex items-center gap-2">
+                      <MapPin className="w-4 h-4" /> آدرس تحویل
+                    </h4>
+                    <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-sm text-gray-600 dark:text-gray-400">
+                      <p>
+                        {order.shippingAddress?.fullName} —{" "}
+                        {order.shippingAddress?.phone}
+                      </p>
+                      <p className="mt-1">
+                        {order.shippingAddress?.city}،{" "}
+                        {order.shippingAddress?.address}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-400">
+                        کد پستی: {e2p(order.shippingAddress?.postalCode)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* خلاصه مالی */}
+                  <div className="bg-white dark:bg-gray-800 rounded-xl p-4 space-y-2">
+                    <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
+                      <span>جمع محصولات</span>
+                      <span>{sp(order.subtotal)} تومان</span>
+                    </div>
+                    <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
+                      <span>هزینه ارسال</span>
+                      <span>{sp(order.shippingCost)} تومان</span>
+                    </div>
+                    {order.discountAmount > 0 && (
+                      <div className="flex justify-between text-sm text-green-600">
+                        <span>تخفیف</span>
+                        <span>- {sp(order.discountAmount)} تومان</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between font-bold text-gray-800 dark:text-gray-200 border-t border-gray-100 dark:border-gray-700 pt-2 mt-2">
+                      <span>جمع کل</span>
+                      <span>{sp(order.totalPrice)} تومان</span>
+                    </div>
+                  </div>
+
+                  {/* شماره پیگیری */}
+                  {order.trackingNumber && (
+                    <div className="flex items-center gap-2 text-sm bg-sky-50 dark:bg-sky-900/20 text-sky-700 dark:text-sky-400 p-3 rounded-xl">
+                      <Calendar className="w-4 h-4" />
+                      شماره پیگیری:{" "}
+                      <span className="font-mono font-bold">
+                        {order.trackingNumber}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

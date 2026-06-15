@@ -182,7 +182,7 @@ export async function getOrderById(orderId) {
     }
 
     // بررسی اینکه سفارش متعلق به کاربر باشد
-    if (order.userId.toString() !== session.user.email) {
+    if (order.userId.toString() !== session.user.id) {
       return { success: false, message: "دسترسی رد شد" };
     }
 
@@ -357,7 +357,7 @@ export async function cancelOrder(orderId, reason) {
       return { success: false, message: "سفارش یافت نشد" };
     }
 
-    if (order.userId.toString() !== session.user.email) {
+    if (order.userId.toString() !== session.user.id) {
       return { success: false, message: "دسترسی رد شد" };
     }
 

@@ -2,6 +2,7 @@
 import ShopLayout from "@/components/layout/ShopLayout";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import BottomNavigation from "@/components/layout/BottomNavigation";
 import { getCartCount } from "@/utils/getCartCount";
 import { CartProvider } from "@/context/CartContext";
 import ErrorPage from "@/components/templates/ErrorPage";
@@ -23,6 +24,7 @@ async function HomeLayout({ children }) {
         <Header />
         <main className="container grow mx-auto p-4">{children}</main>
         <Footer />
+        <BottomNavigation />
       </CartProvider>
     </div>
   );

@@ -28,7 +28,7 @@ async function Favorites() {
       />
     );
   } catch (error) {
-    console.error("Database error:", error);
+    console.error("Favorites Page error:", error);
     return (
       <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
     );

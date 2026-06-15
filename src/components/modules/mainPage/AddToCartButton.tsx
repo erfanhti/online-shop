@@ -1,5 +1,4 @@
 //@ts-nocheck
-//addToCartButton
 "use client";
 
 import { use, useOptimistic, useTransition } from "react";
@@ -7,6 +6,7 @@ import { addToCart } from "@/actions/addToCart";
 import { CartContext } from "@/context/CartContext";
 import toast from "react-hot-toast";
 import { Loader2, ShoppingCart } from "lucide-react";
+import GlassButton from "@/components/primitives/GlassButton";
 
 function AddToCartButton({ productId, setIsInCart, stock }) {
   const [isPending, startTransition] = useTransition();
@@ -37,39 +37,29 @@ function AddToCartButton({ productId, setIsInCart, stock }) {
       }
     });
   };
+
   return (
     <>
       {stock === 0 ? (
         <button
-          className="w-full bg-gray-100 dark:bg-gray-700 text-gray-400 py-3.5 px-4 rounded-xl font-bold transition-all duration-300
-        flex items-center justify-center gap-2 overflow-hidden"
+          disabled
+          className="w-full btn-glass bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed"
         >
           محصول ناموجود است
         </button>
       ) : (
-        <button
+        <GlassButton
           onClick={addHandler}
           disabled={isPending}
-          className={`
-        w-full py-3.5 px-4 rounded-xl font-bold transition-all duration-300
-        flex items-center justify-center gap-2 overflow-hidden cursor-pointer
-        ${
-          isPending
-            ? "bg-gray-100 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
-            : "bg-sky-600 hover:bg-sky-700 text-white shadow-md  dark:shadow-none active:scale-95"
-        }
-      `}
+          variant={isPending ? "secondary" : "primary"}
+          size="lg"
+          fullWidth
+          isLoading={isPending}
+          icon={isPending ? undefined : <ShoppingCart size={18} />}
+          iconPosition="left"
         >
-          {isPending ? (
-            <Loader2 size={20} className="animate-spin" />
-          ) : (
-            <ShoppingCart size={20} />
-          )}
-
-          <span className="text-sm">
-            {isPending ? "در حال پردازش..." : "افزودن به سبد خرید"}
-          </span>
-        </button>
+          {isPending ? "در حال پردازش..." : "افزودن به سبد خرید"}
+        </GlassButton>
       )}
     </>
   );

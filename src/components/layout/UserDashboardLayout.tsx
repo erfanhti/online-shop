@@ -1,0 +1,145 @@
+// @ts-nocheck
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+import ThemeHandler from "../elements/ThemeHandler";
+import SignOutButton from "../elements/SignOutButton";
+import {
+  LayoutDashboard,
+  ShoppingBag,
+  User,
+  Heart,
+  Menu,
+  X,
+  Store,
+} from "lucide-react";
+
+const navItems = [
+  { href: "/dashboard", label: "داشبورد", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard/orders", label: "سفارشات من", icon: ShoppingBag },
+  { href: "/dashboard/profile", label: "ویرایش پروفایل", icon: User },
+  { href: "/dashboard/favorites", label: "علاقه‌مندی‌ها", icon: Heart },
+];
+
+export default function UserDashboardLayout({ children, user }) {
+  const pathname = usePathname();
+  const [isOpenMenu, setIsOpenMenu] = useState(false);
+
+  const isActive = (item) => {
+    if (item.exact) return pathname === item.href;
+    return pathname.startsWith(item.href);
+  };
+
+  const activeClass = (item) =>
+    isActive(item)
+      ? "bg-sky-700 dark:bg-sky-700 text-white shadow-md shadow-sky-100 dark:shadow-sky-950"
+      : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white";
+
+  const closeMenu = () => setIsOpenMenu(false);
+
+  return (
+    <div className="relative min-h-screen bg-gray-50 dark:bg-gray-700 flex flex-col">
+      {/* Header */}
+      <header className="fixed top-0 z-50 w-full h-22 bg-white/40 dark:bg-gray-950/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
+        <div className="flex items-center gap-8">
+          <Link
+            href="/dashboard"
+            className="text-sky-700 dark:text-sky-500 font-bold text-3xl tracking-tight"
+          >
+            پنل کاربری
+          </Link>
+          <nav className="hidden md:flex gap-6 text-md font-medium text-gray-500 dark:text-gray-300">
+            <Link
+              href="/"
+              className="hover:text-sky-600 transition-colors flex items-center gap-1"
+            >
+              <Store className="w-4 h-4" />
+              فروشگاه
+            </Link>
+          </nav>
+        </div>
+
+        <div className="hidden md:flex gap-4 items-center">
+          <ThemeHandler />
+          <SignOutButton />
+        </div>
+
+        <button
+          className="md:hidden p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-xl transition-colors"
+          onClick={() => setIsOpenMenu(!isOpenMenu)}
+          aria-label="Toggle menu"
+        >
+          <Menu size={26} strokeWidth={1.5} />
+        </button>
+      </header>
+
+      <div className="flex pt-20 h-screen overflow-hidden">
+        {/* Mobile Overlay */}
+        {isOpenMenu && (
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+            onClick={closeMenu}
+          />
+        )}
+
+        {/* Sidebar */}
+        <aside
+          className={`
+            fixed md:static top-22 inset-y-0 right-0 w-72 bg-white dark:bg-gray-800
+            border-l border-gray-200 dark:border-gray-700 p-4
+            flex flex-col gap-2 shadow-xl md:shadow-[2px_0_10px_rgba(0,0,0,0.02)]
+            z-50 md:z-auto
+            transition-transform duration-300 ease-in-out
+            ${isOpenMenu ? "translate-x-0" : "translate-x-full md:translate-x-0"}`}
+        >
+          <div className="px-4 pt-4 mb-2 text-sm tracking-widest text-gray-400 dark:text-gray-400 font-bold flex justify-between items-center">
+            <span>منوی کاربری</span>
+            <button className="md:hidden text-gray-500" onClick={closeMenu}>
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+
+          <nav className="flex flex-col gap-1.5 font-medium text-sm">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={closeMenu}
+                className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass(item)}`}
+              >
+                <item.icon className="w-5 h-5" />
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Footer */}
+          <div className="mt-auto">
+            <div className="mb-4 md:hidden flex justify-between">
+              <SignOutButton />
+              <ThemeHandler />
+            </div>
+            {user && (
+              <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-dashed border-gray-200 dark:border-gray-600">
+                <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed text-center">
+                  خوش اومدی{" "}
+                  <b className="text-sky-600 dark:text-sky-500">{user.name}</b>
+                </p>
+                <p className="text-xs text-gray-400 dark:text-gray-500 text-center truncate">
+                  {user.email}
+                </p>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-700 p-4 md:p-6">
+          <div className="max-w-full mx-auto">{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}

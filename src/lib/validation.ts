@@ -140,7 +140,7 @@ export const checkoutSchema = z.object({
 
   couponCode: z
     .string()
-    .max(5, "کد تخفیف نباید بیشتر از ۵۰ کاراکتر باشد")
+    .max(5, "کد تخفیف نباید بیشتر از ۵ کاراکتر باشد")
     .optional()
     .nullable(),
 
@@ -165,3 +165,19 @@ export const couponSchema = z.object({
     .optional()
     .nullable(),
 });
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(3, "نام باید حداقل ۳ کاراکتر باشد"),
+  email: z.string().trim().toLowerCase().email("فرمت ایمیل صحیح نیست"),
+});
+
+export const passwordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "رمز عبور فعلی الزامی است"),
+    newPassword: z.string().min(5, "رمز عبور جدید باید حداقل ۵ کاراکتر باشد"),
+    confirmPassword: z.string().min(1, "تکرار رمز عبور الزامی است"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "رمز عبور جدید و تکرار آن یکسان نیستند",
+    path: ["confirmPassword"],
+  });
