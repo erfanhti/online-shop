@@ -3,16 +3,19 @@
 
 import { LogOut } from "lucide-react";
 import { signOut } from "next-auth/react";
+import GlassButton from "../primitives/GlassButton";
 
 function SignOutButton() {
   return (
-    <button
+    <GlassButton
       onClick={() => signOut({ callbackUrl: "/" })}
-      className="relative p-2.5 flex gap-2 items-center text-sm rounded-2xl bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 hover:bg-red-700 hover:text-white transition-all duration-300 cursor-pointer shadow-md"
+      variant="danger"
+      size="md"
+      icon={<LogOut size={16} className="scale-x-[-1]" />}
+      iconPosition="right"
     >
       خروج
-      <LogOut strokeWidth={1.5} className="scale-x-[-1]" />
-    </button>
+    </GlassButton>
   );
 }
 
