@@ -2,16 +2,15 @@
 
 import { Trash2 } from "lucide-react";
 
-function DeleteButton({ deleteHandler, item }) {
+function DeleteButton({ deleteHandler, item, size = 22 }) {
   return (
     <button
       type="button"
       onClick={() => deleteHandler(item._id)}
-      className="p-2 rounded-lg glass text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-all duration-200 cursor-pointer hover:shadow-lg"
+      className="p-1.5 text-red-400 dark:hover:text-red-200 hover:bg-red-100 dark:hover:bg-red-700/60 rounded-lg transition-colors cursor-pointer"
       title="حذف"
-      aria-label="Delete"
     >
-      <Trash2 size={18} strokeWidth={2} />
+      <Trash2 size={size}/>
     </button>
   );
 }

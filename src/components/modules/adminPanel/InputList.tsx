@@ -30,7 +30,7 @@ function InputList({ imageLinks, setImageLinks }) {
               name="url"
               placeholder="https://image-link.com"
               defaultValue={item.url || ""}
-              className="w-full p-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:bg-gray-600! dark:text-gray-300!"
+              className="w-full p-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all"
             />
             <button
               type="button"

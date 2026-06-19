@@ -116,7 +116,7 @@ export default function OrdersPage({
           onKeyDown={(e) =>
             e.key === "Enter" && updateParam("search", e.target.value)
           }
-          className="flex-1 p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all border text-sm dark:bg-gray-600! dark:text-gray-300!"
+          className="flex-1 p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all border text-sm dark:bg-gray-700!"
         />
         <button
           onClick={() => updateParam("search", searchRef.current?.value)}
@@ -210,7 +210,7 @@ export default function OrdersPage({
                   <div className="flex items-center justify-center">
                     <Link
                       href={`/panel/orders/${order._id}`}
-                      className="p-1.5 text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-700/60 dark:hover:text-sky-300 rounded-lg transition-colors"
+                      className="p-1.5 text-emerald-600 dark:hover:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-700/60 rounded-lg transition-colors"
                       title="مشاهده جزئیات"
                     >
                       <svg

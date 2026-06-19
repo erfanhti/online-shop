@@ -1,124 +1,185 @@
 //@ts-nocheck
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Store, Menu, Heart, X, ShoppingBag } from 'lucide-react';
-import HeaderSearch from '../modules/mainPage/HeaderSearch';
-import UserPanelButton from '../elements/UserPanelButton';
-import CartIcon from '../modules/mainPage/CartIcon';
-import ThemeHandler from '../elements/ThemeHandler';
-import CategoryDropDownMenu from '../modules/mainPage/CategoryDropDownMenu';
+import Link from "next/link";
+import { useState } from "react";
+import { Store, Menu, Heart, X, TrendingUp, Percent } from "lucide-react";
+import HeaderSearch from "../modules/mainPage/HeaderSearch";
+import UserPanelButton from "../elements/UserPanelButton";
+import CartIcon from "../elements/CartIcon";
+import ThemeHandler from "../elements/ThemeHandler";
+import CategoryDropDownMenu from "../modules/mainPage/CategoryDropDownMenu";
 
 export default function HeaderClient({ session }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isOpenMenu, setIsOpenMenu] = useState(false);
+
+  const closeMenu = () => setIsOpenMenu(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/70 dark:bg-slate-800/60 backdrop-blur-glass border-b border-white/20 dark:border-white/10 shadow-glass-md">
-      {/* ردیف اول: لوگو، جستجو و اکشن‌ها */}
-      <div className="container mx-auto px-4 py-3 md:py-4">
-        <div className="flex items-center justify-between gap-3 md:gap-6">
-          {/* بخش راست: لوگو و منوی همبرگری (موبایل) */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg glass glass-interactive text-slate-900 dark:text-slate-100"
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+    <>
+      <header className="sticky top-0 z-50 w-full border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm">
+        {/* ردیف اول: لوگو، جستجو و اکشن‌ها */}
+        <div className="container mx-auto px-4 pb-2 pt-3">
+          <div className="flex items-center justify-between gap-4 md:gap-8">
+            {/* بخش راست: لوگو و منوی همبرگری (موبایل) */}
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setIsOpenMenu(true)}
+                className="lg:hidden p-2 text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-800 rounded-xl transition-colors"
+                aria-label="Open Menu"
+              >
+                <Menu size={26} strokeWidth={1.5} />
+              </button>
 
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="p-2.5 bg-gradient-to-br from-primary-600 to-primary-700 rounded-lg shadow-glow-primary">
-                <Store size={24} color="white" strokeWidth={2} />
-              </div>
-              <div className="hidden sm:flex flex-col">
-                <span className="text-lg font-bold bg-gradient-to-r from-primary-600 to-secondary-500 dark:from-primary-400 dark:to-secondary-400 bg-clip-text text-transparent">
-                  نکست شاپ
-                </span>
-                <span className="text-xs text-primary-600 dark:text-primary-400 font-semibold tracking-wider">
-                  Premium Shop
-                </span>
-              </div>
-            </Link>
+              <Link href="/" className="flex items-center gap-2.5 group">
+                <div className="p-2.5 bg-sky-600 rounded-2xl">
+                  <Store size={26} color="white" strokeWidth={2} />
+                </div>
+                <div className="hidden sm:flex flex-col">
+                  <span className="text-xl font-black text-gray-900 dark:text-white tracking-tight leading-none">
+                    نکست شاپ
+                  </span>
+                  <span className="text-[10px] text-sky-600 font-bold tracking-widest uppercase mt-1">
+                    Next.js Shop
+                  </span>
+                </div>
+              </Link>
+            </div>
+
+            {/* بخش وسط: نوار جستجوی عریض (دسکتاپ) */}
+            <div className="hidden md:block w-xl max-w-xl">
+              <HeaderSearch />
+            </div>
+
+            {/* بخش چپ: دکمه‌های کاربری، تم و سبد خرید */}
+            <div className="flex items-center gap-2 md:gap-4">
+              <ThemeHandler />
+              <UserPanelButton session={session} />
+              <CartIcon />
+            </div>
           </div>
 
-          {/* بخش وسط: نوار جستجوی عریض (دسکتاپ) */}
-          <div className="hidden md:block flex-1 max-w-md">
+          {/* نوار جستجو (موبایل - قرارگیری در ردیف پایین‌تر) */}
+          <div className="mt-3 md:hidden">
             <HeaderSearch />
           </div>
+        </div>
 
-          {/* بخش چپ: دکمه‌های کاربری، تم و سبد خرید */}
-          <div className="flex items-center gap-2 md:gap-3">
-            <ThemeHandler />
-            <UserPanelButton session={session} />
-            <CartIcon />
+        {/* ردیف دوم: منوی دسته‌بندی و لینک‌های ناوبری (فقط دسکتاپ) */}
+        <nav className="hidden lg:block bg-white dark:bg-gray-900">
+          <div className="container mx-auto px-4">
+            <div className="flex items-center h-12 gap-6">
+              <CategoryDropDownMenu />
+              <div className="flex items-center gap-6 text-sm font-medium text-gray-600 dark:text-gray-300">
+                <div className="cursor-pointer flex items-center gap-1.5 group">
+                  <Link
+                    href="/dashboard/favorites"
+                    className="group-hover:text-sky-600 transition-colors"
+                  >
+                    لیست علاقه مندی ها
+                  </Link>
+                  <Heart
+                    size={14}
+                    strokeWidth={3}
+                    className="group-hover:text-red-600 group-hover:fill-red-600 transition-colors"
+                  />
+                </div>
+                <Link
+                  href="#"
+                  className="hover:text-sky-600 cursor-pointer transition-colors"
+                >
+                  پرفروش‌ترین‌ها
+                </Link>
+                <Link
+                  href="#"
+                  className="hover:text-sky-600 cursor-pointer transition-colors"
+                >
+                  تخفیف‌ها
+                </Link>
+              </div>
+            </div>
           </div>
-        </div>
+        </nav>
+      </header>
 
-        {/* نوار جستجو (موبایل - قرارگیری در ردیف پایین‌تر) */}
-        <div className="mt-3 md:hidden">
-          <HeaderSearch />
-        </div>
-      </div>
+      {/* --- بخش منوی کشویی موبایل (Mobile Drawer) --- */}
+      <div className="lg:hidden">
+        {/* Mobile Overlay */}
+        {isOpenMenu && (
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-60"
+            onClick={closeMenu}
+          />
+        )}
 
-      {/* ردیف دوم: منوی دسته‌بندی و لینک‌های ناوبری (فقط دسکتاپ) */}
-      <nav className="hidden lg:block border-t border-white/20 dark:border-white/10 bg-white/50 dark:bg-slate-800/40 backdrop-blur-glass">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center h-14 gap-6">
-            <CategoryDropDownMenu />
-            <div className="flex items-center gap-6">
+        {/* Mobile Sidebar */}
+        <aside
+          className={`
+            fixed top-0 right-0 h-full w-70 bg-white dark:bg-gray-900 
+            border-l border-gray-200 dark:border-gray-800 
+            flex flex-col shadow-2xl z-70
+            transition-transform duration-300 ease-in-out
+            ${isOpenMenu ? "translate-x-0" : "translate-x-full"}
+          `}
+        >
+          {/* Drawer Header & Close Button */}
+          <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
+            <div className="flex items-center gap-2">
+              <div className="p-2 bg-sky-600 rounded-xl">
+                <Store size={22} color="white" strokeWidth={2} />
+              </div>
+              <span className="text-lg font-black text-gray-900 dark:text-white tracking-tight">
+                نکست شاپ
+              </span>
+            </div>
+            <button
+              className="text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 p-2 rounded-xl transition-colors"
+              onClick={closeMenu}
+            >
+              <X size={24} />
+            </button>
+          </div>
+
+          {/* Drawer Content (Scrollable) */}
+          <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2">
+            {/* نکته مهم: اینجا onClick={closeMenu} را برداشتیم تا 
+              باز کردن منوی دسته‌بندی باعث بسته شدن کل سایدبار نشود 
+            */}
+            <div className="mb-2">
+              <CategoryDropDownMenu />
+            </div>
+
+            <nav className="flex flex-col gap-1.5 mt-2 border-t border-gray-100 dark:border-gray-800 pt-4">
               <Link
                 href="/dashboard/favorites"
-                className="flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors group"
+                onClick={closeMenu}
+                className="flex items-center gap-3 p-3 text-gray-600 dark:text-gray-300 hover:bg-sky-50 hover:text-sky-600 dark:hover:bg-gray-800 dark:hover:text-white rounded-xl transition-all font-medium text-sm"
               >
-                <span>لیست علاقه مندی ها</span>
-                <Heart
-                  size={16}
-                  className="group-hover:fill-primary-600 dark:group-hover:fill-primary-400 transition-colors"
-                />
+                <Heart size={20} strokeWidth={1.5} />
+                لیست علاقه مندی ها
               </Link>
+
               <Link
                 href="#"
-                className="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                onClick={closeMenu}
+                className="flex items-center gap-3 p-3 text-gray-600 dark:text-gray-300 hover:bg-sky-50 hover:text-sky-600 dark:hover:bg-gray-800 dark:hover:text-white rounded-xl transition-all font-medium text-sm"
               >
+                <TrendingUp size={20} strokeWidth={1.5} />
                 پرفروش‌ترین‌ها
               </Link>
+
               <Link
                 href="#"
-                className="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                onClick={closeMenu}
+                className="flex items-center gap-3 p-3 text-gray-600 dark:text-gray-300 hover:bg-sky-50 hover:text-sky-600 dark:hover:bg-gray-800 dark:hover:text-white rounded-xl transition-all font-medium text-sm"
               >
+                <Percent size={20} strokeWidth={1.5} />
                 تخفیف‌ها
               </Link>
-            </div>
+            </nav>
           </div>
-        </div>
-      </nav>
-
-      {/* Mobile Menu Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-white/20 dark:border-white/10 bg-white/50 dark:bg-slate-800/40 backdrop-blur-glass animate-glass-slide-down">
-          <div className="container mx-auto px-4 py-4 space-y-3">
-            <CategoryDropDownMenu />
-            <div className="space-y-2 pt-2 border-t border-white/20 dark:border-white/10">
-              <Link
-                href="/dashboard/favorites"
-                className="flex items-center gap-2 px-3 py-2.5 rounded-lg glass text-sm font-medium hover:bg-primary-50 dark:hover:bg-primary-900/30"
-              >
-                <Heart size={18} />
-                <span>لیست علاقه مندی ها</span>
-              </Link>
-              <button className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg glass text-sm font-medium hover:bg-primary-50 dark:hover:bg-primary-900/30">
-                <ShoppingBag size={18} />
-                <span>پرفروش‌ترین‌ها</span>
-              </button>
-              <button className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg glass text-sm font-medium hover:bg-primary-50 dark:hover:bg-primary-900/30">
-                <span>تخفیف‌ها</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </header>
+        </aside>
+      </div>
+    </>
   );
 }

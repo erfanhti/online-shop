@@ -7,6 +7,7 @@ import { updateProfile, updatePassword } from "@/actions/profileActions";
 import { User, Lock, Save } from "lucide-react";
 import toast from "react-hot-toast";
 import { e2p } from "@/utils/replaceNumbers";
+import AddressSection from "./AddressSection";
 
 export default function ProfilePage({ user }) {
   const { update } = useSession();
@@ -28,14 +29,14 @@ export default function ProfilePage({ user }) {
         name: profileState.updatedName,
         email: profileState.updatedEmail,
       });
-    } else if (profileState?.success === false && !profileState?.errors) {
+    } else if (profileState?.success === false) {
       toast.error(profileState.message);
     }
   }, [profileState]);
 
   useEffect(() => {
-    if (passwordState?.success) toast.success(passwordState.message);
-    else if (passwordState?.success === false && !passwordState?.errors)
+    if (passwordState?.success === true) toast.success(passwordState.message);
+    else if (passwordState?.success === false)
       toast.error(passwordState.message);
   }, [passwordState]);
 
@@ -44,8 +45,7 @@ export default function ProfilePage({ user }) {
       {/* اطلاعات پروفایل */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
         <h2 className="text-xl font-bold dark:text-gray-200 flex items-center gap-2 mb-6">
-          <span className="w-1.5 h-7 bg-sky-500 rounded-full"></span>
-          <User className="w-5 h-5 text-sky-600" />
+          <User className="w-6 h-6 text-sky-600" />
           اطلاعات شخصی
         </h2>
 
@@ -83,8 +83,7 @@ export default function ProfilePage({ user }) {
       {/* تغییر رمز عبور */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
         <h2 className="text-xl font-bold dark:text-gray-200 flex items-center gap-2 mb-6">
-          <span className="w-1.5 h-7 bg-orange-500 rounded-full"></span>
-          <Lock className="w-5 h-5 text-orange-500" />
+          <Lock className="w-6 h-6 text-orange-500" />
           تغییر رمز عبور
         </h2>
 

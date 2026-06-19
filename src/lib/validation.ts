@@ -181,3 +181,14 @@ export const passwordSchema = z
     message: "رمز عبور جدید و تکرار آن یکسان نیستند",
     path: ["confirmPassword"],
   });
+
+  export const addressSchema = z.object({
+    title: z.string().min(2, "عنوان آدرس باید حداقل ۲ کاراکتر باشد"),
+    province: z.string().min(2, "استان را وارد کنید"),
+    city: z.string().min(2, "شهر را وارد کنید"),
+    fullAddress: z.string().min(10, "آدرس کامل باید حداقل ۱۰ کاراکتر باشد"),
+    postalCode: z.string().regex(/^\d{10}$/, "کد پستی باید ۱۰ رقم باشد"),
+    phoneNumber: z
+      .string()
+      .regex(/^09\d{9}$/, "شماره موبایل را به‌صورت صحیح وارد کنید"),
+  });

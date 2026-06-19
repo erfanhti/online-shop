@@ -203,7 +203,7 @@ export default function UserOrdersPage({ orders }) {
                     <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-sm text-gray-600 dark:text-gray-400">
                       <p>
                         {order.shippingAddress?.fullName} —{" "}
-                        {order.shippingAddress?.phone}
+                        {e2p(order.shippingAddress?.phone)}
                       </p>
                       <p className="mt-1">
                         {order.shippingAddress?.city}،{" "}

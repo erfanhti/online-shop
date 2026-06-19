@@ -13,6 +13,16 @@ import { revalidatePath } from "next/cache";
 async function addProduct(previousState, formData) {
   try {
     await connectDB();
+    const session = await getServerSession(authOptions);
+
+    const user = await User_Shop.findOne({ email: session.user.email });
+
+    if (!session || user?.role !== "ADMIN") {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
+      };
+    }
 
     const urls = formData.getAll("url");
     const images = urls
@@ -47,6 +57,7 @@ async function addProduct(previousState, formData) {
       rating: 0,
       images: images,
       specs: specs,
+      userId: session?.user?.id,
     };
 
     const validateFields = productSchema.safeParse(form);
@@ -55,16 +66,6 @@ async function addProduct(previousState, formData) {
       return {
         errors: validateFields.error.flatten().fieldErrors,
         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
-      };
-    }
-
-    const session = await getServerSession(authOptions);
-    const [user] = await User_Shop.find({ email: session.user.email });
-
-    if (!session || user.role !== "ADMIN") {
-      return {
-        success: false,
-        message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
       };
     }
 

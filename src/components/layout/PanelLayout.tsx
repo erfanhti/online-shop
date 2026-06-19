@@ -18,21 +18,36 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
+const navItems = [
+  { href: "/panel", label: "داشبورد", icon: Home, exact: true },
+  { href: "/panel/products/add", label: "افزودن محصول", icon: PlusCircle },
+  { href: "/panel/products", label: "لیست محصولات", icon: Layers },
+  { href: "/panel/category", label: "مدیریت دسته‌بندی‌ها", icon: Grid },
+  { href: "/panel/users", label: "لیست کاربرها", icon: Users },
+  { href: "/panel/orders", label: "مدیریت سفارشات", icon: ShoppingBag },
+  { href: "/panel/coupons", label: "مدیریت کد های تخفیف", icon: Percent },
+];
+
 function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isOpenMenu, setIsOpenMenu] = useState(false);
 
-  const activeClass = (path) =>
-    pathname === path
+  const isActive = (item) => {
+    if (item.exact) return pathname === item.href;
+    return pathname.startsWith(item.href);
+  };
+
+  const activeClass = (item) =>
+    isActive(item)
       ? "bg-sky-700 dark:bg-sky-700 text-white shadow-md shadow-sky-100 dark:shadow-sky-950"
-      : "text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-300 hover:text-gray-900";
+      : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white";
 
   const closeMenu = () => setIsOpenMenu(false);
 
   return (
     <div className="relative min-h-screen bg-gray-50 dark:bg-gray-700 flex flex-col">
       {/* Header */}
-      <header className="fixed top-0 z-50 w-full h-22 bg-white/40 dark:bg-gray-950/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
+      <header className="fixed top-0 z-50 w-full h-20 bg-white/40 dark:bg-gray-900 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
         <div className="flex items-center gap-8">
           <Link
             href="/panel"
@@ -72,24 +87,23 @@ function Layout({ children }: { children: React.ReactNode }) {
         {/* Mobile Overlay */}
         {isOpenMenu && (
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 md:hidden"
             onClick={closeMenu}
           />
         )}
-
         {/* Sidebar - Desktop + Mobile Drawer */}
         <aside
           className={`
-            fixed md:static top-22 inset-y-0 right-0 w-72 bg-white dark:bg-gray-800 
+            fixed md:static overflow-y-scroll z-60 h-full inset-y-0 right-0 w-72 bg-white dark:bg-gray-800 
             border-l border-gray-200 dark:border-gray-700 p-4 
-            flex flex-col gap-2 shadow-xl md:shadow-[2px_0_10px_rgba(0,0,0,0.02)]
-            z-50 md:z-auto
+            flex flex-col gap-2 shadow-xl 
+            md:z-auto
             transition-transform duration-300 ease-in-out
             ${isOpenMenu ? "translate-x-0" : "translate-x-full md:translate-x-0"}`}
         >
           {/* Close Button - Mobile */}
           <div className="px-4 pt-4 mb-2 text-sm tracking-widest text-gray-400 dark:text-gray-400 font-bold flex justify-between items-center">
-            <span>منوی اصلی</span>
+            <span>منوی ادمین</span>
             <button
               className="md:hidden text-gray-500 dark:text-gray-400"
               onClick={closeMenu}
@@ -97,70 +111,18 @@ function Layout({ children }: { children: React.ReactNode }) {
               <X className="w-6 h-6" />
             </button>
           </div>
-
-          <nav className="flex flex-col gap-1.5 font-medium text-sm [&_a]:dark:text-gray-300">
-            <Link
-              href="/panel"
-              onClick={closeMenu}
-              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass("/panel")}`}
-            >
-              <Home className="w-5 h-5" />
-              داشبورد
-            </Link>
-
-            <Link
-              href="/panel/products/add"
-              onClick={closeMenu}
-              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass("/panel/products/add")}`}
-            >
-              <PlusCircle className="w-5 h-5" />
-              افزودن محصول
-            </Link>
-
-            <Link
-              href="/panel/products"
-              onClick={closeMenu}
-              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass("/panel/products")}`}
-            >
-              <Layers className="w-5 h-5" />
-              لیست محصولات
-            </Link>
-
-            <Link
-              href="/panel/category"
-              onClick={closeMenu}
-              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass("/panel/category")}`}
-            >
-              <Grid className="w-5 h-5" />
-              مدیریت دسته‌بندی‌ها
-            </Link>
-
-            <Link
-              href="/panel/users"
-              onClick={closeMenu}
-              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass("/panel/users")}`}
-            >
-              <Users className="w-5 h-5" />
-              لیست کاربرها
-            </Link>
-
-            <Link
-              href="/panel/orders"
-              onClick={closeMenu}
-              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass("/panel/orders")}`}
-            >
-              <ShoppingBag className="w-5 h-5" />
-              مدیریت سفارشات
-            </Link>
-
-            <Link
-              href="/panel/coupons"
-              onClick={closeMenu}
-              className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass("/panel/coupons")}`}
-            >
-              <Percent className="w-5 h-5" />
-              مدیریت کد های تخفیف
-            </Link>
+          <nav className="flex flex-col gap-1.5 font-medium text-sm">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={closeMenu}
+                className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${activeClass(item)}`}
+              >
+                <item.icon className="w-5 h-5" />
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           {/* Footer Section */}
@@ -169,7 +131,7 @@ function Layout({ children }: { children: React.ReactNode }) {
               <SignOutButton />
               <ThemeHandler />
             </div>
-            <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-dashed border-gray-200 dark:border-gray-600">
+            <div className="p-4 max-md:hidden bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-dashed border-gray-200 dark:border-gray-600">
               <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed text-center">
                 خوش آمدید! شما با سطح دسترسی{" "}
                 <b className="text-sky-600 dark:text-sky-500">مدیر کل</b> وارد

@@ -95,7 +95,7 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
                     {/* دکمه ویرایش */}
                     <button
                       onClick={() => editUserHandler(user._id)}
-                      className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
+                      className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
                       title="ویرایش"
                     >
                       <svg

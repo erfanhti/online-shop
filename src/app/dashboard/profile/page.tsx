@@ -12,15 +12,15 @@ export default async function Dashboard() {
     const session = await getServerSession(authOptions);
     await connectDB();
 
-    if (!session?.user?.id) {
+    const userId = session?.user?.id;
+
+    if (!userId) {
       throw new Error("لطفا ابتدا وارد شوید");
     }
 
-    const userId = session.user.id;
-
-    const user = await User_Shop.findOne({ _id: userId })
-      .select("name email createdAt")
-      .lean();
+    const user = await User_Shop.findOne({ _id: userId }).select(
+      "name email createdAt addresses",
+    );
 
     return <UserProfilePage user={JSON.parse(JSON.stringify(user))} />;
   } catch (error) {

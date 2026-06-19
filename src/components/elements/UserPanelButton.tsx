@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, LogOut, User, Shield } from "lucide-react";
+import { ChevronDown, LogOut, User, UserStar } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { signOut } from "next-auth/react";
 
@@ -24,10 +24,10 @@ export default function UserPanelButton({ session }) {
     return (
       <Link
         href="/signin"
-        className="flex items-center gap-2 px-4 py-2.5 rounded-lg glass glass-interactive text-slate-900 dark:text-slate-100 font-medium text-sm hover:shadow-glow-primary"
+        className="flex items-center gap-2 p-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 hover:bg-sky-600 hover:text-white transition-all duration-300 shadow-md"
       >
-        <User size={18} strokeWidth={1.5} />
-        <span className="hidden sm:inline">ورود</span>
+        <User strokeWidth={1.5} />
+        <span className="text-sm font-medium">ورود</span>
       </Link>
     );
   }
@@ -36,12 +36,12 @@ export default function UserPanelButton({ session }) {
     <div className="relative z-50 flex justify-center" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 px-3 py-2.5 rounded-lg glass glass-interactive text-slate-900 dark:text-slate-100 font-medium transition-all duration-300 focus:outline-none cursor-pointer"
+        className="flex items-center gap-1 p-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 hover:bg-sky-600 hover:text-white transition-all duration-300 group shadow-md  focus:outline-none cursor-pointer"
       >
-        <User size={18} strokeWidth={1.5} />
+        <User strokeWidth={1.5} className="transition-colors" />
+
         <ChevronDown
-          size={16}
-          strokeWidth={2}
+          strokeWidth={1.5}
           className={`transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
@@ -49,32 +49,32 @@ export default function UserPanelButton({ session }) {
       {/* منوی دراپ‌داون */}
       {isOpen && (
         <div
-          className="absolute mt-2 w-40 top-full rounded-lg backdrop-blur-glass bg-white/70 dark:bg-slate-800/60 border border-white/20 dark:border-white/10 shadow-glass-lg flex flex-col divide-y divide-white/20 dark:divide-white/10 overflow-hidden animate-glass-scale-in z-50"
+          className="absolute mt-2 w-36 p-4 top-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl flex flex-col gap-3 text-center divide-y divide-gray-200 dark:divide-gray-700 animate-in fade-in zoom-in-95 duration-200"
           dir="rtl"
         >
           {session?.user?.role === "ADMIN" && (
             <Link
               href="/panel"
-              className="px-4 py-3 flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors"
+              className="flex items-center justify-center gap-1 text-sm pb-3 dark:text-gray-300 hover:text-sky-500 transition-colors"
               onClick={() => setIsOpen(false)}
             >
-              <Shield size={16} />
-              <span>پنل ادمین</span>
+              <UserStar size={16} />
+              پنل ادمین
             </Link>
           )}
           <Link
             href="/dashboard"
-            className="px-4 py-3 flex items-center gap-2 text-sm text-slate-900 dark:text-slate-100 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors"
+            className="flex items-center justify-center gap-1 text-sm pb-3 dark:text-gray-300 hover:text-sky-500 transition-colors"
             onClick={() => setIsOpen(false)}
           >
-            <User size={16} />
-            <span>پنل کاربری</span>
+            <User size={16}/>
+            پنل کاربری
           </Link>
           <button
-            className="px-4 py-3 flex items-center justify-center gap-1.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors cursor-pointer w-full font-medium"
+            className="flex items-center justify-center gap-1.5 text-sm text-red-500 hover:text-red-600 transition-colors cursor-pointer w-full"
             onClick={() => signOut()}
           >
-            <span>خروج</span>
+            خروج
             <LogOut size={16} className="scale-x-[-1]" />
           </button>
         </div>

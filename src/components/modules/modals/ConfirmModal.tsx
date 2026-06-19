@@ -9,6 +9,7 @@ import deleteUserAction from "@/actions/deleteUserAction";
 import deleteCategoryAction from "@/actions/deleteCategoryAction";
 import toast from "react-hot-toast";
 import { deleteCoupon } from "@/actions/couponActions";
+import { deleteAddress } from "@/actions/profileActions";
 
 const ConfirmModal = ({ actionType }) => {
   const router = useRouter();
@@ -72,6 +73,17 @@ const ConfirmModal = ({ actionType }) => {
           toast.error(result.message, { duration: 3000 });
         }
       }
+
+      if (actionType === "address") {
+        const result = await deleteAddress(deleteId);
+
+        if (result.success) {
+          toast.success(result.message, { duration: 2000 });
+          closeModal();
+        } else {
+          toast.error(result.message, { duration: 3000 });
+        }
+      }
     });
   };
 
@@ -96,6 +108,8 @@ const ConfirmModal = ({ actionType }) => {
             "آیا از حذف این کاربر اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
           {actionType === "coupon" &&
             "آیا از حذف این کد تخفیف اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
+          {actionType === "address" &&
+            "آیا از حذف این آدرس اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
         </p>
 
         <div className="flex gap-3">

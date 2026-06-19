@@ -4,6 +4,7 @@
 import { ThemeContext } from "@/context/ThemeContext";
 import { CircleQuestionMark, Moon, Sun } from "lucide-react";
 import { use, useEffect, useState } from "react";
+import { MdLightMode, MdDarkMode } from "react-icons/md";
 
 function ThemeHandler() {
   const [mount, setMount] = useState(false);
@@ -15,26 +16,25 @@ function ThemeHandler() {
 
   if (!mount) {
     return (
-      <button className="p-2.5 glass rounded-lg text-slate-400 dark:text-slate-500 cursor-not-allowed">
-        <CircleQuestionMark size={20} />
-      </button>
+      <div className="p-2.5 flex items-center justify-center rounded-2xl text-sky-600 dark:text-sky-400 shadow-md bg-sky-50 dark:bg-sky-950/60 cursor-not-allowed">
+        <CircleQuestionMark />
+      </div>
     );
   }
-
   return (
-    <button
+    <div
+      className={`p-2.5 flex items-center justify-center rounded-2xl cursor-pointer transition transform active:scale-95 text-sky-600 dark:text-sky-400 hover:text-white hover:bg-sky-600 shadow-md 
+         ${theme === "dark" ? " bg-sky-950/60" : " bg-sky-50"}`}
       onClick={toggleTheme}
-      className="p-2.5 glass glass-interactive rounded-lg text-slate-900 dark:text-slate-100 hover:shadow-glow-primary transition-all duration-300 active:scale-95"
-      aria-label="Toggle theme"
     >
-      <div className="flex-center text-xl">
+      <div className="flex items-center justify-center text-2xl">
         {theme === "dark" ? (
-          <Sun size={20} strokeWidth={1.5} className="transition-colors" />
+          <Sun strokeWidth={1.5} className="transition-colors" />
         ) : (
-          <Moon size={20} strokeWidth={1.5} className="transition-colors" />
+          <Moon strokeWidth={1.5} className="transition-colors" />
         )}
       </div>
-    </button>
+    </div>
   );
 }
 

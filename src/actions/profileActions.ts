@@ -7,16 +7,19 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { hashPassword, comparePassword } from "@/utils/authPassword";
 import { revalidatePath } from "next/cache";
-import { passwordSchema, profileSchema } from "@/lib/validation";
+import { passwordSchema, profileSchema, addressSchema } from "@/lib/validation";
+
+async function getCurrentUserId() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) return { success: false, message: "ابتدا وارد شوید" };
+  return session.user.id;
+}
 
 export async function updateProfile(prevState, formData) {
   try {
     await connectDB();
 
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return { success: false, message: "ابتدا وارد شوید" };
-    }
+    const userId = await getCurrentUserId();
 
     const form = {
       name: formData.get("name"),
@@ -35,7 +38,7 @@ export async function updateProfile(prevState, formData) {
     // بررسی تکراری نبودن ایمیل
     const existingUser = await User_Shop.findOne({
       email: validated.data.email,
-      _id: { $ne: session.user.id },
+      _id: { $ne: userId },
     });
 
     if (existingUser) {
@@ -46,7 +49,7 @@ export async function updateProfile(prevState, formData) {
       };
     }
 
-    await User_Shop.findByIdAndUpdate(session.user.id, {
+    await User_Shop.findByIdAndUpdate(userId, {
       name: validated.data.name,
       email: validated.data.email,
       updatedAt: new Date(),
@@ -70,10 +73,7 @@ export async function updatePassword(prevState, formData) {
   try {
     await connectDB();
 
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return { success: false, message: "ابتدا وارد شوید" };
-    }
+    const userId = await getCurrentUserId();
 
     const form = {
       currentPassword: formData.get("currentPassword"),
@@ -90,7 +90,7 @@ export async function updatePassword(prevState, formData) {
       };
     }
 
-    const user = await User_Shop.findById(session.user.id);
+    const user = await User_Shop.findById(userId);
     if (!user) {
       return { success: false, message: "کاربر یافت نشد" };
     }
@@ -110,7 +110,7 @@ export async function updatePassword(prevState, formData) {
 
     const hashedPassword = await hashPassword(validated.data.newPassword);
 
-    await User_Shop.findByIdAndUpdate(session.user.id, {
+    await User_Shop.findByIdAndUpdate(userId, {
       password: hashedPassword,
       updatedAt: new Date(),
     });
@@ -119,5 +119,158 @@ export async function updatePassword(prevState, formData) {
   } catch (error) {
     console.error("Update password error:", error);
     return { success: false, message: "خطا در تغییر رمز عبور" };
+  }
+}
+
+///////////////////////////////////
+///////////////////////////////////
+
+// افزودن آدرس جدید
+export async function addAddress(prevState, formData) {
+  try {
+    const userId = await getCurrentUserId();
+
+    const validated = addressSchema.safeParse({
+      title: formData.get("title"),
+      province: formData.get("province"),
+      city: formData.get("city"),
+      fullAddress: formData.get("fullAddress"),
+      postalCode: formData.get("postalCode"),
+      phoneNumber: formData.get("phoneNumber"),
+    });
+
+    if (!validated.success) {
+      return {
+        success: false,
+        errors: validated.error.flatten().fieldErrors,
+        message: "اطلاعات وارد شده صحیح نیست",
+      };
+    }
+
+    await connectDB();
+    const user = await User_Shop.findById(userId).select("addresses");
+    if (!user) throw new Error("کاربر یافت نشد");
+
+    const isFirstAddress = user.addresses.length === 0;
+    user.addresses.push({ ...validated.data, isDefault: isFirstAddress });
+
+    await user.save();
+    revalidatePath("/dashboard/profile");
+
+    return { success: true, message: "آدرس جدید با موفقیت اضافه شد" };
+  } catch (error) {
+    console.error("addAddress error:", error);
+    return {
+      success: false,
+      message: "خطایی در افزودن آدرس رخ داد",
+    };
+  }
+}
+
+// ویرایش آدرس موجود
+export async function updateAddress(prevState, formData) {
+  try {
+    const userId = await getCurrentUserId();
+    const addressId = formData.get("addressId");
+    if (!addressId) throw new Error("شناسه آدرس نامعتبر است");
+
+    const validated = addressSchema.safeParse({
+      title: formData.get("title"),
+      province: formData.get("province"),
+      city: formData.get("city"),
+      fullAddress: formData.get("fullAddress"),
+      postalCode: formData.get("postalCode"),
+      phoneNumber: formData.get("phoneNumber"),
+    });
+
+    if (!validated.success) {
+      return {
+        success: false,
+        errors: validated.error.flatten().fieldErrors,
+        message: "اطلاعات وارد شده صحیح نیست",
+      };
+    }
+
+    await connectDB();
+    const user = await User_Shop.findById(userId).select("addresses");
+    if (!user) throw new Error("کاربر یافت نشد");
+
+    const address = user.addresses.id(addressId);
+    if (!address) throw new Error("آدرس مورد نظر یافت نشد");
+
+    Object.assign(address, validated.data);
+    await user.save();
+    revalidatePath("/dashboard/profile");
+
+    return { success: true, message: "آدرس با موفقیت ویرایش شد" };
+  } catch (error) {
+    console.error("updateAddress error:", error);
+    return {
+      success: false,
+      message: "خطایی در ویرایش آدرس رخ داد",
+    };
+  }
+}
+
+// حذف آدرس
+export async function deleteAddress(addressId) {
+  try {
+    const userId = await getCurrentUserId();
+    await connectDB();
+
+    const user = await User_Shop.findById(userId).select("addresses");
+    if (!user) {
+      throw new Error("کاربر یافت نشد");
+    }
+
+    const address = user.addresses.find(
+      (ad) => ad._id.toString() === addressId,
+    );
+
+    if (!address) throw new Error("آدرس مورد نظر یافت نشد");
+
+    const wasDefault = address.isDefault;
+    user.addresses.pull({ _id: addressId });
+
+    // اگر آدرس حذف‌شده پیش‌فرض بود، اولین آدرس باقی‌مانده پیش‌فرض می‌شود
+    if (wasDefault && user.addresses.length > 0) {
+      user.addresses[0].isDefault = true;
+    }
+    await user.save();
+    revalidatePath("/dashboard/profile");
+
+    return { success: true, message: "آدرس با موفقیت حذف شد" };
+  } catch (error) {
+    console.error("deleteAddress error:", error);
+    return {
+      success: false,
+      message: "خطایی در حذف آدرس رخ داد",
+    };
+  }
+}
+
+// تنظیم آدرس به‌عنوان پیش‌فرض (بقیه به‌صورت خودکار غیرفعال می‌شوند)
+export async function setDefaultAddress(addressId) {
+  try {
+    const userId = await getCurrentUserId();
+    await connectDB();
+
+    const user = await User_Shop.findById(userId).select("addresses");
+    if (!user) throw new Error("کاربر یافت نشد");
+
+    user.addresses.forEach((addr) => {
+      addr.isDefault = addr._id.toString() === addressId;
+    });
+
+    await user.save();
+    revalidatePath("/dashboard/profile");
+
+    return { success: true, message: "آدرس پیش‌فرض با موفقیت تغییر کرد" };
+  } catch (error) {
+    console.error("setDefaultAddress error:", error);
+    return {
+      success: false,
+      message: "خطایی در تنظیم آدرس پیش‌فرض رخ داد",
+    };
   }
 }

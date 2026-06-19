@@ -15,22 +15,36 @@ import {
   ClipboardList,
   Building,
   Home,
+  Star,
+  Plus,
 } from "lucide-react";
 
-export default function CheckoutPage({ cartData }) {
+export default function CheckoutPage({ cartData, userData }) {
   const items = cartData?.items || [];
 
   const router = useRouter();
   const [shippingMethod, setShippingMethod] = useState(50000);
+  const [selectedAddress, setSelectedAddress] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [discount, setDiscount] = useState(null);
   const [isDiscountPending, startTransition] = useTransition();
 
-  const createOrderWithData = createOrder.bind(null, shippingMethod);
+  const createOrderWithData = createOrder.bind(
+    null,
+    shippingMethod,
+    selectedAddress,
+  );
   const [state, formAction, isPending] = useActionState(
     createOrderWithData,
     null,
   );
+  useEffect(() => {
+    const defaultAddress = userData?.addresses?.find(
+      (i) => i.isDefault === true,
+    );
+
+    if (defaultAddress) setSelectedAddress(defaultAddress._id);
+  }, []);
 
   useEffect(() => {
     if (state?.success) {
@@ -59,7 +73,7 @@ export default function CheckoutPage({ cartData }) {
       const result = await validateCoupon(couponCode);
       if (result.valid) {
         setDiscount({ percent: result.percent, code: result.code });
-        toast.success(`کد تخفیف ${result.percent}٪ اعمال شد`);
+        toast.success(`کد تخفیف ${e2p(result.percent)}٪ اعمال شد`);
       } else {
         toast.error(result.message);
         setDiscount(null);
@@ -82,66 +96,68 @@ export default function CheckoutPage({ cartData }) {
           >
             {/* آدرس تحویل */}
             <div className="bg-white dark:bg-gray-900 dark:text-gray-300! p-6 rounded-2xl shadow-lg">
-              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                <MapPin className="text-sky-600 w-6 h-6" /> آدرس تحویل
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <TextInput
-                  type="text"
-                  name="fullName"
-                  label="نام کامل"
-                  placeholder="نام و نام‌خانوادگی"
-                  state={state}
-                  required={true}
-                />
-
-                <TextInput
-                  type="number"
-                  name="phone"
-                  label="شماره تلفن"
-                  placeholder="مثال : 09123456789"
-                  state={state}
-                  required={true}
-                />
-
-                <TextInput
-                  type="email"
-                  name="email"
-                  label="ایمیل"
-                  placeholder="test@gmail.com"
-                  state={state}
-                  colSpan="2"
-                  required={true}
-                />
-
-                <TextInput
-                  type="text"
-                  name="address"
-                  label="آدرس"
-                  placeholder="خیابان ایران کوچه آزادی پلاک 7"
-                  state={state}
-                  colSpan="2"
-                  required={true}
-                />
-
-                <TextInput
-                  type="text"
-                  name="city"
-                  label="نام شهر"
-                  placeholder="مثال : بروجرد"
-                  state={state}
-                  required={true}
-                />
-
-                <TextInput
-                  type="text"
-                  name="postalCode"
-                  label="کد پستی"
-                  placeholder="کد پستی 10 رقمی"
-                  state={state}
-                  required={true}
-                />
+              <div className="flex justify-between items-baseline">
+                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                  <MapPin className="text-sky-600 w-6 h-6" /> آدرس تحویل
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dashboard/address")}
+                  className="flex items-center gap-2 px-4 py-2 bg-sky-700 hover:bg-sky-600 text-white rounded-lg text-sm font-medium transition cursor-pointer"
+                >
+                  افزودن آدرس جدید
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="space-y-3">
+                {!userData?.addresses || userData?.addresses?.length === 0 ? (
+                  <div className="text-center py-6 font-bold italic text-gray-500">
+                    <p>هنوز آدرسی ثبت نکرده‌اید</p>
+                  </div>
+                ) : (
+                  (userData?.addresses ?? []).map((address) => (
+                    <label
+                      key={address._id}
+                      className={`relative flex items-center gap-4 p-4 border rounded-lg cursor-pointer transition ${
+                        address._id === selectedAddress
+                          ? "border-sky-600 bg-sky-50 dark:bg-gray-800"
+                          : "border-gray-300 dark:border-gray-700 hover:border-gray-400"
+                      } ${isPending ? "opacity-50 cursor-not-allowed" : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name="address"
+                        checked={address._id === selectedAddress}
+                        onChange={() => setSelectedAddress(address._id)}
+                        className="w-4 h-4 cursor-pointer"
+                        disabled={isPending}
+                      />
+                      {address.isDefault && (
+                        <span className="absolute left-2 top-2 flex items-center gap-1 text-xs text-amber-500 px-2 py-1 rounded-full">
+                          پیش‌فرض
+                          <Star className="w-3 h-3 fill-amber-500" />
+                        </span>
+                      )}
+                      <div className="flex-1 space-y-1">
+                        <p className="font-bold">{address.title}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm text-gray-500">
+                            {address.province}
+                          </p>
+                          <p className="text-sm text-gray-500">
+                            {address.city}
+                          </p>
+                        </div>
+                        <p className="text-sm text-gray-500">
+                          {address.fullAddress}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {e2p(address.phoneNumber)}
+                        </p>
+                      </div>
+                    </label>
+                  ))
+                )}
               </div>
             </div>
 
@@ -285,7 +301,7 @@ export default function CheckoutPage({ cartData }) {
 
           {/* خلاصه سفارش */}
           <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-gray-900 dark:text-gray-300 p-6 rounded-2xl shadow-lg sticky top-40">
+            <div className="bg-white dark:bg-gray-900 dark:text-gray-300 p-6 rounded-2xl shadow-lg sticky top-36">
               <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
                 <ClipboardList className="text-sky-600 w-6 h-6" /> خلاصه سفارش
               </h2>
@@ -347,7 +363,7 @@ function TextInput({
   value,
   setValue,
 }) {
-  const fieldError = state?.errors?.shippingAddress[name];
+  const fieldError = state?.errors?.shippingAddress?.[name];
 
   if (type === "textarea") {
     return (
@@ -360,7 +376,7 @@ function TextInput({
           name={name}
           placeholder={placeholder}
           required={required}
-          className="w-full focus:ring-1 focus:ring-sky-600 outline-none transition-all dark:bg-gray-800! dark:text-gray-300!"
+          className="w-full focus:ring-1 focus:ring-sky-600 outline-none transition-all"
           rows={3}
         ></textarea>
       </div>
@@ -381,7 +397,7 @@ function TextInput({
         value={value && value}
         onChange={setValue && ((e) => setValue(e.target.value))}
         className={
-          "focus:ring-1 focus:ring-sky-600 outline-none transition-all dark:bg-gray-800! dark:text-gray-300!"
+          "focus:ring-1 focus:ring-sky-600 outline-none transition-all"
         }
       />
     </div>

@@ -59,7 +59,7 @@ function CategoryPage({
                 name="name"
                 id="name"
                 placeholder="مثلاً: لوازم دیجیتال"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-600! dark:text-gray-300!"
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
               />
               <InputError error={state?.errors?.name} />
             </div>

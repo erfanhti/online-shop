@@ -28,7 +28,7 @@ function InputText({
             id={id}
             defaultValue={defaultValue || ""}
             placeholder={placeholder}
-            className="focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:bg-gray-600! dark:text-gray-300!"
+            className="focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:bg-gray-700!"
           />
         </div>
       )}
@@ -38,7 +38,7 @@ function InputText({
             {label}
           </label>
           <input
-            className="focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:bg-gray-600! dark:text-gray-300!"
+            className="focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:bg-gray-700!"
             type={type}
             name={name}
             placeholder={placeholder}
@@ -59,7 +59,7 @@ function InputText({
             name="category"
             id={id}
             defaultValue={defaultValue || ""}
-            className="dark:bg-gray-600! dark:text-gray-300!"
+            className="dark:bg-gray-700!"
           >
             <option value="">انتخاب دسته بندی</option>
             {categoryList?.map((i) => (
@@ -80,7 +80,7 @@ function InputText({
             name={name}
             id={id}
             defaultValue={defaultValue ?? ""}
-            className="dark:bg-gray-600! dark:text-gray-300!"
+            className="dark:bg-gray-700!"
           >
             <option value="">انتخاب وضعیت</option>
             <option value="true">فعال</option>

@@ -57,24 +57,24 @@ function FilteredProductsPage({
               isMobileFilterOpen ? "block " : "hidden md:block"
             }`}
           >
-            <div className="max-md:mt-2 sticky top-38 bg-white dark:bg-gray-800 rounded-2xl shadow-sm md:shadow-md overflow-hidden border border-gray-50 dark:border-gray-700">
+            <div className="max-md:mt-2 sticky top-34.5 bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-800">
               {/* هدر فیلتر */}
-              <div className="bg-sky-700 px-4 py-3.5">
-                <h3 className="text-white font-bold text-sm md:text-base flex items-center gap-2">
+              <div className="bg-gray-100 dark:bg-gray-800 px-4 py-3.5">
+                <h3 className="dark:text-gray-300 font-bold text-sm md:text-base flex items-center gap-2">
                   <Filter />
                   فیلترها
                 </h3>
               </div>
 
               {/* بخش فیلترها */}
-              <div className="p-4 md:p-4">
+              <div className="p-4">
                 <SidebarFiltersSection categoryList={categoryList} />
               </div>
             </div>
           </aside>
 
           {/* محتوای اصلی - محصولات */}
-          <main className="md:col-span-9">
+          <main className="md:col-span-9 p-4 bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-800">
             <div className=" flex justify-between items-center my-4">
               <h2 className="max-lg:hidden text-3xl font-bold dark:text-gray-300 pr-2">
                 محصولات

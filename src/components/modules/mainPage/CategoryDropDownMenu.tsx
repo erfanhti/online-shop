@@ -38,7 +38,7 @@ function CategoryDropDownMenu() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         disabled={!categoryList.length}
-        className="flex items-center gap-2 p-2 rounded-sm bg-sky-50 dark:bg-sky-950/30 text-sky-600 dark:text-sky-400 hover:bg-sky-600 hover:text-white transition-all duration-300 group  focus:outline-none cursor-pointer"
+        className="flex items-center gap-2 p-2 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 hover:bg-sky-600 hover:text-white transition-all duration-300 group focus:outline-none cursor-pointer"
       >
         <Menu />
         <span>دسته بندی ها</span>

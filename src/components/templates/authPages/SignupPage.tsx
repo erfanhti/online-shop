@@ -24,7 +24,7 @@ function SignupPage() {
   }, [state, router]);
 
   return (
-    <div className="flex flex-col items-center p-14 gap-5 max-w-lg w-full shadow-xl rounded-4xl bg-gray-50 dark:bg-gray-800">
+    <div className="flex flex-col items-center p-14 gap-5 max-w-lg w-full shadow-xl rounded-4xl bg-white dark:bg-gray-800">
       <h2 className="text-4xl font-bold text-sky-600">فرم ثبت نام</h2>
       <form
         action={formAction}

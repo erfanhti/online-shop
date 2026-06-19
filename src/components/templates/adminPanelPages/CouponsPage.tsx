@@ -55,7 +55,7 @@ export default function CouponsPage({ coupons: initialCoupons }) {
                 type="text"
                 name="code"
                 placeholder="مثلاً: SUMMER20"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-600! dark:text-gray-300!"
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
               />
               <InputError error={state?.errors?.code} />
             </div>
@@ -70,7 +70,7 @@ export default function CouponsPage({ coupons: initialCoupons }) {
                 min="1"
                 max="100"
                 placeholder="مثلاً: 20"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-600! dark:text-gray-300!"
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
               />
               <InputError error={state?.errors?.percent} />
             </div>
@@ -84,7 +84,7 @@ export default function CouponsPage({ coupons: initialCoupons }) {
                 name="maxUse"
                 min="1"
                 placeholder="بدون محدودیت"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-600! dark:text-gray-300!"
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
               />
               <InputError error={state?.errors?.maxUse} />
             </div>
@@ -96,7 +96,7 @@ export default function CouponsPage({ coupons: initialCoupons }) {
               <input
                 type="date"
                 name="expiresAt"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-600! dark:text-gray-300!"
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
               />
             </div>
 

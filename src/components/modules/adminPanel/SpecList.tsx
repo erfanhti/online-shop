@@ -36,7 +36,7 @@ function SpecList({ specRows, setSpecRows }) {
                 type="text"
                 name="key"
                 defaultValue={spec.key || ""}
-                className="w-full p-2.5 bg-white rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:bg-gray-600! dark:text-gray-300!"
+                className="w-full p-2.5 bg-white rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all"
               />
             </div>
             <div className="flex-2 space-y-1">
@@ -47,7 +47,7 @@ function SpecList({ specRows, setSpecRows }) {
                 type="text"
                 name="value"
                 defaultValue={spec.value || ""}
-                className="w-full p-2.5 bg-white rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:bg-gray-600! dark:text-gray-300!"
+                className="w-full p-2.5 bg-white rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all"
               />
             </div>
             <button

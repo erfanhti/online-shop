@@ -14,7 +14,8 @@ export async function GET(req) {
 
     const products = await Product.find({
       name: { $regex: query, $options: "i" },
-    }).select(["name", "finalPrice", "price", "images", "discount"]);
+      isActive: true,
+    }).select(["name", "finalPrice", "price", "images", "discount", "stock"]);
 
     return NextResponse.json({ products, status: 200 });
   } catch (error) {

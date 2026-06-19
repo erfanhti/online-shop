@@ -14,11 +14,13 @@ import {
   Menu,
   X,
   Store,
+  MapPin,
 } from "lucide-react";
 
 const navItems = [
   { href: "/dashboard", label: "داشبورد", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/orders", label: "سفارشات من", icon: ShoppingBag },
+  { href: "/dashboard/address", label: "آدرس های من", icon: MapPin },
   { href: "/dashboard/profile", label: "ویرایش پروفایل", icon: User },
   { href: "/dashboard/favorites", label: "علاقه‌مندی‌ها", icon: Heart },
 ];
@@ -42,7 +44,7 @@ export default function UserDashboardLayout({ children, user }) {
   return (
     <div className="relative min-h-screen bg-gray-50 dark:bg-gray-700 flex flex-col">
       {/* Header */}
-      <header className="fixed top-0 z-50 w-full h-22 bg-white/40 dark:bg-gray-950/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
+      <header className="fixed top-0 z-50 w-full h-20 bg-white/40 dark:bg-gray-900 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
         <div className="flex items-center gap-8">
           <Link
             href="/dashboard"
@@ -79,7 +81,7 @@ export default function UserDashboardLayout({ children, user }) {
         {/* Mobile Overlay */}
         {isOpenMenu && (
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 md:hidden"
             onClick={closeMenu}
           />
         )}
@@ -87,10 +89,10 @@ export default function UserDashboardLayout({ children, user }) {
         {/* Sidebar */}
         <aside
           className={`
-            fixed md:static top-22 inset-y-0 right-0 w-72 bg-white dark:bg-gray-800
+            fixed md:static inset-y-0 right-0 h-full w-72 z-60 bg-white dark:bg-gray-800
             border-l border-gray-200 dark:border-gray-700 p-4
-            flex flex-col gap-2 shadow-xl md:shadow-[2px_0_10px_rgba(0,0,0,0.02)]
-            z-50 md:z-auto
+            flex flex-col gap-2 shadow-xl
+            md:z-auto
             transition-transform duration-300 ease-in-out
             ${isOpenMenu ? "translate-x-0" : "translate-x-full md:translate-x-0"}`}
         >
@@ -122,7 +124,7 @@ export default function UserDashboardLayout({ children, user }) {
               <ThemeHandler />
             </div>
             {user && (
-              <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-dashed border-gray-200 dark:border-gray-600">
+              <div className="max-md:hidden p-4 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-dashed border-gray-200 dark:border-gray-600">
                 <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed text-center">
                   خوش اومدی{" "}
                   <b className="text-sky-600 dark:text-sky-500">{user.name}</b>

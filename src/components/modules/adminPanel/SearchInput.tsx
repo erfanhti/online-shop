@@ -60,7 +60,7 @@ function SearchInput() {
         placeholder="جستجوی نام محصول ..."
         value={searchValue}
         onChange={(e) => setSearchValue(e.target.value)}
-        className="block w-full px-11! py-3 bg-white border border-slate-200 rounded-xl text-sm placeholder:text-gray-400 placeholder:text-sm focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 shadow-sm transition-all text-slate-700 dark:text-gray-300 dark:bg-gray-600! dark:border-gray-500"
+        className="block w-full px-11! py-3 bg-white border border-slate-200 rounded-xl text-sm placeholder:text-gray-400 placeholder:text-sm focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 shadow-sm transition-all text-slate-700 dark:border-gray-500"
       />
       {searchValue.length > 0 && (
         <div

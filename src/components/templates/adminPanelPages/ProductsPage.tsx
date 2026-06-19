@@ -149,7 +149,7 @@ function ProductsPage({
                         {/* دکمه مشاهده */}
                         <Link
                           href={`/panel/products/${p._id}`}
-                          className="p-1.5 text-emerald-600 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-700/60 rounded-lg transition-colors"
+                          className="p-1.5 text-emerald-600 dark:hover:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-700/60 rounded-lg transition-colors"
                           title="مشاهده جزئیات بیشتر"
                         >
                           <svg
@@ -175,7 +175,7 @@ function ProductsPage({
                         {/* دکمه ویرایش */}
                         <Link
                           href={`/panel/products/edit/${p._id}`}
-                          className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
+                          className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
                           title="ویرایش"
                         >
                           <svg
