@@ -14,29 +14,30 @@ const STATUS_MAP = {
   pending: {
     label: "در انتظار",
     color:
-      "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400",
+      "bg-yellow-100! text-yellow-700! dark:bg-yellow-900/40! dark:text-yellow-400!",
   },
   confirmed: {
     label: "تایید شده",
-    color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
+    color:
+      "bg-blue-100! text-blue-700! dark:bg-blue-900/40! dark:text-blue-400!",
   },
   processing: {
     label: "در حال پردازش",
     color:
-      "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400",
+      "bg-purple-100! text-purple-700! dark:bg-purple-900/40! dark:text-purple-400!",
   },
   shipped: {
     label: "ارسال شده",
-    color: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-400",
+    color: "bg-sky-100! text-sky-700! dark:bg-sky-900/40! dark:text-sky-400!",
   },
   delivered: {
     label: "تحویل داده شده",
     color:
-      "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400",
+      "bg-green-100! text-green-700! dark:bg-green-900/40! dark:text-green-400!",
   },
   cancelled: {
     label: "لغو شده",
-    color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400",
+    color: "bg-red-100! text-red-700! dark:bg-red-900/40! dark:text-red-400!",
   },
 };
 
@@ -169,10 +170,10 @@ export default function OrdersPage({
                 </td>
                 <td>
                   <div className="font-medium text-gray-800 dark:text-gray-300">
-                    {order.shippingAddress.fullName}
+                    {order.userId.name}
                   </div>
                   <div className="text-sm text-gray-400 mt-0.5">
-                    {e2p(order.shippingAddress.phone)}
+                    {e2p(order.shippingAddress.phoneNumber)}
                   </div>
                 </td>
                 <td>

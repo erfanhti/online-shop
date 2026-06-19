@@ -9,6 +9,7 @@ import { addAddress, updateAddress } from "@/actions/profileActions";
 
 export default function AddressFormModal({ mode, address, onClose }) {
   const action = mode === "edit" ? updateAddress : addAddress;
+
   const [state, formAction, isPending] = useActionState(action, null);
 
   useEffect(() => {

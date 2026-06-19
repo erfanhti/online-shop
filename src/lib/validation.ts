@@ -105,31 +105,6 @@ export const editUserSchema = z.object({
 });
 
 export const checkoutSchema = z.object({
-  shippingAddress: z.object({
-    fullName: z
-      .string()
-      .min(3, "نام کامل باید حداقل ۳ کاراکتر باشد")
-      .max(100, "نام کامل نباید بیشتر از ۱۰۰ کاراکتر باشد"),
-
-    phone: z
-      .string()
-      .regex(/^09[0-9]{9}$/, "شماره تلفن معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)"),
-
-    email: z.string().email("ایمیل معتبر نیست"),
-
-    address: z
-      .string()
-      .min(10, "آدرس باید حداقل ۱۰ کاراکتر باشد")
-      .max(300, "آدرس نباید بیشتر از ۳۰۰ کاراکتر باشد"),
-
-    city: z
-      .string()
-      .min(2, "نام شهر باید حداقل ۲ کاراکتر باشد")
-      .max(100, "نام شهر نباید بیشتر از ۱۰۰ کاراکتر باشد"),
-
-    postalCode: z.string().regex(/^[0-9]{10}$/, "کد پستی باید ۱۰ رقم باشد"),
-  }),
-
   paymentMethod: z.enum(["card", "bank_transfer", "cash_on_delivery"], {
     errorMap: () => ({ message: "روش پرداخت معتبر نیست" }),
   }),
@@ -182,13 +157,13 @@ export const passwordSchema = z
     path: ["confirmPassword"],
   });
 
-  export const addressSchema = z.object({
-    title: z.string().min(2, "عنوان آدرس باید حداقل ۲ کاراکتر باشد"),
-    province: z.string().min(2, "استان را وارد کنید"),
-    city: z.string().min(2, "شهر را وارد کنید"),
-    fullAddress: z.string().min(10, "آدرس کامل باید حداقل ۱۰ کاراکتر باشد"),
-    postalCode: z.string().regex(/^\d{10}$/, "کد پستی باید ۱۰ رقم باشد"),
-    phoneNumber: z
-      .string()
-      .regex(/^09\d{9}$/, "شماره موبایل را به‌صورت صحیح وارد کنید"),
-  });
+export const addressSchema = z.object({
+  title: z.string().min(2, "عنوان آدرس باید حداقل ۲ کاراکتر باشد"),
+  province: z.string().min(2, "استان را وارد کنید"),
+  city: z.string().min(2, "شهر را وارد کنید"),
+  fullAddress: z.string().min(10, "آدرس کامل باید حداقل ۱۰ کاراکتر باشد"),
+  postalCode: z.string().regex(/^\d{10}$/, "کد پستی باید ۱۰ رقم باشد"),
+  phoneNumber: z
+    .string()
+    .regex(/^09\d{9}$/, "شماره موبایل را به‌صورت صحیح وارد کنید"),
+});

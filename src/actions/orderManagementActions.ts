@@ -32,7 +32,12 @@ export async function getOrders({ page = 1, status = "", search = "" } = {}) {
   }
 
   const [orders, total] = await Promise.all([
-    Order.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Order.find(query)
+      .sort({ createdAt: -1 })
+      .populate("userId", "name email")
+      .skip(skip)
+      .limit(limit)
+      .lean(),
     Order.countDocuments(query),
   ]);
 
@@ -47,7 +52,7 @@ export async function getOrderById(id) {
   try {
     await requireAdmin();
     await connectDB();
-    const order = await Order.findById(id).lean();
+    const order = await Order.findById(id).populate("userId", "name email");
     return JSON.parse(JSON.stringify(order));
   } catch (error) {
     console.log("Get Order ID Error : ", error);

@@ -11,6 +11,7 @@ import { revalidatePath } from "next/cache";
 import { checkoutSchema } from "@/lib/validation";
 import { validateCoupon } from "./couponActions";
 import Coupon from "@/models/Coupon";
+import User_Shop from "@/models/User";
 
 // =========================================
 // 1. ایجاد سفارش جدید
@@ -25,7 +26,7 @@ export async function createOrder(
     await connectDB();
 
     const session = await getServerSession(authOptions);
-    if (!session || !session.user?.id) {
+    if (!session || !session?.user?.id) {
       return { success: false, message: "ابتدا وارد شوید" };
     }
 
@@ -39,15 +40,16 @@ export async function createOrder(
 
     const productsInCart = cart?.items || [];
 
+    const addressList = await User_Shop.findById(userId).select("addresses");
+
+    const address = addressList?.addresses?.find(
+      (i) => i._id.toString() === selectedAddress,
+    );
+
+    if (!address) return { success: false, message: "لطفا آدرس را وارد کنید" };
+
     const form = {
-      shippingAddress: {
-        fullName: formData.get("fullName"),
-        phone: formData.get("phone"),
-        email: formData.get("email"),
-        address: formData.get("address"),
-        city: formData.get("city"),
-        postalCode: formData.get("postalCode"),
-      },
+      shippingAddress: address,
       paymentMethod: formData.get("paymentMethod"),
       shippingMethod: formData.get("shippingMethod"),
       couponCode: formData.get("couponCode") || null,

@@ -153,14 +153,15 @@ export default function OrderDetailPage({ order }) {
         {/* اطلاعات مشتری + ارسال */}
         <div className="flex flex-col gap-6">
           <InfoCard title="اطلاعات خریدار">
-            <InfoRow label="نام" value={order.shippingAddress.fullName} />
-            <InfoRow label="تلفن" value={order.shippingAddress.phone} />
-            <InfoRow label="ایمیل" value={order.shippingAddress.email} />
+            <InfoRow label="نام" value={order.userId.name} />
+            <InfoRow label="تلفن" value={order.shippingAddress.phoneNumber} />
+            <InfoRow label="ایمیل" value={order.userId.email} />
           </InfoCard>
 
           <InfoCard title="آدرس تحویل">
+            <InfoRow label="استان" value={order.shippingAddress.province} />
             <InfoRow label="شهر" value={order.shippingAddress.city} />
-            <InfoRow label="آدرس" value={order.shippingAddress.address} />
+            <InfoRow label="آدرس" value={order.shippingAddress.fullAddress} />
             <InfoRow label="کد پستی" value={order.shippingAddress.postalCode} />
           </InfoCard>
 

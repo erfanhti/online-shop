@@ -202,12 +202,12 @@ export default function UserOrdersPage({ orders }) {
                     </h4>
                     <div className="bg-white dark:bg-gray-800 rounded-xl p-3 text-sm text-gray-600 dark:text-gray-400">
                       <p>
-                        {order.shippingAddress?.fullName} —{" "}
-                        {e2p(order.shippingAddress?.phone)}
+                        {order.shippingAddress?.title} —{" "}
+                        {e2p(order.shippingAddress?.phoneNumber)}
                       </p>
                       <p className="mt-1">
                         {order.shippingAddress?.city}،{" "}
-                        {order.shippingAddress?.address}
+                        {order.shippingAddress?.fuulAddress}
                       </p>
                       <p className="mt-1 text-xs text-gray-400">
                         کد پستی: {e2p(order.shippingAddress?.postalCode)}

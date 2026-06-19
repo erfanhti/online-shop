@@ -65,29 +65,29 @@ const orderSchema = new Schema(
     },
 
     shippingAddress: {
-      fullName: {
+      title: {
         type: String,
         required: [true, "نام کامل الزامی است"],
       },
-      phone: {
+      province: {
         type: String,
-        required: [true, "شماره تلفن الزامی است"],
-      },
-      email: {
-        type: String,
-        required: [true, "ایمیل الزامی است"],
-      },
-      address: {
-        type: String,
-        required: [true, "آدرس الزامی است"],
+        required: [true, "شهر الزامی است"],
       },
       city: {
         type: String,
         required: [true, "شهر الزامی است"],
       },
+      fullAddress: {
+        type: String,
+        required: [true, "آدرس الزامی است"],
+      },
       postalCode: {
         type: String,
         required: [true, "کد پستی الزامی است"],
+      },
+      phoneNumber: {
+        type: String,
+        required: [true, "شماره تلفن الزامی است"],
       },
     },
 
