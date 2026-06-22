@@ -24,7 +24,7 @@ export default function CheckoutPage({ cartData, userData }) {
 
   const router = useRouter();
   const [shippingMethod, setShippingMethod] = useState(50000);
-  const [selectedAddress, setSelectedAddress] = useState("");
+  const [selectedAddressId, setSelectedAddressId] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [discount, setDiscount] = useState(null);
   const [isDiscountPending, startTransition] = useTransition();
@@ -32,7 +32,7 @@ export default function CheckoutPage({ cartData, userData }) {
   const createOrderWithData = createOrder.bind(
     null,
     shippingMethod,
-    selectedAddress,
+    selectedAddressId,
   );
   const [state, formAction, isPending] = useActionState(
     createOrderWithData,
@@ -43,7 +43,7 @@ export default function CheckoutPage({ cartData, userData }) {
       (i) => i.isDefault === true,
     );
 
-    if (defaultAddress) setSelectedAddress(defaultAddress._id);
+    if (defaultAddress) setSelectedAddressId(defaultAddress._id);
   }, []);
 
   useEffect(() => {
@@ -119,7 +119,7 @@ export default function CheckoutPage({ cartData, userData }) {
                     <label
                       key={address._id}
                       className={`relative flex items-center gap-4 p-4 border rounded-lg cursor-pointer transition ${
-                        address._id === selectedAddress
+                        address._id === selectedAddressId
                           ? "border-sky-600 bg-sky-50 dark:bg-gray-800"
                           : "border-gray-300 dark:border-gray-700 hover:border-gray-400"
                       } ${isPending ? "opacity-50 cursor-not-allowed" : ""}`}
@@ -127,8 +127,8 @@ export default function CheckoutPage({ cartData, userData }) {
                       <input
                         type="radio"
                         name="address"
-                        checked={address._id === selectedAddress}
-                        onChange={() => setSelectedAddress(address._id)}
+                        checked={address._id === selectedAddressId}
+                        onChange={() => setSelectedAddressId(address._id)}
                         className="w-4 h-4 cursor-pointer"
                         disabled={isPending}
                       />
@@ -190,7 +190,7 @@ export default function CheckoutPage({ cartData, userData }) {
                 ].map((option) => (
                   <label
                     key={option.value}
-                    className={`flex items-center gap-4 p-4 border rounded-lg cursor-pointer transition ${
+                    className={`flex items-center gap-4 p-2 border rounded-lg cursor-pointer transition ${
                       shippingMethod === option.price
                         ? "border-sky-600 bg-sky-50 dark:bg-gray-800"
                         : "border-gray-300 dark:border-gray-700 hover:border-gray-400"

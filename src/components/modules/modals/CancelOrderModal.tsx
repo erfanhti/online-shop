@@ -5,28 +5,52 @@ import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import toast from "react-hot-toast";
 
+const adminReasons = [
+  { value: "customer_request", label: "درخواست مشتری" },
+  { value: "out_of_stock", label: "عدم موجودی کالا" },
+  { value: "payment_issue", label: "مشکل در پرداخت" },
+  { value: "shipping_issue", label: "مشکل در ارسال" },
+  { value: "other", label: "سایر" },
+];
+const customerReasons = [
+  { value: "price_too_high", label: "قیمت بالا" },
+  { value: "delivery_too_long", label: "مدت زیاد ارسال" },
+  { value: "no_longer_needed", label: "عدم احتیاج به محصول" },
+  { value: "shipping_cost_too_high", label: "هزینه بالای ارسال و بسته‌بندی" },
+  { value: "other", label: "سایر" },
+];
+
 export default function CancelOrderModal({
   orderId,
   orderNumber,
   onClose,
   onSuccess,
+  accessLevel,
 }) {
-  const [reason, setReason] = useState("");
+  const [cancelReason, setCancelReason] = useState("");
+  const [description, setDescription] = useState("");
   const [isPending, startTransition] = useTransition();
 
+  const whoCancelled = accessLevel;
+
   const handleConfirm = () => {
-    if (!reason.trim()) {
+    if (!cancelReason.trim()) {
       toast.error("لطفاً دلیل لغو را وارد کنید");
       return;
     }
 
     startTransition(async () => {
-      const result = await cancelOrder(orderId, reason.trim());
+      const result = await cancelOrder(
+        orderId,
+        cancelReason,
+        description,
+        whoCancelled,
+      );
       if (result.success) {
         toast.success(result.message, { duration: 2000 });
         onSuccess();
       } else {
-        toast.error(result.message, { duration: 3000 });
+        toast.error(result.message, { duration: 5000 });
       }
     });
   };
@@ -77,25 +101,64 @@ export default function CancelOrderModal({
         </div>
 
         {/* Reason textarea */}
-        <div className="flex flex-col gap-1.5 mb-6">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            دلیل لغو سفارش <span className="text-red-500">*</span>
-          </label>
-          <textarea
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            disabled={isPending}
-            rows={3}
-            placeholder="مثلاً: درخواست مشتری، عدم موجودی کافی، مشکل در پرداخت..."
-            className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700! px-4 py-3 text-sm text-gray-800 dark:text-gray-200 outline-none focus:ring-2 focus:ring-red-400 dark:focus:ring-red-600 focus:border-transparent transition resize-none disabled:opacity-60"
-          />
+        <div className="space-y-6">
+          <fieldset>
+            <legend className="mb-3 text-sm font-medium">
+              دلیل لغو سفارش <span className="text-red-500">*</span>
+            </legend>
+
+            <div className="flex flex-col gap-2">
+              {(accessLevel === "ADMIN" ? adminReasons : customerReasons).map(
+                (item) => (
+                  <label
+                    key={item.value}
+                    className={`flex items-center gap-3 p-4 border rounded-xl transition cursor-pointer ${
+                      cancelReason === item.value
+                        ? "border-sky-600 bg-sky-50 dark:bg-gray-800"
+                        : "border-gray-300 dark:border-gray-700"
+                    } ${isPending ? "opacity-60 cursor-not-allowed" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="cancelReason"
+                      value={item.value}
+                      checked={cancelReason === item.value}
+                      onChange={(e) => setCancelReason(e.target.value)}
+                      disabled={isPending}
+                    />
+
+                    <span>{item.label}</span>
+                  </label>
+                ),
+              )}
+            </div>
+          </fieldset>
+
+          <div>
+            <label className="block mb-2 text-sm font-medium">
+              توضیحات تکمیلی
+              {cancelReason === "other" && (
+                <span className="text-red-500"> *</span>
+              )}
+            </label>
+
+            <textarea
+              rows={4}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              disabled={isPending}
+              required={cancelReason === "other"}
+              placeholder="در صورت نیاز توضیحات بیشتری وارد کنید..."
+              className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-red-400 resize-none"
+            />
+          </div>
         </div>
 
         {/* Buttons */}
         <div className="flex gap-3">
           <button
             onClick={handleConfirm}
-            disabled={isPending || !reason.trim()}
+            disabled={isPending || !cancelReason.trim()}
             className="flex-1 flex items-center justify-center gap-2 py-3 bg-red-700 hover:bg-red-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold rounded-xl transition active:scale-95 cursor-pointer shadow-lg  dark:shadow-none"
           >
             {isPending ? (

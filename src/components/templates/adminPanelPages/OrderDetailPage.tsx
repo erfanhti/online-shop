@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
+import { mapValueToLabel } from "@/utils/mapValueToLabel";
 
 const STATUS_MAP = {
   pending: {
@@ -64,6 +65,7 @@ export default function OrderDetailPage({ order }) {
           orderNumber={order.orderNumber}
           onClose={() => setShowCancelModal(false)}
           onSuccess={() => setShowCancelModal(false)}
+          accessLevel={"ADMIN"}
         />
       )}
 
@@ -178,14 +180,32 @@ export default function OrderDetailPage({ order }) {
           </div>
 
           {/* Admin notes (cancel reason) */}
-          {order.adminNotes && isCancelled && (
+          {order.cancelReason && isCancelled && (
             <div className="mx-5 mb-5 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-xl">
-              <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
-                دلیل لغو:
-              </p>
-              <p className="text-sm text-red-700 dark:text-red-300">
-                {order.adminNotes}
-              </p>
+              <div className="flex items-baseline gap-1.5">
+                <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
+                  دلیل لغو :
+                </p>
+                <p className="text-sm text-red-700 dark:text-red-300">
+                  {mapValueToLabel(order.cancelReason)}
+                </p>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
+                  توضیحات :
+                </p>
+                <p className="text-sm text-red-700 dark:text-red-300">
+                  {order.cancelDescription}
+                </p>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
+                  لغو کننده :
+                </p>
+                <p className="text-sm text-red-700 dark:text-red-300">
+                  {mapValueToLabel(order.whoCancelled)}
+                </p>
+              </div>
             </div>
           )}
         </div>

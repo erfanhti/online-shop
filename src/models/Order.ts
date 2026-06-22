@@ -118,17 +118,15 @@ const orderSchema = new Schema(
       required: [true, "روش ارسال الزامی است"],
     },
 
-    transactionId: String,
-
-    trackingNumber: String,
-
-    estimatedDelivery: Date,
-
     couponCode: String,
 
     notes: String,
 
-    adminNotes: String,
+    cancelReason: String,
+
+    cancelDescription: String,
+
+    whoCancelled: { type: String, enum: ["ADMIN", "USER"] },
   },
   {
     timestamps: true,

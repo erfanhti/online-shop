@@ -12,6 +12,8 @@ import {
   Calendar,
 } from "lucide-react";
 import Link from "next/link";
+import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
+import { mapValueToLabel } from "@/utils/mapValueToLabel";
 
 const STATUS_MAP = {
   pending: {
@@ -66,16 +68,6 @@ export default function UserOrdersPage({ orders }) {
 
   return (
     <div className="space-y-6">
-      {/* Cancel Modal */}
-      {showCancelModal && (
-        <CancelOrderModal
-          orderId={order._id}
-          orderNumber={order.orderNumber}
-          onClose={() => setShowCancelModal(false)}
-          onSuccess={() => setShowCancelModal(false)}
-        />
-      )}
-
       {/* هدر */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
         <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-4">
@@ -206,14 +198,32 @@ export default function UserOrdersPage({ orders }) {
                     </div>
                   </div>
 
-                  {order.adminNotes && order.status === "cancelled" && (
+                  {order.cancelReason && order.status === "cancelled" && (
                     <div className=" p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-xl">
-                      <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
-                        دلیل لغو:
-                      </p>
-                      <p className="text-sm text-red-700 dark:text-red-300">
-                        {order.adminNotes}
-                      </p>
+                      <div className="flex items-baseline gap-1.5">
+                        <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
+                          دلیل لغو :
+                        </p>
+                        <p className="text-sm text-red-700 dark:text-red-300">
+                          {mapValueToLabel(order.cancelReason)}
+                        </p>
+                      </div>
+                      <div className="flex items-baseline gap-1.5">
+                        <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
+                          توضیحات :
+                        </p>
+                        <p className="text-sm text-red-700 dark:text-red-300">
+                          {order.cancelDescription}
+                        </p>
+                      </div>
+                      <div className="flex items-baseline gap-1.5">
+                        <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
+                          لغو کننده :
+                        </p>
+                        <p className="text-sm text-red-700 dark:text-red-300">
+                          {mapValueToLabel(order.whoCancelled)}
+                        </p>
+                      </div>
                     </div>
                   )}
 
@@ -281,6 +291,17 @@ export default function UserOrdersPage({ orders }) {
                         {order.trackingNumber}
                       </span>
                     </div>
+                  )}
+
+                  {/* Cancel Modal */}
+                  {showCancelModal && (
+                    <CancelOrderModal
+                      orderId={order._id}
+                      orderNumber={order.orderNumber}
+                      onClose={() => setShowCancelModal(false)}
+                      onSuccess={() => setShowCancelModal(false)}
+                      accessLevel={"USER"}
+                    />
                   )}
                 </div>
               )}

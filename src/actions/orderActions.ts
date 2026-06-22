@@ -11,6 +11,7 @@ import { revalidatePath } from "next/cache";
 import { checkoutSchema } from "@/lib/validation";
 import { validateCoupon } from "./couponActions";
 import Coupon from "@/models/Coupon";
+import User_Shop from "@/models/User";
 
 // ─────────────────────────────────────────
 // helpers
@@ -122,7 +123,7 @@ export async function updateOrderStatus(id, status) {
 // ─────────────────────────────────────────
 export async function createOrder(
   shippingMethod,
-  selectedAddress,
+  selectedAddressId,
   prev,
   formData,
 ) {
@@ -143,15 +144,18 @@ export async function createOrder(
 
     const productsInCart = cart.items;
 
+    const allUserAddresses = await User_Shop.findOne(
+      { _id: userId, "addresses._id": selectedAddressId },
+      { "addresses.$": 1 },
+    ).lean();
+
+    const address = allUserAddresses?.addresses?.[0];
+
+    if (!address)
+      return { success: false, message: "لطفا یک آدرس معتبر وارد کنید" };
+
     const form = {
-      shippingAddress: {
-        fullName: formData.get("fullName"),
-        phone: formData.get("phone"),
-        email: formData.get("email"),
-        address: formData.get("address"),
-        city: formData.get("city"),
-        postalCode: formData.get("postalCode"),
-      },
+      shippingAddress: address,
       paymentMethod: formData.get("paymentMethod"),
       shippingMethod: formData.get("shippingMethod"),
       couponCode: formData.get("couponCode") || null,
@@ -244,7 +248,12 @@ export async function createOrder(
 // User: لغو سفارش
 // آماده برای استفاده در UserOrdersPage.tsx
 // ─────────────────────────────────────────
-export async function cancelOrder(orderId, reason) {
+export async function cancelOrder(
+  orderId,
+  cancelReason,
+  description,
+  whoCancelled,
+) {
   try {
     await connectDB();
 
@@ -265,9 +274,16 @@ export async function cancelOrder(orderId, reason) {
     if (!["pending", "confirmed"].includes(order.status)) {
       return {
         success: false,
-        message: "فقط سفارشات در انتظار یا تایید شده قابل لغو هستند",
+        message:
+          "وضعیت سفارش شما تغییر کرده است صفحه را دوباره بارگزاری کنید. فقط سفارشات در انتظار یا تایید شده قابل لغو هستند",
       };
     }
+
+    if (!cancelReason)
+      return {
+        success: false,
+        message: "لطفا یک دلیل برای لغو سفارش مشخص کنید",
+      };
 
     // بازگرداندن موجودی محصولات
     for (const product of order.products) {
@@ -277,10 +293,12 @@ export async function cancelOrder(orderId, reason) {
     }
 
     order.status = "cancelled";
-    order.adminNotes = reason || "لغو شده توسط کاربر";
+    order.cancelReason = cancelReason;
+    order.cancelDescription = description;
+    order.whoCancelled = whoCancelled;
     await order.save();
 
-    revalidatePath("/dashboard/orders");
+    revalidatePath("/dashboard/orders", "layout");
     revalidatePath("/panel/orders");
 
     return { success: true, message: "سفارش با موفقیت لغو شد" };
