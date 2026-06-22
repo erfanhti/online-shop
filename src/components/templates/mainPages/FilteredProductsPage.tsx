@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import FilterSection from "@/components/modules/adminPanel/FilterSection";
 import ProductCard from "@/components/modules/mainPage/ProductCard";
 import Pagination from "@/components/modules/Pagination";
 import { Filter, Search } from "lucide-react";

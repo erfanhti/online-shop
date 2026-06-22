@@ -1,4 +1,4 @@
-// @ts-nocheck
+//@ts-nocheck
 "use server";
 
 import connectDB from "@/utils/connectDB";
@@ -11,11 +11,115 @@ import { revalidatePath } from "next/cache";
 import { checkoutSchema } from "@/lib/validation";
 import { validateCoupon } from "./couponActions";
 import Coupon from "@/models/Coupon";
-import User_Shop from "@/models/User";
 
-// =========================================
-// 1. ایجاد سفارش جدید
-// =========================================
+// ─────────────────────────────────────────
+// helpers
+// ─────────────────────────────────────────
+async function requireAdmin() {
+  const session = await getServerSession(authOptions);
+  if (!session || session?.user?.role !== "ADMIN") {
+    return false;
+  } else {
+    return true;
+  }
+}
+
+const serialize = (data) => JSON.parse(JSON.stringify(data));
+
+// ─────────────────────────────────────────
+// Admin: لیست سفارشات با فیلتر و صفحه‌بندی
+// استفاده: panel/orders/page.tsx
+// ─────────────────────────────────────────
+export async function getOrders({ page = 1, status = "", search = "" } = {}) {
+  await connectDB();
+
+  const isAdmin = await requireAdmin();
+  if (!isAdmin) throw new Error("شما دسترسی لازم برای این عملیات را ندارید");
+
+  const limit = 10;
+  const skip = (page - 1) * limit;
+  const query = {};
+
+  if (status) query.status = status;
+  if (search) {
+    query.$or = [
+      { orderNumber: { $regex: search, $options: "i" } },
+      { "shippingAddress.fullName": { $regex: search, $options: "i" } },
+      { "shippingAddress.phone": { $regex: search, $options: "i" } },
+    ];
+  }
+
+  const [orders, total] = await Promise.all([
+    Order.find(query)
+      .sort({ createdAt: -1 })
+      .populate("userId", "name email _id")
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Order.countDocuments(query),
+  ]);
+
+  return {
+    orders: serialize(orders),
+    totalPages: Math.ceil(total / limit),
+    total,
+  };
+}
+
+// ─────────────────────────────────────────
+// Admin: جزئیات یک سفارش
+// استفاده: panel/orders/[orderId]/page.tsx
+// ─────────────────────────────────────────
+export async function getOrderById(id) {
+  try {
+    await connectDB();
+    const isAdmin = await requireAdmin();
+    if (!isAdmin) throw new Error("شما دسترسی لازم برای این عملیات را ندارید");
+
+    const order = await Order.findById(id)
+      .populate("userId", "name _id email")
+      .lean();
+    return serialize(order);
+  } catch (error) {
+    console.log("getOrderById error:", error);
+    throw new Error("در فرایند دریافت سفارش خطایی رخ داد");
+  }
+}
+
+// ─────────────────────────────────────────
+// Admin: تغییر وضعیت سفارش
+// استفاده: OrdersPage.tsx، OrderDetailPage.tsx
+// ─────────────────────────────────────────
+export async function updateOrderStatus(id, status) {
+  try {
+    await connectDB();
+
+    const isAdmin = await requireAdmin();
+    if (!isAdmin)
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+
+    await Order.findByIdAndUpdate(id, { status });
+
+    revalidatePath("/panel/orders");
+    revalidatePath("/dashboard/orders");
+    revalidatePath(`/panel/orders/${id}`);
+    return { success: true, message: "وضعیت سفارش بروز شد" };
+  } catch (error) {
+    console.log("updateOrderStatus error:", error);
+    return {
+      success: false,
+      message: "در فرایند بروزرسانی وضعیت سفارش خطایی رخ داد",
+    };
+  }
+}
+
+// ─────────────────────────────────────────
+// User: ثبت سفارش جدید
+// استفاده: CheckoutPage.tsx
+// ─────────────────────────────────────────
 export async function createOrder(
   shippingMethod,
   selectedAddress,
@@ -26,30 +130,28 @@ export async function createOrder(
     await connectDB();
 
     const session = await getServerSession(authOptions);
-    if (!session || !session?.user?.id) {
+    if (!session?.user?.id) {
       return { success: false, message: "ابتدا وارد شوید" };
     }
 
     const userId = session.user.id;
-
     const cart = await Cart.findOne({ userId }).populate("items.productId");
 
-    if (!cart || !cart.items.length === 0) {
+    if (!cart || cart.items.length === 0) {
       return { success: false, message: "سبد خرید شما خالی است" };
     }
 
-    const productsInCart = cart?.items || [];
-
-    const addressList = await User_Shop.findById(userId).select("addresses");
-
-    const address = addressList?.addresses?.find(
-      (i) => i._id.toString() === selectedAddress,
-    );
-
-    if (!address) return { success: false, message: "لطفا آدرس را وارد کنید" };
+    const productsInCart = cart.items;
 
     const form = {
-      shippingAddress: address,
+      shippingAddress: {
+        fullName: formData.get("fullName"),
+        phone: formData.get("phone"),
+        email: formData.get("email"),
+        address: formData.get("address"),
+        city: formData.get("city"),
+        postalCode: formData.get("postalCode"),
+      },
       paymentMethod: formData.get("paymentMethod"),
       shippingMethod: formData.get("shippingMethod"),
       couponCode: formData.get("couponCode") || null,
@@ -80,7 +182,6 @@ export async function createOrder(
       if (couponResult.valid) {
         discountAmount = Math.round((totalPrice * couponResult.percent) / 100);
         appliedCoupon = form.couponCode;
-        // افزایش شمارنده استفاده
         await Coupon.findOneAndUpdate(
           { code: appliedCoupon },
           { $inc: { used: 1 } },
@@ -94,7 +195,7 @@ export async function createOrder(
       .toUpperCase()}`;
 
     const order = await Order.create({
-      userId: session.user.id,
+      userId,
       products: productsInCart.map((item) => ({
         productId: item.productId._id,
         name: item.productId.name,
@@ -114,7 +215,6 @@ export async function createOrder(
       totalPrice: totalPrice + shippingMethod - discountAmount,
     });
 
-    // کاهش موجودی محصولات
     for (const item of productsInCart) {
       await Product.findByIdAndUpdate(item.productId._id, {
         $inc: { stock: -item.quantity },
@@ -122,7 +222,6 @@ export async function createOrder(
     }
 
     await Cart.deleteOne({ userId });
-
     revalidatePath("/cart");
     revalidatePath("/");
 
@@ -133,7 +232,7 @@ export async function createOrder(
       message: "سفارش با موفقیت ایجاد شد",
     };
   } catch (error) {
-    console.error("Order creation error:", error);
+    console.error("createOrder error:", error);
     return {
       success: false,
       message: "خطا در ایجاد سفارش. لطفاً دوباره تلاش کنید",
@@ -141,225 +240,20 @@ export async function createOrder(
   }
 }
 
-// =========================================
-// 2. دریافت تمام سفارشات کاربر
-// =========================================
-export async function getUserOrders() {
-  try {
-    await connectDB();
-
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return { success: false, message: "ابتدا وارد شوید" };
-    }
-
-    const orders = await Order.find({ userId: session.user.id })
-      .sort({ createdAt: -1 })
-      .lean();
-
-    return {
-      success: true,
-      orders: orders,
-    };
-  } catch (error) {
-    console.error("Get orders error:", error);
-    return { success: false, message: "خطا در دریافت سفارشات" };
-  }
-}
-
-// =========================================
-// 3. دریافت سفارش به آیدی
-// =========================================
-export async function getOrderById(orderId) {
-  try {
-    await connectDB();
-
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return { success: false, message: "ابتدا وارد شوید" };
-    }
-
-    const order = await Order.findById(orderId).populate(
-      "products.productId",
-      "name price images",
-    );
-
-    if (!order) {
-      return { success: false, message: "سفارش یافت نشد" };
-    }
-
-    // بررسی اینکه سفارش متعلق به کاربر باشد
-    if (order.userId.toString() !== session.user.id) {
-      return { success: false, message: "دسترسی رد شد" };
-    }
-
-    return {
-      success: true,
-      order: order,
-    };
-  } catch (error) {
-    console.error("Get order by ID error:", error);
-    return { success: false, message: "خطا در دریافت سفارش" };
-  }
-}
-
-// =========================================
-// 4. بروزرسانی وضعیت سفارش (Admin)
-// =========================================
-export async function updateOrderStatus(orderId, status) {
-  try {
-    await connectDB();
-
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return { success: false, message: "ابتدا وارد شوید" };
-    }
-
-    const order = await Order.findByIdAndUpdate(
-      orderId,
-      { status, updatedAt: new Date() },
-      { new: true, runValidators: true },
-    );
-
-    if (!order) {
-      return { success: false, message: "سفارش یافت نشد" };
-    }
-
-    revalidatePath("/panel/orders");
-
-    return {
-      success: true,
-      message: "وضعیت سفارش بروزرسانی شد",
-      order,
-    };
-  } catch (error) {
-    console.error("Update order status error:", error);
-    return { success: false, message: "خطا در بروزرسانی سفارش" };
-  }
-}
-
-// =========================================
-// 5. بروزرسانی وضعیت پرداخت
-// =========================================
-export async function updatePaymentStatus(
-  orderId,
-  paymentStatus,
-  transactionId,
-) {
-  try {
-    await connectDB();
-
-    const order = await Order.findByIdAndUpdate(
-      orderId,
-      {
-        paymentStatus,
-        transactionId: transactionId || null,
-        updatedAt: new Date(),
-      },
-      { new: true, runValidators: true },
-    );
-
-    if (!order) {
-      return { success: false, message: "سفارش یافت نشد" };
-    }
-
-    revalidatePath("/panel/orders");
-
-    return {
-      success: true,
-      message: "وضعیت پرداخت بروزرسانی شد",
-      order,
-    };
-  } catch (error) {
-    console.error("Update payment status error:", error);
-    return { success: false, message: "خطا در بروزرسانی وضعیت پرداخت" };
-  }
-}
-
-// =========================================
-// 6. اضافه کردن شماره پیگیری
-// =========================================
-export async function addTrackingNumber(orderId, trackingNumber) {
-  try {
-    await connectDB();
-
-    const order = await Order.findByIdAndUpdate(
-      orderId,
-      { trackingNumber, status: "shipped" },
-      { new: true, runValidators: true },
-    );
-
-    if (!order) {
-      return { success: false, message: "سفارش یافت نشد" };
-    }
-
-    revalidatePath("/panel/orders");
-    return {
-      success: true,
-      message: "شماره پیگیری اضافه شد",
-      order,
-    };
-  } catch (error) {
-    console.error("Add tracking number error:", error);
-    return { success: false, message: "خطا در اضافه کردن شماره پیگیری" };
-  }
-}
-
-// =========================================
-// 7. دریافت تمام سفارشات (برای Admin)
-// =========================================
-export async function getAllOrders(page = 1, limit = 20, filter) {
-  try {
-    await connectDB();
-
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return { success: false, message: "ابتدا وارد شوید" };
-    }
-
-    const skip = (page - 1) * limit;
-
-    const query = {};
-    if (filter?.status) query.status = filter.status;
-    if (filter?.paymentStatus) query.paymentStatus = filter.paymentStatus;
-
-    const orders = await Order.find(query)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit);
-
-    const total = await Order.countDocuments(query);
-
-    return {
-      success: true,
-      orders: orders,
-      pagination: {
-        page,
-        limit,
-        total,
-        pages: Math.ceil(total / limit),
-      },
-    };
-  } catch (error) {
-    console.error("Get all orders error:", error);
-    return { success: false, message: "خطا در دریافت سفارشات" };
-  }
-}
-
-// =========================================
-// 8. لغو سفارش
-// =========================================
+// ─────────────────────────────────────────
+// User: لغو سفارش
+// آماده برای استفاده در UserOrdersPage.tsx
+// ─────────────────────────────────────────
 export async function cancelOrder(orderId, reason) {
   try {
     await connectDB();
 
     const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
+    if (!session?.user?.id) {
       return { success: false, message: "ابتدا وارد شوید" };
     }
 
     const order = await Order.findById(orderId);
-
     if (!order) {
       return { success: false, message: "سفارش یافت نشد" };
     }
@@ -368,10 +262,10 @@ export async function cancelOrder(orderId, reason) {
       return { success: false, message: "دسترسی رد شد" };
     }
 
-    if (order.status !== "pending" && order.status !== "confirmed") {
+    if (!["pending", "confirmed"].includes(order.status)) {
       return {
         success: false,
-        message: "فقط سفارشات معلق می‌توانند لغو شوند",
+        message: "فقط سفارشات در انتظار یا تایید شده قابل لغو هستند",
       };
     }
 
@@ -382,37 +276,16 @@ export async function cancelOrder(orderId, reason) {
       });
     }
 
-    // بروزرسانی سفارش
     order.status = "cancelled";
     order.adminNotes = reason || "لغو شده توسط کاربر";
     await order.save();
 
-    revalidatePath("/orders");
+    revalidatePath("/dashboard/orders");
+    revalidatePath("/panel/orders");
 
-    return {
-      success: true,
-      message: "سفارش با موفقیت لغو شد",
-      order,
-    };
+    return { success: true, message: "سفارش با موفقیت لغو شد" };
   } catch (error) {
-    console.error("Cancel order error:", error);
+    console.error("cancelOrder error:", error);
     return { success: false, message: "خطا در لغو سفارش" };
   }
-}
-
-export async function setCouponCode(orderId) {
-  try {
-    await connectDB();
-
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user?.email) {
-      return { success: false, message: "ابتدا وارد شوید" };
-    }
-
-    const order = await Order.findById(orderId);
-
-    if (!order) {
-      return { success: false, message: "سفارش یافت نشد" };
-    }
-  } catch (error) {}
 }

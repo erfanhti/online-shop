@@ -55,6 +55,7 @@ const FILTER_OPTIONS = [
 export default function UserOrdersPage({ orders }) {
   const [filter, setFilter] = useState("");
   const [expandedId, setExpandedId] = useState(null);
+  const [showCancelModal, setShowCancelModal] = useState(false);
 
   const filteredOrders = filter
     ? orders.filter((o) => o.status === filter)
@@ -65,6 +66,16 @@ export default function UserOrdersPage({ orders }) {
 
   return (
     <div className="space-y-6">
+      {/* Cancel Modal */}
+      {showCancelModal && (
+        <CancelOrderModal
+          orderId={order._id}
+          orderNumber={order.orderNumber}
+          onClose={() => setShowCancelModal(false)}
+          onSuccess={() => setShowCancelModal(false)}
+        />
+      )}
+
       {/* هدر */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
         <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-4">
@@ -195,6 +206,17 @@ export default function UserOrdersPage({ orders }) {
                     </div>
                   </div>
 
+                  {order.adminNotes && order.status === "cancelled" && (
+                    <div className=" p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-xl">
+                      <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
+                        دلیل لغو:
+                      </p>
+                      <p className="text-sm text-red-700 dark:text-red-300">
+                        {order.adminNotes}
+                      </p>
+                    </div>
+                  )}
+
                   {/* آدرس */}
                   <div>
                     <h4 className="text-sm font-bold text-gray-600 dark:text-gray-400 mb-2 flex items-center gap-2">
@@ -235,6 +257,19 @@ export default function UserOrdersPage({ orders }) {
                       <span>جمع کل</span>
                       <span>{sp(order.totalPrice)} تومان</span>
                     </div>
+                    {order.status !== "cancelled" &&
+                      (order.status === "pending" ||
+                        order.status === "confirmed") && (
+                        <div className="flex justify-between font-bold text-gray-800 dark:text-gray-200 border-t border-gray-100 dark:border-gray-700 pt-4 mt-2">
+                          <span>عملیات</span>
+                          <button
+                            onClick={() => setShowCancelModal(true)}
+                            className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-600 hover:text-white dark:hover:bg-red-700 shadow-md dark:shadow-none font-medium"
+                          >
+                            لغو سفارش
+                          </button>
+                        </div>
+                      )}
                   </div>
 
                   {/* شماره پیگیری */}

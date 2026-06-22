@@ -1,12 +1,12 @@
 //@ts-nocheck
-//CartContext.tsx
 "use client";
 
-import { createContext, useState, useOptimistic, useEffect } from "react";
+import { createContext, useState, useEffect } from "react";
 
 export const CartContext = createContext({
   cartCount: 0,
   addOptimisticCount: () => {},
+  decreaseOptimisticCount: () => {},
   setCartCount: () => {},
   isLoggedIn: false,
 });

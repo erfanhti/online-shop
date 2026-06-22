@@ -1,57 +1,73 @@
 //@ts-nocheck
 "use client";
 
-import { updateOrderStatus } from "@/actions/orderManagementActions";
+import { updateOrderStatus } from "@/actions/orderActions";
 import { e2p, sp } from "@/utils/replaceNumbers";
-import { useTransition } from "react";
+import { useTransition, useState } from "react";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
 
 const STATUS_MAP = {
   pending: {
     label: "در انتظار",
     color:
-      "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400",
+      "bg-yellow-100! text-yellow-700! dark:bg-yellow-900/80! dark:text-yellow-200!",
   },
   confirmed: {
     label: "تایید شده",
-    color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
+    color:
+      "bg-blue-100! text-blue-700! dark:bg-blue-900/80! dark:text-blue-200!",
   },
   processing: {
     label: "در حال پردازش",
     color:
-      "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400",
+      "bg-purple-100! text-purple-700! dark:bg-purple-900/80! dark:text-purple-200!",
   },
   shipped: {
     label: "ارسال شده",
-    color: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-400",
+    color: "bg-sky-100! text-sky-700! dark:bg-sky-900/80! dark:text-sky-200!",
   },
   delivered: {
     label: "تحویل داده شده",
     color:
-      "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400",
+      "bg-green-100! text-green-700! dark:bg-green-900/80! dark:text-green-200!",
   },
   cancelled: {
     label: "لغو شده",
-    color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400",
+    color: "bg-red-100! text-red-700! dark:bg-red-900/80! dark:text-red-200!",
   },
 };
 
 export default function OrderDetailPage({ order }) {
   const [isPending, startTransition] = useTransition();
+  const [showCancelModal, setShowCancelModal] = useState(false);
+
+  const isCancelled = order.status === "cancelled";
 
   const handleStatusChange = (status) => {
+    if (isCancelled) return;
     startTransition(async () => {
       const result = await updateOrderStatus(order._id, status);
       if (result.success) toast.success(result.message, { duration: 2000 });
-      else toast.error("خطا در بروزرسانی", { duration: 2000 });
+      else toast.error(result.message, { duration: 2000 });
     });
   };
 
   return (
     <div className="flex flex-col gap-6 bg-gray-50 dark:bg-gray-700 min-h-screen">
-      {/* هدر */}
+      {/* Cancel Modal */}
+      {showCancelModal && (
+        <CancelOrderModal
+          orderId={order._id}
+          orderNumber={order.orderNumber}
+          onClose={() => setShowCancelModal(false)}
+          onSuccess={() => setShowCancelModal(false)}
+        />
+      )}
+
+      {/* Header */}
       <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
@@ -63,13 +79,25 @@ export default function OrderDetailPage({ order }) {
               {order.orderNumber}
             </p>
           </div>
-          <div className="flex items-center gap-3">
+
+          <div className="flex items-center gap-3 flex-wrap">
+            {/* Cancel button — مخفی اگر سفارش قبلاً لغو شده */}
+            {!isCancelled && (
+              <button
+                onClick={() => setShowCancelModal(true)}
+                className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-600 hover:text-white dark:hover:bg-red-700 shadow-md dark:shadow-none font-medium"
+              >
+                لغو سفارش
+              </button>
+            )}
+
+            {/* Status select */}
             <div className="relative">
               <select
                 defaultValue={order.status}
-                disabled={isPending}
+                disabled={isPending || isCancelled}
                 onChange={(e) => handleStatusChange(e.target.value)}
-                className={`text-sm! w-35 p-3! rounded-2xl! font-medium border-none! outline-none! cursor-pointer disabled:opacity-50 dark:bg-gray-700! shadow-md appearance-none  ${STATUS_MAP[order.status]?.color}`}
+                className={`text-sm! w-35 p-3! rounded-2xl! font-medium border-none! outline-none! cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-700! shadow-md appearance-none ${STATUS_MAP[order.status]?.color}`}
               >
                 {Object.entries(STATUS_MAP).map(([key, val]) => (
                   <option key={key} value={key}>
@@ -84,7 +112,7 @@ export default function OrderDetailPage({ order }) {
 
             <Link
               href="/panel/orders"
-              className="text-sm p-3 rounded-2xl cursor-pointer transition transform active:scale-95 text-sky-600 dark:text-sky-400 dark:bg-gray-700 hover:text-white hover:bg-sky-600 shadow-md  dark:hover:shadow-none"
+              className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-sky-600 dark:text-sky-400 dark:bg-gray-700 hover:text-white hover:bg-sky-600 shadow-md dark:shadow-none"
             >
               بازگشت
             </Link>
@@ -93,7 +121,7 @@ export default function OrderDetailPage({ order }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* محصولات */}
+        {/* Products */}
         <div className="lg:col-span-2 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg overflow-hidden">
           <div className="p-5 border-b border-gray-100 dark:border-gray-700">
             <h3 className="font-bold text-gray-800 dark:text-gray-300 flex items-center gap-2">
@@ -127,7 +155,7 @@ export default function OrderDetailPage({ order }) {
             ))}
           </div>
 
-          {/* خلاصه مالی */}
+          {/* Financial summary */}
           <div className="p-5 border-t border-gray-100 dark:border-gray-700 space-y-2">
             <Row label="جمع محصولات" value={`${sp(order.subtotal)} تومان`} />
             {order.discountAmount > 0 && (
@@ -148,18 +176,32 @@ export default function OrderDetailPage({ order }) {
               </span>
             </div>
           </div>
+
+          {/* Admin notes (cancel reason) */}
+          {order.adminNotes && isCancelled && (
+            <div className="mx-5 mb-5 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-xl">
+              <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
+                دلیل لغو:
+              </p>
+              <p className="text-sm text-red-700 dark:text-red-300">
+                {order.adminNotes}
+              </p>
+            </div>
+          )}
         </div>
 
-        {/* اطلاعات مشتری + ارسال */}
+        {/* Sidebar info */}
         <div className="flex flex-col gap-6">
           <InfoCard title="اطلاعات خریدار">
             <InfoRow label="نام" value={order.userId.name} />
-            <InfoRow label="تلفن" value={order.shippingAddress.phoneNumber} />
+            <InfoRow
+              label="تلفن"
+              value={e2p(order.shippingAddress.phoneNumber)}
+            />
             <InfoRow label="ایمیل" value={order.userId.email} />
           </InfoCard>
 
           <InfoCard title="آدرس تحویل">
-            <InfoRow label="استان" value={order.shippingAddress.province} />
             <InfoRow label="شهر" value={order.shippingAddress.city} />
             <InfoRow label="آدرس" value={order.shippingAddress.fullAddress} />
             <InfoRow label="کد پستی" value={order.shippingAddress.postalCode} />
@@ -190,9 +232,7 @@ export default function OrderDetailPage({ order }) {
               label="تاریخ ثبت"
               value={e2p(new Date(order.createdAt).toLocaleString("fa-IR"))}
             />
-            {order.notes && (
-              <InfoRow label="یادداشت" value={e2p(order.notes)} />
-            )}
+            {order.notes && <InfoRow label="یادداشت" value={order.notes} />}
           </InfoCard>
         </div>
       </div>
@@ -200,6 +240,7 @@ export default function OrderDetailPage({ order }) {
   );
 }
 
+// ─── Sub-components ──────────────────────────────────────────────────────────
 const Row = ({ label, value, color = "text-gray-600 dark:text-gray-400" }) => (
   <div className={`flex justify-between text-sm ${color}`}>
     <span>{label}</span>

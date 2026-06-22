@@ -9,8 +9,9 @@ import UserOrdersPage from "@/components/templates/userPanelPages/UserOrdersPage
 
 export default async function Dashboard() {
   try {
-    const session = await getServerSession(authOptions);
     await connectDB();
+
+    const session = await getServerSession(authOptions);
 
     if (!session?.user?.id) {
       throw new Error("لطفا ابتدا وارد شوید");
@@ -18,7 +19,7 @@ export default async function Dashboard() {
 
     const userId = session.user.id;
 
-    const orders = await Order.find({ userId }).sort({ createdAt: -1 }).lean();
+    const orders = await Order.find({ userId }).sort({ createdAt: -1 });
 
     return <UserOrdersPage orders={JSON.parse(JSON.stringify(orders))} />;
   } catch (error) {

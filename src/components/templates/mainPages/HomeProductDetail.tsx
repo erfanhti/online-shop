@@ -1,116 +1,244 @@
 //@ts-nocheck
-
-//HomeProductDetail.tsx
-import Image from "next/image";
-import ProductActionSidebar from "@/components/modules/mainPage/ProductActionSidebar";
-import ReviewSection from "@/components/modules/mainPage/ReviewSection";
-import { ImageIcon, Star } from "lucide-react";
-import { e2p } from "@/utils/replaceNumbers";
+import Link from "next/link";
+import { Star, ChevronLeft } from "lucide-react";
+import { sp, e2p } from "@/utils/replaceNumbers";
+import ProductImageGallery from "./ProductImageGallery";
+import ProductPurchaseActions from "./ProductPurchaseActions";
+import RelatedProducts from "./RelatedProducts";
+import TrustBadges from "./TrustBadges";
+import TabSectionsClient from "./TabSectionsClient";
+import ShareProductButton from "@/components/elements/ShareProductButton";
 import AddToWishlistButton from "@/components/modules/mainPage/AddToWishlistButton";
 
-function HomeProductDetail({
+export default function HomeProductDetail({
   product,
   initialInCart,
   currentUserId,
   productReviews,
   initialIsFavorite,
+  relatedProducts,
 }) {
+  const skuFormatted = product.sku
+    ? `SKU-${String(product.sku).padStart(5, "0")}`
+    : null;
+
+  const savedAmount =
+    product.discount > 0
+      ? Math.round((product.price * product.discount) / 100)
+      : 0;
+
   return (
-    <div className="container mx-auto max-w-10xl">
-      {/* Breadcrumb (مسیر راهنما) */}
-      <nav className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-        خانه / محصولات / {product.category.name} /{" "}
-        <span className="text-gray-800 dark:text-white font-medium">
-          {product.name}
-        </span>
-      </nav>
-
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        {/* بخش اطلاعات محصول */}
-        <div className="md:col-span-8 lg:col-span-9 space-y-6">
-          {" "}
-          {/* فاصله بین سکشن‌ها را کمی منطقی‌تر کردیم */}
-          <div className="flex flex-col md:flex-row gap-8 bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800">
-            {/* تصویر محصول */}
-            <div className="w-full grid place-items-center md:w-1/3 aspect-square relative bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden shrink-0">
-              <ImageIcon size={96} className="dark:text-gray-300" />
-            </div>
-
-            {/* عنوان و ویژگی‌ها */}
-            <div className="flex-1 space-y-4">
-              <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-bold dark:text-white leading-tight">
-                  {product.name}
-                </h1>
-                <AddToWishlistButton
-                  productId={product._id}
-                  userId={currentUserId}
-                  initialIsFavorite={initialIsFavorite}
-                />
-              </div>
-
-              {/* بخش نمایش میانگین امتیازات */}
-              <div className="flex items-center gap-2 mt-2">
-                <div className="flex items-center gap-1 bg-gray-50 dark:bg-gray-800 px-2 py-1 rounded-lg">
-                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                  <span className="text-sm font-bold text-gray-800 dark:text-white">
-                    {e2p(product.rating)}
-                  </span>
-                </div>
-                <span className="text-xs text-gray-500 dark:text-gray-400">
-                  (از مجموع {e2p(product.numReviews)} رأی)
-                </span>
-              </div>
-
-              <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mt-4">
-                {product.description}
-              </p>
-
-              {/* لیست ویژگی‌های کلیدی */}
-              <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
-                <h3 className="text-sm font-semibold dark:text-white mb-3">
-                  ویژگی‌های کالا:
-                </h3>
-                <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                  <li className="flex gap-2">
-                    <span className="text-gray-400">•</span>
-                    <span>دسته‌بندی: {product.category.name}</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="text-gray-400">•</span>
-                    <span>برند: {product.brand || "متفرقه"}</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          {/* تب توضیحات کامل */}
-          <div className="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800">
-            <h2 className="text-xl font-bold dark:text-white mb-4">
-              معرفی محصول
-            </h2>
-            <div className="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 text-sm leading-8">
-              {product.description}
-            </div>
-          </div>
-          {/* اضافه شدن کامپوننت نظرات به پایین محتوا */}
-          <ReviewSection
-            productId={product._id.toString()}
+    <div className="bg-gray-50 dark:bg-gray-900 p-6 rounded-2xl shadow-md space-y-8">
+      {/* Breadcrumb */}
+      <div className="flex items-center justify-between">
+        <nav className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+          <Link href="/" className="hover:text-sky-600 transition shrink-0">
+            خانه
+          </Link>
+          <ChevronLeft size={14} className="shrink-0" />
+          <Link
+            href="/filter"
+            className="hover:text-sky-600 transition shrink-0"
+          >
+            محصولات
+          </Link>
+          {product.category?.name && (
+            <>
+              <ChevronLeft size={14} className="shrink-0" />
+              <Link
+                href={`/filter?category=${product.category._id}`}
+                className="hover:text-sky-600 transition shrink-0"
+              >
+                {product.category.name}
+              </Link>
+            </>
+          )}
+          <ChevronLeft size={14} className="shrink-0" />
+          <span className="text-gray-800 dark:text-gray-200 font-medium truncate">
+            {product.name}
+          </span>
+        </nav>
+        <div className="grid grid-cols-2 gap-2">
+          <AddToWishlistButton
+            productId={product._id}
             userId={currentUserId}
-            initialReviews={productReviews}
+            initialIsFavorite={initialIsFavorite}
           />
+          <ShareProductButton product={product} />
+        </div>
+      </div>
+
+      {/* Hero: Image + Info */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        {/* Left: Image Gallery */}
+        <div className="lg:col-span-5">
+          <div className="sticky top-24">
+            <ProductImageGallery
+              images={product.images}
+              productName={product.name}
+              discount={product.discount}
+            />
+          </div>
         </div>
 
-        {/* بخش سایدبار اکشن (چپ) */}
-        <aside className="md:col-span-4 lg:col-span-3 sticky top-38">
-          <ProductActionSidebar
+        {/* Right: Product Info */}
+        <div className="lg:col-span-7 flex flex-col justify-between gap-4 lg:gap-0">
+          {/* Badges / Tags */}
+          <div className="flex flex-wrap gap-2">
+            {product.category?.name && (
+              <Link
+                href={`/filter?category=${product.category._id}`}
+                className="px-3 py-1 text-xs font-medium bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-400 rounded-full hover:bg-sky-200 transition"
+              >
+                {product.category.name}
+              </Link>
+            )}
+            {product.brand && (
+              <span className="px-3 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full">
+                {product.brand}
+              </span>
+            )}
+            {product.discount > 0 && (
+              <span className="px-3 py-1 text-xs font-bold bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full">
+                ویژه
+              </span>
+            )}
+          </div>
+
+          {/* Title */}
+          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white leading-tight">
+            {product.name}
+          </h1>
+
+          {/* Meta: Rating + SKU */}
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            {/* Rating */}
+            <div className="flex items-center gap-2">
+              <div className="flex gap-0.5">
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Star
+                    key={s}
+                    size={15}
+                    className={
+                      s <= Math.round(product.rating)
+                        ? "fill-yellow-400 text-yellow-400"
+                        : "text-gray-300 dark:text-gray-600"
+                    }
+                  />
+                ))}
+              </div>
+              <span className="font-bold text-gray-700 dark:text-gray-200">
+                {e2p(product.rating)}
+              </span>
+              <span className="text-gray-400">
+                ({e2p(product.numReviews)} نظر)
+              </span>
+            </div>
+
+            {/* Divider */}
+            <span className="text-gray-300 dark:text-gray-600">|</span>
+
+            {/* Brand */}
+            {product.brand && (
+              <span className="text-gray-500 dark:text-gray-400">
+                برند:{" "}
+                <span className="font-semibold text-gray-700 dark:text-gray-200">
+                  {product.brand}
+                </span>
+              </span>
+            )}
+
+            {skuFormatted && (
+              <>
+                <span className="text-gray-300 dark:text-gray-600">|</span>
+                <span className="text-gray-500 dark:text-gray-400 font-mono text-xs">
+                  {skuFormatted}
+                </span>
+              </>
+            )}
+          </div>
+
+          {/* Price Section */}
+          <div className="bg-linear-to-l from-sky-50 to-blue-50 dark:from-sky-900/20 dark:to-blue-900/20 rounded-2xl p-5 border border-sky-100 dark:border-sky-800/40">
+            {product.stock === 0 ? (
+              <p className="text-gray-400 font-bold text-lg">--- ناموجود ---</p>
+            ) : (
+              <div className="space-y-2">
+                {product.discount > 0 && (
+                  <div className="flex items-center gap-3">
+                    <span className="text-gray-400 dark:text-gray-500 line-through text-lg">
+                      {sp(product.price)} تومان
+                    </span>
+                    <span className="bg-red-600 dark:bg-red-400 text-white text-sm font-bold px-2.5 py-0.5 rounded-full">
+                      {e2p(product.discount)}٪ تخفیف
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-baseline gap-2">
+                  <span className="text-4xl font-black text-sky-700 dark:text-sky-400">
+                    {sp(product.finalPrice)}
+                  </span>
+                  <span className="text-lg text-gray-500 dark:text-gray-400">
+                    تومان
+                  </span>
+                </div>
+                {savedAmount > 0 && (
+                  <p className="text-sm text-green-600 dark:text-green-400 font-medium">
+                    🎉 {sp(savedAmount)} تومان سود شما از این خرید !
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Key Features from specs (first 4) */}
+          {product.specs && product.specs.length > 0 && (
+            <div className="grid grid-cols-2 gap-4">
+              {product.specs.slice(0, 4).map((spec, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-3 border border-gray-200 dark:border-gray-700"
+                >
+                  <span className="text-xs text-gray-400 dark:text-gray-500">
+                    {spec.key}
+                  </span>
+                  <span className="text-sm font-bold text-gray-700 dark:text-gray-200 truncate">
+                    {spec.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Purchase Actions */}
+          <ProductPurchaseActions
             product={product}
+            userId={currentUserId}
             initialInCart={initialInCart}
+            initialIsFavorite={initialIsFavorite}
           />
-        </aside>
+        </div>
       </div>
+
+      {/* Trust Badges full */}
+      <section>
+        <TrustBadges />
+      </section>
+
+      {/* Tab sections: Description + Specs + Reviews */}
+
+      <TabSectionsClient
+        product={product}
+        userId={currentUserId}
+        productId={product._id}
+        reviews={productReviews}
+        rating={product.rating}
+      />
+
+      {/* Related Products */}
+      {relatedProducts && relatedProducts.length > 0 && (
+        <RelatedProducts products={relatedProducts} />
+      )}
     </div>
   );
 }
-
-export default HomeProductDetail;

@@ -1,0 +1,123 @@
+//@ts-nocheck
+"use client";
+
+import { useState } from "react";
+import { ChevronRight, ChevronLeft, ZoomIn, ImageIcon } from "lucide-react";
+import { e2p } from "@/utils/replaceNumbers";
+
+export default function ProductImageGallery({ images, productName, discount }) {
+  const validImages = images?.filter((img) => img?.url) || [];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setMousePos({ x, y });
+  };
+
+  const prev = () =>
+    setActiveIndex((i) => (i === 0 ? validImages.length - 1 : i - 1));
+  const next = () =>
+    setActiveIndex((i) => (i === validImages.length - 1 ? 0 : i + 1));
+
+  const hasImages = validImages.length > 0;
+
+  return (
+    <div className="flex flex-col gap-3">
+      {/* Main Image */}
+      <div
+        className="relative w-full aspect-square rounded-2xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 group cursor-zoom-in select-none"
+        onMouseEnter={() => hasImages && setIsZoomed(true)}
+        onMouseLeave={() => setIsZoomed(false)}
+        onMouseMove={handleMouseMove}
+      >
+        {hasImages === "fa" ? (
+          <>
+            <img
+              src={validImages[activeIndex]?.url}
+              alt={`${productName} - تصویر ${activeIndex + 1}`}
+              className="w-full h-full object-contain transition-transform duration-300"
+              style={
+                isZoomed
+                  ? {
+                      transform: "scale(2)",
+                      transformOrigin: `${mousePos.x}% ${mousePos.y}%`,
+                    }
+                  : {}
+              }
+            />
+            {/* Zoom indicator */}
+            {!isZoomed && (
+              <div className="absolute bottom-3 left-3 bg-black/50 text-white text-xs px-2 py-1 rounded-lg flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <ZoomIn size={12} />
+                بزرگ‌نمایی
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <ImageIcon size={100} className="text-gray-300 dark:text-gray-600" />
+          </div>
+        )}
+
+        {/* Discount Badge */}
+        {discount > 0 && (
+          <div className="absolute top-3 right-3 bg-red-600 dark:bg-red-400 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
+            {e2p(discount)}٪ تخفیف
+          </div>
+        )}
+
+        {/* Nav arrows */}
+        {validImages.length > 1 && (
+          <>
+            <button
+              onClick={prev}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 dark:bg-gray-800/80 backdrop-blur rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all hover:bg-white dark:hover:bg-gray-700 cursor-pointer"
+            >
+              <ChevronRight size={18} />
+            </button>
+            <button
+              onClick={next}
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 dark:bg-gray-800/80 backdrop-blur rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all hover:bg-white dark:hover:bg-gray-700 cursor-pointer"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </>
+        )}
+
+        {/* Counter */}
+        {validImages.length > 1 && (
+          <div className="absolute bottom-3 right-3 bg-black/50 text-white text-xs px-2 py-1 rounded-lg">
+            {activeIndex + 1}/{validImages.length}
+          </div>
+        )}
+      </div>
+
+      {/* Thumbnails */}
+      {validImages.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+          {validImages.map((img, i) => (
+            <button
+              key={i}
+              onClick={() => setActiveIndex(i)}
+              className={`shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                i === activeIndex
+                  ? "border-sky-500 shadow-md shadow-sky-200 dark:shadow-sky-900"
+                  : "border-gray-200 dark:border-gray-700 hover:border-gray-400"
+              }`}
+            >
+              <img
+                src={img.url}
+                alt={`thumbnail ${i + 1}`}
+                className="w-full h-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

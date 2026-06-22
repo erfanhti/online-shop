@@ -1,7 +1,7 @@
 //@ts-nocheck
 
 import OrderDetailPage from "@/components/templates/adminPanelPages/OrderDetailPage";
-import { getOrderById } from "@/actions/orderManagementActions";
+import { getOrderById } from "@/actions/orderActions";
 import ErrorPage from "@/components/templates/ErrorPage";
 import connectDB from "@/utils/connectDB";
 
@@ -11,7 +11,6 @@ export default async function OrderDetail({ params }) {
   } = await params;
 
   try {
-    await connectDB();
     const order = await getOrderById(id);
     return <OrderDetailPage order={order} />;
   } catch (error) {

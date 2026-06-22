@@ -1,6 +1,6 @@
 //@ts-nocheck
 
-import { getOrders } from "@/actions/orderManagementActions";
+import { getOrders } from "@/actions/orderActions";
 import OrdersPage from "@/components/templates/adminPanelPages/OrdersPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 

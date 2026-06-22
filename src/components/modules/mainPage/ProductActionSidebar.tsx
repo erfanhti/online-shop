@@ -2,8 +2,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ShoppingCart, Trash2, Eye, Loader2, CheckCircle2 } from "lucide-react";
-import { addToCart } from "@/actions/addToCart";
+import { Trash2, Eye, Loader2, CheckCircle2 } from "lucide-react";
 import { deleteCartItem } from "@/actions/cartActions";
 import AddToCartButton from "./AddToCartButton";
 import { e2p, sp } from "@/utils/replaceNumbers";
@@ -12,13 +11,6 @@ import Link from "next/link";
 export default function ProductActionSidebar({ product, initialInCart }) {
   const [isInCart, setIsInCart] = useState(initialInCart);
   const [isPending, startTransition] = useTransition();
-
-  const handleAddToCart = () => {
-    startTransition(async () => {
-      const res = await addToCart(product._id);
-      if (res?.success) setIsInCart(true);
-    });
-  };
 
   const handleRemoveFromCart = () => {
     startTransition(async () => {

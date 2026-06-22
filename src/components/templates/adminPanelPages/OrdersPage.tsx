@@ -3,41 +3,41 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition, useRef } from "react";
-import { updateOrderStatus } from "@/actions/orderManagementActions";
+import { updateOrderStatus } from "@/actions/orderActions";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import toast from "react-hot-toast";
 import Pagination from "@/components/modules/Pagination";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, FileSearchCorner } from "lucide-react";
 
 const STATUS_MAP = {
   pending: {
     label: "در انتظار",
     color:
-      "bg-yellow-100! text-yellow-700! dark:bg-yellow-900/40! dark:text-yellow-400!",
+      "bg-yellow-100! text-yellow-700! dark:bg-yellow-900/80! dark:text-yellow-200!",
   },
   confirmed: {
     label: "تایید شده",
     color:
-      "bg-blue-100! text-blue-700! dark:bg-blue-900/40! dark:text-blue-400!",
+      "bg-blue-100! text-blue-700! dark:bg-blue-900/80! dark:text-blue-200!",
   },
   processing: {
     label: "در حال پردازش",
     color:
-      "bg-purple-100! text-purple-700! dark:bg-purple-900/40! dark:text-purple-400!",
+      "bg-purple-100! text-purple-700! dark:bg-purple-900/80! dark:text-purple-200!",
   },
   shipped: {
     label: "ارسال شده",
-    color: "bg-sky-100! text-sky-700! dark:bg-sky-900/40! dark:text-sky-400!",
+    color: "bg-sky-100! text-sky-700! dark:bg-sky-900/80! dark:text-sky-200!",
   },
   delivered: {
     label: "تحویل داده شده",
     color:
-      "bg-green-100! text-green-700! dark:bg-green-900/40! dark:text-green-400!",
+      "bg-green-100! text-green-700! dark:bg-green-900/80! dark:text-green-200!",
   },
   cancelled: {
     label: "لغو شده",
-    color: "bg-red-100! text-red-700! dark:bg-red-900/40! dark:text-red-400!",
+    color: "bg-red-100! text-red-700! dark:bg-red-900/80! dark:text-red-200!",
   },
 };
 
@@ -60,10 +60,11 @@ export default function OrdersPage({
     if (value) params.set(key, value);
     else params.delete(key);
     params.delete("page");
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const handleStatusChange = (id, status) => {
+    console.log(status);
     startTransition(async () => {
       const result = await updateOrderStatus(id, status);
       if (result.success) toast.success(result.message, { duration: 2000 });
@@ -185,14 +186,18 @@ export default function OrdersPage({
                   <div className="relative">
                     <select
                       defaultValue={order.status}
-                      disabled={isPending}
+                      disabled={isPending || order.status === "cancelled"}
                       onChange={(e) =>
                         handleStatusChange(order._id, e.target.value)
                       }
-                      className={`text-sm! w-35 p-3! rounded-2xl! font-medium border-none! outline-none! cursor-pointer disabled:opacity-50 dark:bg-gray-700! shadow-md appearance-none ${STATUS_MAP[order.status]?.color}`}
+                      className={`text-sm! w-35 p-3! rounded-2xl! font-medium border-none! outline-none! cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-700! shadow-md appearance-none ${STATUS_MAP[order.status]?.color}`}
                     >
                       {Object.entries(STATUS_MAP).map(([key, val]) => (
-                        <option key={key} value={key}>
+                        <option
+                          key={key}
+                          value={key}
+                          disabled={key === "cancelled"}
+                        >
                           {val.label}
                         </option>
                       ))}
@@ -211,28 +216,11 @@ export default function OrdersPage({
                   <div className="flex items-center justify-center">
                     <Link
                       href={`/panel/orders/${order._id}`}
-                      className="p-1.5 text-emerald-600 dark:hover:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-700/60 rounded-lg transition-colors"
+                      className="p-1.5 text-emerald-600 flex items-end gap-1.5 dark:hover:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-700/60 rounded-lg transition-colors"
                       title="مشاهده جزئیات"
                     >
-                      <svg
-                        className="w-6 h-6"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                        />
-                      </svg>
+                      جزئیات
+                      <FileSearchCorner />
                     </Link>
                   </div>
                 </td>
