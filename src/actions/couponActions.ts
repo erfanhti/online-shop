@@ -21,6 +21,7 @@ export async function createCoupon(previousState, formData) {
   try {
     await requireAdmin();
     await connectDB();
+    
 
     const code = formData.get("code")?.toString().toUpperCase().trim();
     const percent = +formData.get("percent");

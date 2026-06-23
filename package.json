@@ -19,6 +19,7 @@
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-hot-toast": "^2.6.0",
+    "react-multi-date-picker": "^4.5.2",
     "recharts": "^3.8.1",
     "uuid": "^13.0.0",
     "zod": "^4.3.6"

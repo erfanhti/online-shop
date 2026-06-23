@@ -279,7 +279,7 @@ export async function cancelOrder(
       };
     }
 
-    if (!cancelReason)
+    if (!cancelReason || (cancelReason === "other" && !description))
       return {
         success: false,
         message: "لطفا یک دلیل برای لغو سفارش مشخص کنید",

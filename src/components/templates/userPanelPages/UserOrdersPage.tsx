@@ -239,7 +239,7 @@ export default function UserOrdersPage({ orders }) {
                       </p>
                       <p className="mt-1">
                         {order.shippingAddress?.city}،{" "}
-                        {order.shippingAddress?.fuulAddress}
+                        {order.shippingAddress?.fullAddress}
                       </p>
                       <p className="mt-1 text-xs text-gray-400">
                         کد پستی: {e2p(order.shippingAddress?.postalCode)}

@@ -64,7 +64,7 @@ export default function CancelOrderModal({
       />
 
       {/* Modal */}
-      <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-6 animate-in fade-in zoom-in duration-200">
+      <div className="relative bg-white dark:bg-gray-800 rounded-2xl dark:text-gray-300 shadow-2xl w-full max-w-md p-6 animate-in fade-in zoom-in duration-200 ">
         {/* Header */}
         <div className="flex items-start justify-between mb-5">
           <div className="flex items-center gap-3">
@@ -75,9 +75,7 @@ export default function CancelOrderModal({
               />
             </div>
             <div>
-              <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
-                لغو سفارش
-              </h3>
+              <h3 className="text-base font-bold ">لغو سفارش</h3>
               <p className="text-xs text-gray-400 font-mono mt-0.5">
                 {orderNumber}
               </p>
@@ -114,7 +112,7 @@ export default function CancelOrderModal({
                     key={item.value}
                     className={`flex items-center gap-3 p-4 border rounded-xl transition cursor-pointer ${
                       cancelReason === item.value
-                        ? "border-sky-600 bg-sky-50 dark:bg-gray-800"
+                        ? "border-sky-600 bg-sky-50 dark:bg-gray-700"
                         : "border-gray-300 dark:border-gray-700"
                     } ${isPending ? "opacity-60 cursor-not-allowed" : ""}`}
                   >
@@ -149,13 +147,13 @@ export default function CancelOrderModal({
               disabled={isPending}
               required={cancelReason === "other"}
               placeholder="در صورت نیاز توضیحات بیشتری وارد کنید..."
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-red-400 resize-none"
+              className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700! px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-red-400 resize-none"
             />
           </div>
         </div>
 
         {/* Buttons */}
-        <div className="flex gap-3">
+        <div className="flex gap-3 mt-2">
           <button
             onClick={handleConfirm}
             disabled={isPending || !cancelReason.trim()}

@@ -83,15 +83,16 @@ export default function OrderDetailPage({ order }) {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            {/* Cancel button — مخفی اگر سفارش قبلاً لغو شده */}
-            {!isCancelled && (
-              <button
-                onClick={() => setShowCancelModal(true)}
-                className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-600 hover:text-white dark:hover:bg-red-700 shadow-md dark:shadow-none font-medium"
-              >
-                لغو سفارش
-              </button>
-            )}
+            <button
+              onClick={() => setShowCancelModal(true)}
+              disabled={
+                isCancelled ||
+                (order.status !== "pending" && order.status !== "confirmed")
+              }
+              className="text-sm px-4 py-3 rounded-2xl transition active:scale-95 font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 enabled:hover:bg-red-600 enabled:hover:text-white dark:enabled:hover:bg-red-700 shadow-md disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            >
+              لغو سفارش
+            </button>
 
             {/* Status select */}
             <div className="relative">
@@ -102,7 +103,7 @@ export default function OrderDetailPage({ order }) {
                 className={`text-sm! w-35 p-3! rounded-2xl! font-medium border-none! outline-none! cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-700! shadow-md appearance-none ${STATUS_MAP[order.status]?.color}`}
               >
                 {Object.entries(STATUS_MAP).map(([key, val]) => (
-                  <option key={key} value={key}>
+                  <option key={key} value={key} disabled={key === "cancelled"}>
                     {val.label}
                   </option>
                 ))}

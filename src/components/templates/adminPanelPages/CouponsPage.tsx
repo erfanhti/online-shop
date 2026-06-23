@@ -1,17 +1,22 @@
 //@ts-nocheck
 "use client";
 
-import { createCoupon, deleteCoupon } from "@/actions/couponActions";
+import { createCoupon } from "@/actions/couponActions";
 import { useActionState, useEffect, useState } from "react";
-import { e2p, sp } from "@/utils/replaceNumbers";
+import { e2p, p2e } from "@/utils/replaceNumbers";
 import toast from "react-hot-toast";
 import InputError from "@/components/elements/InputError";
 import { usePathname, useRouter } from "next/navigation";
 import DeleteButton from "@/components/elements/DeleteButton";
 import ConfirmModal from "@/components/modules/modals/ConfirmModal";
+import DatePicker from "react-multi-date-picker";
+import persian from "react-date-object/calendars/persian";
+import gregorian from "react-date-object/calendars/gregorian";
+import persian_fa from "react-date-object/locales/persian_fa";
+import transition from "react-element-popper/animations/transition";
 
 export default function CouponsPage({ coupons: initialCoupons }) {
-  const [coupons, setCoupons] = useState(initialCoupons);
+  const [date, setDate] = useState("");
   const [state, formAction, isPending] = useActionState(createCoupon, {});
   const router = useRouter();
   const pathname = usePathname();
@@ -93,11 +98,18 @@ export default function CouponsPage({ coupons: initialCoupons }) {
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 تاریخ انقضا (اختیاری)
               </label>
-              <input
-                type="date"
-                name="expiresAt"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+
+              <DatePicker
+                calendar={persian}
+                locale={persian_fa}
+                inputClass="custom-date-picker"
+                containerClassName="w-full"
+                animations={[transition()]}
+                onChange={(date) => {
+                  setDate(p2e(date?.convert(gregorian).format("MM/DD/YYYY")));
+                }}
               />
+              <input type="hidden" name="expiresAt" value={date} />
             </div>
 
             <button
