@@ -4,12 +4,13 @@
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useTransition } from "react";
-import deleteProductAction from "@/actions/deleteProductAction";
-import deleteUserAction from "@/actions/deleteUserAction";
-import deleteCategoryAction from "@/actions/deleteCategoryAction";
+import { deleteProduct } from "@/actions/productActions";
+import { deleteUser } from "@/actions/userActions";
+import { deleteCategory } from "@/actions/categoryActions";
 import toast from "react-hot-toast";
 import { deleteCoupon } from "@/actions/couponActions";
 import { deleteAddress } from "@/actions/profileActions";
+import { deleteShippingMethod } from "@/actions/ShippingMethodActions";
 
 const ConfirmModal = ({ actionType }) => {
   const router = useRouter();
@@ -31,7 +32,7 @@ const ConfirmModal = ({ actionType }) => {
   const handleConfirm = () => {
     startTransition(async () => {
       if (actionType === "product") {
-        const result = await deleteProductAction(deleteId);
+        const result = await deleteProduct(deleteId);
 
         if (result.success) {
           toast.success(result.message, { duration: 2000 });
@@ -42,7 +43,7 @@ const ConfirmModal = ({ actionType }) => {
       }
 
       if (actionType === "user") {
-        const result = await deleteUserAction(deleteId);
+        const result = await deleteUser(deleteId);
 
         if (result.success) {
           toast.success(result.message, { duration: 2000 });
@@ -53,7 +54,7 @@ const ConfirmModal = ({ actionType }) => {
       }
 
       if (actionType === "category") {
-        const result = await deleteCategoryAction(deleteId);
+        const result = await deleteCategory(deleteId);
 
         if (result.success) {
           toast.success(result.message, { duration: 2000 });
@@ -76,6 +77,17 @@ const ConfirmModal = ({ actionType }) => {
 
       if (actionType === "address") {
         const result = await deleteAddress(deleteId);
+
+        if (result.success) {
+          toast.success(result.message, { duration: 2000 });
+          closeModal();
+        } else {
+          toast.error(result.message, { duration: 3000 });
+        }
+      }
+
+      if (actionType === "shippingMethod") {
+        const result = await deleteShippingMethod(deleteId);
 
         if (result.success) {
           toast.success(result.message, { duration: 2000 });
@@ -110,6 +122,8 @@ const ConfirmModal = ({ actionType }) => {
             "آیا از حذف این کد تخفیف اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
           {actionType === "address" &&
             "آیا از حذف این آدرس اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
+          {actionType === "shippingMethod" &&
+            "آیا از حذف این روش ارسال اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
         </p>
 
         <div className="flex gap-3">

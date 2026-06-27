@@ -62,6 +62,16 @@ select {
   background: transparent;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
 .custom-date-picker {
   width: 100%;
   padding: 16px;
@@ -80,7 +90,7 @@ select {
 
 /* Dark mode */
 .dark .custom-date-picker {
-  background-color: #364153 ;
+  background-color: #364153;
   color: white;
   border-color: #4b5563;
 }

@@ -109,9 +109,9 @@ export const checkoutSchema = z.object({
     errorMap: () => ({ message: "روش پرداخت معتبر نیست" }),
   }),
 
-  shippingMethod: z.enum(["standard", "express", "overnight"], {
-    errorMap: () => ({ message: "روش حمل‌ونقل معتبر نیست" }),
-  }),
+  // shippingMethod: z.enum(["standard", "express", "overnight"], {
+  //   errorMap: () => ({ message: "روش حمل‌ونقل معتبر نیست" }),
+  // }),
 
   couponCode: z
     .string()
@@ -166,4 +166,19 @@ export const addressSchema = z.object({
   phoneNumber: z
     .string()
     .regex(/^09\d{9}$/, "شماره موبایل را به‌صورت صحیح وارد کنید"),
+});
+
+export const shippingMethodSchema = z.object({
+  value: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(3, "این مقدار باید حداقل ۳ کاراکتر باشد")
+    .regex(/^[a-z0-9_-]+$/, "فقط حروف انگلیسی کوچک، اعداد، - و _ مجاز هستند"),
+  label: z.string().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
+  price: z.coerce
+    .number()
+    .min(0, "حداقل مقدار هزینه ۰ میتواند باشد")
+    .int(),
+  time: z.string().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
 });

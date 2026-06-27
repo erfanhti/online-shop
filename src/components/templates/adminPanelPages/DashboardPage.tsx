@@ -1,65 +1,217 @@
-//@ts-nocheck
+// @ts-nocheck
+"use client";
 
-import CategoryPieChart from "@/components/charts/CategoryChart";
-import { e2p } from "@/utils/replaceNumbers";
-import { Boxes, FolderTree, ShieldCheck, Users } from "lucide-react";
+import { useState, useTransition } from "react";
+import {
+  ShoppingBag,
+  Users,
+  Package,
+  DollarSign,
+  Clock,
+  XCircle,
+} from "lucide-react";
+import {
+  getOrdersAnalytics,
+  getUsersAnalytics,
+  getProductsAnalytics,
+} from "@/actions/dashboardActions";
+import { e2p, sp } from "@/utils/replaceNumbers";
 
-const DashboardPage = ({ categoryData, totalUsers, totalAdmins }) => {
-  const totalProducts = categoryData.reduce((acc, curr) => acc + curr.value, 0);
+// chart primitives
+import ChartSection from "@/components/charts/ChartSection";
+import PeriodSelector from "@/components/charts/PeriodSelector";
+
+// chart sections
+import OrdersChart from "@/components/charts/OrdersChart";
+import UsersChart from "@/components/charts/UsersChart";
+import ProductsChart from "@/components/charts/ProductsChart";
+
+// standalone UI blocks
+import StatCard from "@/components/modules/adminPanel/DashboardStatCard";
+import CouponsTable from "@/components/templates/adminPanelPages/CouponsTable";
+
+// ─── hook: encapsulates period state + data fetch for one analytics section ──
+function useAnalyticsSection(initialData, fetchFn) {
+  const [period, setPeriod] = useState("monthly");
+  const [customStart, setCustomStart] = useState("");
+  const [customEnd, setCustomEnd] = useState("");
+  const [data, setData] = useState(initialData);
+  const [isLoading, startTransition] = useTransition();
+
+  const handlePeriodChange = (p) => {
+    setPeriod(p);
+    if (p === "custom") return;
+    startTransition(async () => {
+      const result = await fetchFn(p);
+      setData(result);
+    });
+  };
+
+  const handleCustomChange = (type, val) => {
+    const newStart = type === "start" ? val : customStart;
+    const newEnd = type === "end" ? val : customEnd;
+    if (type === "start") setCustomStart(val);
+    if (type === "end") setCustomEnd(val);
+    if (newStart && newEnd) {
+      startTransition(async () => {
+        const result = await fetchFn("custom", newStart, newEnd);
+        setData(result);
+      });
+    }
+  };
+
+  return {
+    period,
+    customStart,
+    customEnd,
+    data,
+    isLoading,
+    handlePeriodChange,
+    handleCustomChange,
+  };
+}
+
+// ─── Main ─────────────────────────────────────────────────────────────────────
+export default function DashboardPage({
+  overviewStats,
+  initialOrdersData,
+  initialUsersData,
+  initialProductsData,
+  initialCoupons,
+}) {
+  const orders = useAnalyticsSection(initialOrdersData, getOrdersAnalytics);
+  const users = useAnalyticsSection(initialUsersData, getUsersAnalytics);
+  const products = useAnalyticsSection(
+    initialProductsData,
+    getProductsAnalytics,
+  );
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      {/* ── Page Header ── */}
+      <div className="bg-linear-to-l from-sky-600 to-sky-800 rounded-2xl p-6 text-white shadow-md">
+        <h1 className="text-2xl font-black mb-1">داشبورد مدیریت</h1>
+        <p className="text-sky-100 text-sm">خلاصه کامل عملکرد فروشگاه</p>
+      </div>
+
+      {/* ── Primary stat cards ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
+          title="درآمد کل (تومان)"
+          value={sp(overviewStats.totalRevenue)}
+          icon={<DollarSign size={22} className="text-amber-600" />}
+          iconBg="bg-amber-50"
+          growth={overviewStats.growth.revenue}
+          subtitle="نسبت به ماه گذشته"
+        />
+        <StatCard
+          title="کل سفارشات"
+          value={e2p(overviewStats.totalOrders)}
+          icon={<ShoppingBag size={22} className="text-sky-600" />}
+          iconBg="bg-sky-50"
+          growth={overviewStats.growth.orders}
+          subtitle="نسبت به ماه گذشته"
+        />
+        <StatCard
+          title="کل کاربران"
+          value={e2p(overviewStats.totalUsers)}
+          icon={<Users size={22} className="text-purple-600" />}
+          iconBg="bg-purple-50"
+          growth={overviewStats.growth.users}
+          subtitle="نسبت به ماه گذشته"
+        />
+        <StatCard
           title="کل محصولات"
-          value={e2p(totalProducts)}
-          icon={<Boxes size={24} className="text-blue-600" />}
-          bgColor="bg-blue-50"
-        />
-        <StatCard
-          title="دسته‌بندی‌ها"
-          value={e2p(categoryData.length)}
-          icon={<FolderTree size={24} className="text-green-600" />}
-          bgColor="bg-green-50"
-        />
-        <StatCard
-          title="تعداد کل کاربران"
-          value={e2p(totalUsers)}
-          icon={<Users size={24} className="text-purple-600" />}
-          bgColor="bg-purple-50"
-        />
-        <StatCard
-          title="تعداد ادمین ها"
-          value={e2p(totalAdmins)}
-          icon={<ShieldCheck size={24} className="text-orange-600" />}
-          bgColor="bg-orange-50"
+          value={e2p(overviewStats.totalProducts)}
+          icon={<Package size={22} className="text-emerald-600" />}
+          iconBg="bg-emerald-50"
+          subtitle={`در ${e2p(overviewStats.totalCategories)} دسته‌بندی`}
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-md border border-gray-100 dark:border-gray-800 flex items-center justify-center text-gray-400">
-          نمودار روند زمانی (در مراحل بعد اضافه می‌کنیم)
+      {/* ── Secondary alert cards ── */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/40 rounded-2xl p-5 flex items-center gap-4">
+          <div className="p-3 bg-yellow-100 dark:bg-yellow-900/40 rounded-xl">
+            <Clock size={22} className="text-yellow-600 dark:text-yellow-400" />
+          </div>
+          <div>
+            <p className="text-sm text-yellow-700 dark:text-yellow-400">
+              سفارشات در انتظار
+            </p>
+            <p className="text-2xl font-black text-yellow-800 dark:text-yellow-300">
+              {e2p(overviewStats.pendingOrders)}
+            </p>
+          </div>
         </div>
-
-        <div className="lg:col-span-1">
-          <CategoryPieChart data={categoryData} />
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-2xl p-5 flex items-center gap-4">
+          <div className="p-3 bg-red-100 dark:bg-red-900/40 rounded-xl">
+            <XCircle size={22} className="text-red-600 dark:text-red-400" />
+          </div>
+          <div>
+            <p className="text-sm text-red-700 dark:text-red-400">
+              سفارشات لغو شده
+            </p>
+            <p className="text-2xl font-black text-red-800 dark:text-red-300">
+              {e2p(overviewStats.cancelledOrders)}
+            </p>
+          </div>
         </div>
       </div>
+
+      {/* ── Orders analytics ── */}
+      <ChartSection
+        title="آنالیز سفارشات"
+        loading={orders.isLoading}
+        extra={
+          <PeriodSelector
+            period={orders.period}
+            onChange={orders.handlePeriodChange}
+            customStart={orders.customStart}
+            customEnd={orders.customEnd}
+            onCustomChange={orders.handleCustomChange}
+          />
+        }
+      >
+        <OrdersChart data={orders.data} />
+      </ChartSection>
+
+      {/* ── Users analytics ── */}
+      <ChartSection
+        title="آنالیز کاربران"
+        loading={users.isLoading}
+        extra={
+          <PeriodSelector
+            period={users.period}
+            onChange={users.handlePeriodChange}
+            customStart={users.customStart}
+            customEnd={users.customEnd}
+            onCustomChange={users.handleCustomChange}
+          />
+        }
+      >
+        <UsersChart data={users.data} />
+      </ChartSection>
+
+      {/* ── Products & categories analytics ── */}
+      <ChartSection
+        title="آنالیز محصولات و دسته‌بندی‌ها"
+        loading={products.isLoading}
+        extra={
+          <PeriodSelector
+            period={products.period}
+            onChange={products.handlePeriodChange}
+            customStart={products.customStart}
+            customEnd={products.customEnd}
+            onCustomChange={products.handleCustomChange}
+          />
+        }
+      >
+        <ProductsChart data={products.data} />
+      </ChartSection>
+
+      {/* ── Coupons table ── */}
+      <CouponsTable initialData={initialCoupons} />
     </div>
   );
-};
-
-const StatCard = ({ title, value, icon, bgColor }) => (
-  <div className="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-md border border-gray-100 dark:border-gray-800 flex items-center gap-4">
-    <div className={`p-3 rounded-xl ${bgColor} dark:bg-gray-700`}>{icon}</div>
-    <div>
-      <p className="text-sm text-gray-500 dark:text-gray-300 font-medium">
-        {title}
-      </p>
-      <h4 className="text-xl font-bold text-gray-800 dark:text-gray-300">
-        {value}
-      </h4>
-    </div>
-  </div>
-);
-
-export default DashboardPage;
+}

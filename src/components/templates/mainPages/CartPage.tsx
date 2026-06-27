@@ -1,14 +1,17 @@
 //@ts-nocheck
 "use client";
 
-import { use, useTransition } from "react";
-import { Image, ShoppingCartIcon, Trash, Trash2 } from "lucide-react";
-import toast from "react-hot-toast";
 import Link from "next/link";
+import toast from "react-hot-toast";
+import { use, useTransition } from "react";
+import { Image, ShoppingCartIcon, Trash2 } from "lucide-react";
 import { CartContext } from "@/context/CartContext";
-import { decreaseCartItem, deleteCartItem } from "@/actions/cartActions";
-import { addToCart } from "@/actions/addToCart";
 import { sp } from "@/utils/replaceNumbers";
+import {
+  addToCart,
+  decreaseCartItem,
+  deleteCartItem,
+} from "@/actions/cartActions";
 
 export default function CartPage({ cartData }) {
   const items = cartData?.items || [];

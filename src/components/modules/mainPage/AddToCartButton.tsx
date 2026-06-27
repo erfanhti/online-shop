@@ -1,10 +1,10 @@
 //@ts-nocheck
 "use client";
 
-import { use, useTransition } from "react";
-import { addToCart } from "@/actions/addToCart";
-import { CartContext } from "@/context/CartContext";
 import toast from "react-hot-toast";
+import { use, useTransition } from "react";
+import { addToCart } from "@/actions/cartActions";
+import { CartContext } from "@/context/CartContext";
 import { Loader2, ShoppingCart } from "lucide-react";
 
 function AddToCartButton({ productId, setIsInCart, stock }) {

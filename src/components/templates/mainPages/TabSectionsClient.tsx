@@ -8,8 +8,8 @@ import ProductSpecsTable from "./ProductSpecsTable";
 import ProductReviewsSection from "./ProductReviewsSection";
 
 const TABS = [
-  { id: "desc", label: "توضیحات", icon: FileText },
   { id: "specs", label: "مشخصات", icon: Settings2 },
+  { id: "desc", label: "توضیحات", icon: FileText },
   { id: "reviews", label: "نظرات", icon: MessageSquare },
 ];
 
@@ -20,7 +20,7 @@ export default function TabSectionsClient({
   reviews,
   rating,
 }) {
-  const [activeTab, setActiveTab] = useState("desc");
+  const [activeTab, setActiveTab] = useState("specs");
 
   // ✅ تعداد واقعی رو از آرایه reviews می‌گیریم، نه از product.numReviews
   // چون بعد از ثبت نظر جدید، product.numReviews آپدیت نمی‌شه تا revalidate بشه

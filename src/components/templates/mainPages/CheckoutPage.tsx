@@ -19,7 +19,11 @@ import {
   Plus,
 } from "lucide-react";
 
-export default function CheckoutPage({ cartData, userData }) {
+export default function CheckoutPage({
+  cartData,
+  userData,
+  shippingMethods: initialShippingMethods,
+}) {
   const items = cartData?.items || [];
 
   const router = useRouter();
@@ -168,26 +172,7 @@ export default function CheckoutPage({ cartData, userData }) {
               </h2>
 
               <div className="space-y-3">
-                {[
-                  {
-                    value: "standard",
-                    label: "تحویل استاندارد",
-                    price: 50000,
-                    time: "5-7 روز",
-                  },
-                  {
-                    value: "express",
-                    label: "تحویل سریع",
-                    price: 100000,
-                    time: "2-3 روز",
-                  },
-                  {
-                    value: "overnight",
-                    label: "تحویل یک روزه",
-                    price: 200000,
-                    time: "تحویل فردا",
-                  },
-                ].map((option) => (
+                {initialShippingMethods?.map((option) => (
                   <label
                     key={option.value}
                     className={`flex items-center gap-4 p-2 border rounded-lg cursor-pointer transition ${
@@ -230,11 +215,6 @@ export default function CheckoutPage({ cartData, userData }) {
                     value: "card",
                     label: "درگاه پرداخت اینترنتی",
                     icon: <CreditCard className="w-6 h-6 text-gray-600" />,
-                  },
-                  {
-                    value: "bank_transfer",
-                    label: "کارت به کارت",
-                    icon: <Building className="w-6 h-6 text-gray-600" />,
                   },
                   {
                     value: "cash_on_delivery",

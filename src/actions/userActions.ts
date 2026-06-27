@@ -1,14 +1,17 @@
 //@ts-nocheck
 "use server";
 
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { editUserSchema } from "@/lib/validation";
 import User_Shop from "@/models/User";
 import connectDB from "@/utils/connectDB";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { editUserSchema } from "@/lib/validation";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 
-async function editUser(previousState, formData) {
+/////////////////
+//Edit User
+
+export async function editUser(previousState, formData) {
   try {
     await connectDB();
 
@@ -42,7 +45,7 @@ async function editUser(previousState, formData) {
       }
     }
 
-    const validateFields = editUserSchema.safeParse({name});
+    const validateFields = editUserSchema.safeParse({ name });
 
     if (!validateFields.success) {
       return {
@@ -69,4 +72,34 @@ async function editUser(previousState, formData) {
   }
 }
 
-export default editUser;
+//////////////////
+//Delete User
+
+export async function deleteUser(userId) {
+  try {
+    await connectDB();
+    if (!userId) return { success: false, message: "آیدی محصول یافت نشد" };
+
+    const adminsCount = await User_Shop.countDocuments({ role: "ADMIN" });
+    const targetUser = await User_Shop.findById(userId);
+
+    if (!targetUser)
+      return { success: false, message: "کاربر مورد نظر یافت نشد!" };
+
+    if (adminsCount <= 1 && targetUser.role === "ADMIN") {
+      return {
+        success: false,
+        message:
+          "این کاربر در حال حاظر تنها مدیر سایت است و نمیتوان آن را حذف کرد",
+      };
+    }
+
+    await User_Shop.findByIdAndDelete(userId);
+
+    revalidatePath("/panel/users");
+
+    return { success: true, message: "کاربر مورد نظر با موفقیت حذف شد" };
+  } catch (error) {
+    return { success: false, message: "خطا در فرآیند حذف کاربر" };
+  }
+}

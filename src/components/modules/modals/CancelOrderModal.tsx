@@ -64,7 +64,7 @@ export default function CancelOrderModal({
       />
 
       {/* Modal */}
-      <div className="relative bg-white dark:bg-gray-800 rounded-2xl dark:text-gray-300 shadow-2xl w-full max-w-md p-6 animate-in fade-in zoom-in duration-200 ">
+      <div className="relative bg-white dark:bg-gray-800 rounded-2xl dark:text-gray-300 shadow-2xl w-full max-w-md max-h-full p-6 animate-in fade-in zoom-in duration-200 overflow-y-scroll no-scrollbar">
         {/* Header */}
         <div className="flex items-start justify-between mb-5">
           <div className="flex items-center gap-3">

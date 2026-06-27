@@ -1,7 +1,7 @@
 //@ts-nocheck
 "use client";
 
-import { addProduct } from "@/actions/createProductAction";
+import { addProduct } from "@/actions/productActions";
 import { useActionState, useEffect, useState } from "react";
 import { e2p, randomNumber } from "@/utils/replaceNumbers";
 import InputList from "../../modules/adminPanel/InputList";

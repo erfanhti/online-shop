@@ -16,6 +16,7 @@ import {
   X,
   Percent,
   ShoppingBag,
+  Truck,
 } from "lucide-react";
 
 const navItems = [
@@ -26,6 +27,11 @@ const navItems = [
   { href: "/panel/users", label: "لیست کاربرها", icon: Users },
   { href: "/panel/orders", label: "مدیریت سفارشات", icon: ShoppingBag },
   { href: "/panel/coupons", label: "مدیریت کد های تخفیف", icon: Percent },
+  {
+    href: "/panel/shippingMethods",
+    label: "مدیریت روش های ارسال ",
+    icon: Truck,
+  },
 ];
 
 function Layout({ children }: { children: React.ReactNode }) {
@@ -34,7 +40,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 
   const isActive = (item) => {
     if (item.exact) return pathname === item.href;
-    return pathname.startsWith(item.href);
+    return pathname.endsWith(item.href);
   };
 
   const activeClass = (item) =>

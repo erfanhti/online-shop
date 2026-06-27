@@ -1,5 +1,6 @@
 //@ts-nocheck
 
+import { getMethods } from "@/actions/ShippingMethodActions";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import ErrorPage from "@/components/templates/ErrorPage";
 import CheckoutPage from "@/components/templates/mainPages/CheckoutPage";
@@ -18,12 +19,19 @@ async function Checkout() {
 
     const userId = session?.user?.id;
 
-    const cart = await Cart.findOne({ userId }).populate("items.productId");
-    const user = await User_Shop.findById(userId).select("addresses");
+    const [cartData, userData, shippingMethods] = await Promise.all([
+      Cart.findOne({ userId }).populate("items.productId"),
+      User_Shop.findById(userId).select("addresses"),
+      getMethods(),
+    ]);
 
     return (
       <div>
-        <CheckoutPage cartData={serialize(cart)} userData={serialize(user)} />
+        <CheckoutPage
+          cartData={serialize(cartData)}
+          userData={serialize(userData)}
+          shippingMethods={serialize(shippingMethods)}
+        />
       </div>
     );
   } catch (error) {

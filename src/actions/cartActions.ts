@@ -1,11 +1,63 @@
 //@ts-nocheck
 "use server";
 
+import Cart from "@/models/Cart";
 import connectDB from "@/utils/connectDB";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { getServerSession } from "next-auth";
-import Cart from "@/models/Cart";
 import { revalidatePath } from "next/cache";
+
+/////////////////////
+//Add to Cart
+
+export async function addToCart(productId) {
+  try {
+    await connectDB();
+
+    const session = await getServerSession(authOptions);
+
+    if (!session || !session.user) {
+      return { success: false, message: "لطفا ابتدا وارد شوید !" };
+    }
+
+    const userId = session.user.id;
+
+    let cart = await Cart.findOneAndUpdate(
+      {
+        userId,
+        "items.productId": productId,
+      },
+      { $inc: { "items.$.quantity": 1 } },
+      { new: true },
+    );
+
+    if (!cart) {
+      await Cart.findOneAndUpdate(
+        { userId },
+        {
+          $push: { items: { productId, quantity: 1 } },
+        },
+        { upsert: true },
+      );
+    }
+
+    revalidatePath("/");
+    revalidatePath("/cart");
+    return {
+      success: true,
+      message: "محصول به سبد خرید اضافه شد",
+    };
+  } catch (error) {
+    console.log("Error in addToCart :", error);
+    return {
+      success: false,
+      message: "مشکلی در افزودن مجصول به سبد خرید پیش آمد",
+    };
+  }
+}
+
+////////////////////
+//Decrease Cart Item
 
 export async function decreaseCartItem(productId) {
   try {
@@ -58,9 +110,8 @@ export async function decreaseCartItem(productId) {
   }
 }
 
-///////////////////////////////////////
-///////////////////////////////////////
-///////////////////////////////////////
+///////////////////////
+//Delete Cart Item
 
 export async function deleteCartItem(productId) {
   try {

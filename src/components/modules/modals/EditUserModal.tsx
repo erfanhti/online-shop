@@ -4,7 +4,7 @@
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
-import editUser from "@/actions/editUserAction";
+import { editUser } from "@/actions/userActions";
 import toast from "react-hot-toast";
 
 const EditUserModal = ({ users }) => {
@@ -46,7 +46,7 @@ const EditUserModal = ({ users }) => {
         onClick={closeModal}
       ></div>
 
-      <div className="relative bg-white dark:bg-gray-700 rounded-2xl p-8 w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-200 border border-gray-100 dark:border-gray-700">
+      <div className="relative bg-white dark:bg-gray-800 rounded-2xl p-8 w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-200 border border-gray-100 dark:border-gray-700">
         <div className="flex items-center gap-3 mb-6">
           <span className="w-2 h-7 bg-sky-600 rounded-full"></span>
           <h3 className="text-xl font-bold text-gray-800 dark:text-gray-300">
@@ -69,7 +69,7 @@ const EditUserModal = ({ users }) => {
               id="name"
               type="text"
               defaultValue={user?.name}
-              className="w-full px-4 py-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:text-gray-300 dark:bg-gray-500!"
+              className="w-full px-4 py-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:text-gray-300 dark:bg-gray-700!"
               placeholder="نام کاربر را وارد کنید..."
             />
           </div>
@@ -83,7 +83,7 @@ const EditUserModal = ({ users }) => {
               type="email"
               value={user?.email}
               readOnly
-              className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 dark:text-gray-300 cursor-not-allowed outline-none dark:bg-gray-500! "
+              className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 dark:text-gray-300 cursor-not-allowed outline-none dark:bg-gray-700! "
             />
           </div>
 
@@ -94,7 +94,7 @@ const EditUserModal = ({ users }) => {
             <select
               name="role"
               defaultValue={user?.role}
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-sky-500 outline-none transition-all dark:bg-gray-500! dark:text-gray-300"
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-sky-500 outline-none transition-all dark:bg-gray-700! dark:text-gray-300"
             >
               <option value="USER">کاربر عادی</option>
               <option value="ADMIN">مدیر سیستم (ادمین)</option>
@@ -105,7 +105,7 @@ const EditUserModal = ({ users }) => {
             <button
               type="submit"
               disabled={isPending}
-              className="flex-1 bg-sky-600 hover:bg-sky-700 dark:hover:bg-sky-600/80 disabled:cursor-not-allowed text-white dark:text-gray-300 font-bold py-3 rounded-xl transition-all shadow-lg active:scale-95 flex items-center justify-center cursor-pointer"
+              className="flex-1 bg-sky-700 hover:bg-sky-600 dark:hover:bg-sky-600/80 disabled:cursor-not-allowed text-white dark:text-gray-300 font-bold py-3 rounded-xl transition-all shadow-lg active:scale-95 flex items-center justify-center cursor-pointer"
             >
               {isPending ? (
                 <span className="w-5 h-5 border-3 border-white/30 border-t-white rounded-full animate-spin"></span>
@@ -116,7 +116,7 @@ const EditUserModal = ({ users }) => {
             <button
               type="button"
               onClick={closeModal}
-              className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 dark:text-gray-700 dark:bg-gray-400 dark:hover:bg-gray-400/80 font-bold py-3 rounded-xl transition-all active:scale-95 cursor-pointer"
+              className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 dark:text-gray-300 dark:bg-gray-500 dark:hover:bg-gray-500/80 font-bold py-3 rounded-xl transition-all active:scale-95 cursor-pointer"
             >
               انصراف
             </button>

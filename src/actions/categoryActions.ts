@@ -1,12 +1,15 @@
 //@ts-nocheck
 "use server";
 
-import connectDB from "@/utils/connectDB";
 import Category from "@/models/Category";
+import connectDB from "@/utils/connectDB";
 import { categorySchema } from "@/lib/validation";
 import { revalidatePath } from "next/cache";
 
-async function addCategory(previousState, formData) {
+//////////////////
+//Create Category
+
+export async function addCategory(previousState, formData) {
   try {
     await connectDB();
 
@@ -42,4 +45,18 @@ async function addCategory(previousState, formData) {
   }
 }
 
-export { addCategory };
+//////////////////
+//Delete Category
+
+export async function deleteCategory(id) {
+  try {
+    await connectDB();
+
+    await Category.findByIdAndDelete(id);
+    revalidatePath("/panel/category");
+    return { success: true, message: "دسته بندی با موفقیت حذف شد" };
+  } catch (error) {
+    console.log(error);
+    return { success: false, message: "خطایی در فرآیند حذف دسته بندی رخ داد!" };
+  }
+}

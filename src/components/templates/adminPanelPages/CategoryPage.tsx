@@ -1,7 +1,7 @@
 //@ts-nocheck
 "use client";
 
-import { addCategory, deleteCategory } from "@/actions/createCategoryAction";
+import { addCategory } from "@/actions/categoryActions";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect } from "react";
 import InputError from "@/components/elements/InputError";
@@ -11,12 +11,7 @@ import toast from "react-hot-toast";
 import Pagination from "@/components/modules/Pagination";
 import DeleteButton from "@/components/elements/DeleteButton";
 
-function CategoryPage({
-  categoryList,
-  currentPage,
-  totalPages,
-  totalCategories,
-}) {
+function CategoryPage({ categoryList, currentPage, totalPages }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
