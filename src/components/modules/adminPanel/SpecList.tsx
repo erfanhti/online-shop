@@ -1,6 +1,7 @@
 //@ts-nocheck
 
 import { e2p, randomNumber } from "@/utils/replaceNumbers";
+import { Settings, Trash2 } from "lucide-react";
 
 function SpecList({ specRows, setSpecRows }) {
   const deleteHandler = (id) => {
@@ -14,7 +15,8 @@ function SpecList({ specRows, setSpecRows }) {
   return (
     <div className="flex flex-col gap-4">
       <label className="font-bold text-sky-700 dark:text-sky-500 flex items-center gap-2">
-        ⚙️ مشخصات فنی
+        <Settings size={18} />
+        مشخصات فنی
       </label>
 
       {/* بنر راهنمای کوچک */}
@@ -35,6 +37,7 @@ function SpecList({ specRows, setSpecRows }) {
               <input
                 type="text"
                 name="key"
+                placeholder="مشخصه"
                 defaultValue={spec.key || ""}
                 className="w-full p-2.5 bg-white rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all"
               />
@@ -46,6 +49,7 @@ function SpecList({ specRows, setSpecRows }) {
               <input
                 type="text"
                 name="value"
+                placeholder="مقدار"
                 defaultValue={spec.value || ""}
                 className="w-full p-2.5 bg-white rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all"
               />
@@ -55,19 +59,7 @@ function SpecList({ specRows, setSpecRows }) {
               className="p-2.5 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:text-red-200 dark:hover:bg-red-700/50 rounded-xl transition-colors cursor-pointer"
               onClick={() => deleteHandler(spec.id)}
             >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                />
-              </svg>
+              <Trash2 size={20} />
             </button>
           </div>
         ))}

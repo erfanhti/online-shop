@@ -44,9 +44,12 @@ async function Products({ searchParams }) {
 
     const [paginatedProducts, statsAggregation, categoryList] =
       await Promise.all([
-        Product.find(query).populate("category").skip(skip).limit(limit),
+        Product.find(query)
+          .populate("category")
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit),
 
-        // سپردن تمام محاسبات آماری و تعداد کل به دیتابیس (فوق‌العاده سریع)
         Product.aggregate([
           { $match: query },
           {

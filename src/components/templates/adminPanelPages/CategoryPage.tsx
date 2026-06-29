@@ -10,6 +10,8 @@ import { e2p } from "@/utils/replaceNumbers";
 import toast from "react-hot-toast";
 import Pagination from "@/components/modules/Pagination";
 import DeleteButton from "@/components/elements/DeleteButton";
+import { SquarePen } from "lucide-react";
+import EditCategoryModal from "@/components/modules/modals/EditCategoryModal";
 
 function CategoryPage({ categoryList, currentPage, totalPages }) {
   const router = useRouter();
@@ -27,6 +29,14 @@ function CategoryPage({ categoryList, currentPage, totalPages }) {
   const deleteCategoryHandler = (id) => {
     const params = new URLSearchParams(window.location.search);
     params.set("deleteId", id);
+    router.replace(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    });
+  };
+
+  const editCategoryHandler = (id) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("categoryId", id);
     router.replace(`${pathname}?${params.toString()}`, {
       scroll: false,
     });
@@ -107,7 +117,7 @@ function CategoryPage({ categoryList, currentPage, totalPages }) {
               categoryList.map((category, index) => (
                 <div
                   key={category._id}
-                  className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/70 transition-colors group"
+                  className="flex items-center justify-between p-4 bg-transparent hover:bg-gray-100 dark:bg-transparent dark:hover:bg-gray-700/70 transition-colors group"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-sky-50 dark:bg-gray-700 text-sky-600 dark:text-gray-300 rounded-lg flex items-center justify-center font-bold text-md">
@@ -117,10 +127,19 @@ function CategoryPage({ categoryList, currentPage, totalPages }) {
                       {category.name}
                     </p>
                   </div>
-                  <DeleteButton
-                    deleteHandler={deleteCategoryHandler}
-                    item={category}
-                  />
+                  <div className="flex items-center justify-center gap-2 [&_button]:cursor-pointer">
+                    <button
+                      onClick={() => editCategoryHandler(category._id)}
+                      className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
+                      title="ویرایش"
+                    >
+                      <SquarePen size={22} />
+                    </button>
+                    <DeleteButton
+                      deleteHandler={deleteCategoryHandler}
+                      item={category}
+                    />
+                  </div>
                 </div>
               ))
             )}
@@ -132,6 +151,12 @@ function CategoryPage({ categoryList, currentPage, totalPages }) {
         )}
       </div>
       {categoryList && <ConfirmModal actionType="category" />}
+      {categoryList && searchParams.get("categoryId") && (
+        <EditCategoryModal
+          categoryList={categoryList}
+          key={searchParams.get("categoryId")}
+        />
+      )}
     </div>
   );
 }

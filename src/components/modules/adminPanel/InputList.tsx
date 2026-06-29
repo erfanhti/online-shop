@@ -1,18 +1,58 @@
 //@ts-nocheck
+"use client";
 
+import { useState } from "react";
 import { e2p, randomNumber } from "@/utils/replaceNumbers";
+import { Upload, Trash2, Image, X } from "lucide-react";
 
 function InputList({ imageLinks, setImageLinks }) {
+  const [uploading, setUploading] = useState({});
+
   const deleteHandler = (id) => {
     if (imageLinks.length === 1) return;
-    setImageLinks((prev) => {
-      return prev.filter((i) => i.id != id);
-    });
+    setImageLinks((prev) => prev.filter((i) => i.id != id));
   };
+
+  const uploadHandler = async (id, file) => {
+    if (!file) return;
+
+    setUploading((prev) => ({ ...prev, [id]: true }));
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append(
+      "upload_preset",
+      process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET,
+    );
+
+    try {
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
+        { method: "POST", body: formData },
+      );
+      const data = await res.json();
+
+      console.log("Cloudinary response:", data); // این رو اضافه کن
+
+      if (data.secure_url) {
+        setImageLinks((prev) =>
+          prev.map((item) =>
+            item.id === id ? { ...item, url: data.secure_url } : item,
+          ),
+        );
+      }
+    } catch (err) {
+      console.error("خطا در آپلود:", err);
+    } finally {
+      setUploading((prev) => ({ ...prev, [id]: false }));
+    }
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <label className="font-bold text-sky-700 dark:text-sky-500 flex items-center gap-2">
-        🖼️ لینک تصاویر محصول
+        <Image size={18} />
+        تصاویر محصول
         <span className="text-[10px] font-normal text-gray-400 dark:text-gray-300">
           (حداکثر ۶ تصویر)
         </span>
@@ -20,36 +60,71 @@ function InputList({ imageLinks, setImageLinks }) {
 
       <div className="grid grid-cols-1 gap-3">
         {imageLinks.map((item, index) => (
-          <div
-            key={item.id}
-            className="group relative flex items-center gap-2 transition-all"
-          >
+          <div key={item.id} className="flex items-center gap-2">
             <span className="text-xs text-gray-400 w-5">{e2p(index + 1)}</span>
-            <input
-              type="text"
-              name="url"
-              placeholder="https://image-link.com"
-              defaultValue={item.url || ""}
-              className="w-full p-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all"
-            />
+
+            {item.url ? (
+              <div className="flex-1 flex items-center gap-2 p-2 bg-white dark:bg-gray-800 dark:border-gray-900 border border-gray-200 rounded-xl">
+                <img
+                  src={item.url}
+                  alt=""
+                  className="w-12 h-10 object-cover rounded-lg border"
+                />
+                <span className="text-xs text-gray-500 dark:text-gray-400 truncate flex-1">
+                  {item.url.split("/").pop()}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setImageLinks((prev) =>
+                      prev.map((i) =>
+                        i.id === item.id ? { ...i, url: "" } : i,
+                      ),
+                    )
+                  }
+                  className="text-red-400 hover:text-red-600 cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            ) : (
+              <label
+                className={`flex-1 flex items-center justify-center gap-2 p-3 border-2 border-dashed rounded-xl cursor-pointer transition-all
+                  ${
+                    uploading[item.id]
+                      ? "border-sky-300 bg-sky-50 dark:bg-sky-900/20"
+                      : "border-sky-200 dark:border-sky-600 hover:border-sky-400 bg-sky-50 dark:bg-sky-900/20 hover:bg-sky-100 dark:hover:bg-sky-900/40"
+                  }`}
+              >
+                {uploading[item.id] ? (
+                  <span className="text-xs text-sky-600 dark:text-sky-400 flex items-center gap-2">
+                    <span className="w-4 h-4 border-2 border-sky-400 border-t-transparent rounded-full animate-spin" />
+                    در حال آپلود...
+                  </span>
+                ) : (
+                  <span className="text-xs text-gray-400 flex items-center gap-2">
+                    <Upload size={14} />
+                    انتخاب تصویر
+                  </span>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={uploading[item.id]}
+                  onChange={(e) => uploadHandler(item.id, e.target.files?.[0])}
+                />
+              </label>
+            )}
+
+            <input type="hidden" name="url" value={item.url || ""} />
+
             <button
               type="button"
               className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50  dark:hover:text-red-200 dark:hover:bg-red-700/50 rounded-lg transition-colors cursor-pointer"
               onClick={() => deleteHandler(item.id)}
             >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                />
-              </svg>
+              <Trash2 size={20} />
             </button>
           </div>
         ))}
@@ -70,3 +145,76 @@ function InputList({ imageLinks, setImageLinks }) {
 }
 
 export default InputList;
+
+// //@ts-nocheck
+
+// import { e2p, randomNumber } from "@/utils/replaceNumbers";
+
+// function InputList({ imageLinks, setImageLinks }) {
+//   const deleteHandler = (id) => {
+//     if (imageLinks.length === 1) return;
+//     setImageLinks((prev) => {
+//       return prev.filter((i) => i.id != id);
+//     });
+//   };
+//   return (
+//     <div className="flex flex-col gap-4">
+//       <label className="font-bold text-sky-700 dark:text-sky-500 flex items-center gap-2">
+//         🖼️ لینک تصاویر محصول
+//         <span className="text-[10px] font-normal text-gray-400 dark:text-gray-300">
+//           (حداکثر ۶ تصویر)
+//         </span>
+//       </label>
+
+//       <div className="grid grid-cols-1 gap-3">
+//         {imageLinks.map((item, index) => (
+//           <div
+//             key={item.id}
+//             className="group relative flex items-center gap-2 transition-all"
+//           >
+//             <span className="text-xs text-gray-400 w-5">{e2p(index + 1)}</span>
+//             <input
+//               type="text"
+//               name="url"
+//               placeholder="https://image-link.com"
+//               defaultValue={item.url || ""}
+//               className="w-full p-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-1 focus:ring-sky-500 outline-none transition-all"
+//             />
+//             <button
+//               type="button"
+//               className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50  dark:hover:text-red-200 dark:hover:bg-red-700/50 rounded-lg transition-colors cursor-pointer"
+//               onClick={() => deleteHandler(item.id)}
+//             >
+//               <svg
+//                 className="w-5 h-5"
+//                 fill="none"
+//                 stroke="currentColor"
+//                 viewBox="0 0 24 24"
+//               >
+//                 <path
+//                   strokeLinecap="round"
+//                   strokeLinejoin="round"
+//                   strokeWidth="2"
+//                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+//                 />
+//               </svg>
+//             </button>
+//           </div>
+//         ))}
+//       </div>
+
+//       <button
+//         type="button"
+//         onClick={() =>
+//           setImageLinks((prev) => [...prev, { id: randomNumber(), url: "" }])
+//         }
+//         disabled={imageLinks.length >= 6}
+//         className="mt-2 py-2 px-4 border-2 border-dashed border-sky-200 dark:border-sky-500 dark:text-sky-500 text-sky-600 rounded-xl dark:bg-gray-800 hover:bg-sky-50 dark:hover:bg-gray-800/70 transition-all text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+//       >
+//         + افزودن فیلد تصویر جدید
+//       </button>
+//     </div>
+//   );
+// }
+
+// export default InputList;

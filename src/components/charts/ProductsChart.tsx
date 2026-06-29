@@ -23,6 +23,7 @@ import {
   TOOLTIP_CONTENT_STYLE,
   AXIS_TICK_STYLE,
 } from "./chartConstants";
+import React from "react";
 
 interface ProductsChartProps {
   data: {
@@ -76,11 +77,13 @@ export default function ProductsChart({ data }: ProductsChartProps) {
                   width={15}
                 />
                 <Tooltip content={<RTLTooltip />} />
+
                 <Bar
                   dataKey="value"
                   name="محصولات"
                   radius={[0, 4, 4, 0]}
                   maxBarSize={20}
+                  fill="#0084d1"
                 >
                   {data.categoryStats.map((_, index) => (
                     <Cell
@@ -121,7 +124,7 @@ export default function ProductsChart({ data }: ProductsChartProps) {
               </Pie>
               <Tooltip
                 contentStyle={TOOLTIP_CONTENT_STYLE}
-                formatter={(v) => e2p(v)}
+                formatter={(v) => e2p(v) + " محصول"}
               />
               <Legend
                 iconType="circle"
@@ -182,14 +185,14 @@ export default function ProductsChart({ data }: ProductsChartProps) {
                 className={`p-4 rounded-xl border ${
                   isActive
                     ? "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800/40"
-                    : "bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-700"
+                    : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/40"
                 }`}
               >
                 <p
                   className={`text-xs font-medium mb-1 ${
                     isActive
                       ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-gray-500 dark:text-gray-400"
+                      : "text-red-500 dark:text-red-400"
                   }`}
                 >
                   محصولات {item.name}
@@ -198,7 +201,7 @@ export default function ProductsChart({ data }: ProductsChartProps) {
                   className={`text-2xl font-black ${
                     isActive
                       ? "text-emerald-700 dark:text-emerald-300"
-                      : "text-gray-600 dark:text-gray-300"
+                      : "text-red-700 dark:text-red-300"
                   }`}
                 >
                   {e2p(item.value)}

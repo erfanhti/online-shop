@@ -156,7 +156,7 @@ export default function ShippingMethodsPage({
               initialShippingMethods.map((method, index) => (
                 <div
                   key={method._id}
-                  className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/70 transition-colors"
+                  className="flex items-center justify-between p-4 bg-transparent hover:bg-gray-100 dark:bg-transparent dark:hover:bg-gray-700/70 transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-sky-50 dark:bg-gray-700 text-sky-600 dark:text-gray-300 rounded-lg flex items-center justify-center font-bold text-md">

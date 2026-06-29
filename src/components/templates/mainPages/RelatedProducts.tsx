@@ -1,7 +1,8 @@
 //@ts-nocheck
 import Link from "next/link";
 import { Star, ImageIcon } from "lucide-react";
-import {  e2p } from "@/utils/replaceNumbers";
+import { e2p } from "@/utils/replaceNumbers";
+import Image from "next/image";
 
 export default function RelatedProducts({ products }) {
   if (!products || products.length === 0) return null;
@@ -17,19 +18,20 @@ export default function RelatedProducts({ products }) {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
         {products.map((product) => (
           <Link key={product._id} href={`/product/${product._id}`}>
-            <div className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+            <div className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-400 hover:-translate-y-1">
               {/* Image */}
-              <div className="relative aspect-square bg-gray-50 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
-                {product.images?.[0]?.url==="a" ? (
-                  <img
+              <div className="relative aspect-4/3 bg-gray-50 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
+                {product?.images?.length > 0 ? (
+                  <Image
                     src={product.images[0].url}
                     alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-400"
                   />
                 ) : (
                   <ImageIcon
                     size={80}
-                    className="text-gray-300 dark:text-gray-600"
+                    className="text-gray-400 dark:text-gray-600 group-hover:scale-105 transition-transform duration-400"
                   />
                 )}
                 {product.discount > 0 && (

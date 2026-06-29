@@ -2,11 +2,12 @@
 "use client";
 
 import { useState } from "react";
-import { Heart, ImageIcon, Trash2, ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { toggleWishlist } from "@/actions/wishlistActions";
-import toast from "react-hot-toast";
+import { Heart, ImageIcon, Trash2, ArrowRight } from "lucide-react";
 import { sp } from "@/utils/replaceNumbers";
+import Link from "next/link";
+import toast from "react-hot-toast";
+import Image from "next/image";
 
 export default function FavoritePage({ products: initialProducts, userId }) {
   const [products, setProducts] = useState(initialProducts);
@@ -16,7 +17,6 @@ export default function FavoritePage({ products: initialProducts, userId }) {
     // تغییر آنی وضعیت ظاهر (Optimistic UI Approach)
     const previousProducts = [...products];
     setProducts((prev) => prev.filter((p) => p._id !== productId));
-    console.log({ productId, userId });
     const result = await toggleWishlist(productId, userId);
 
     if (result.success && !result.isFavorite) {
@@ -68,21 +68,30 @@ export default function FavoritePage({ products: initialProducts, userId }) {
           {products.map((product) => (
             <div
               key={product._id}
-              className="group bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col h-full relative"
+              className="group bg-white dark:bg-gray-900 rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-400 flex flex-col h-full relative hover:-translate-y-1"
             >
               {/* دکمه حذف سریع در بالای کارت */}
               <button
                 onClick={() => handleRemoveFavorite(product._id)}
-                className="absolute top-3 left-3 z-10 p-2 rounded-xl bg-white/80 dark:bg-gray-800/80 text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 border border-gray-100 dark:border-gray-700 backdrop-blur-sm transition-colors duration-300 shadow-sm cursor-pointer"
+                className="absolute top-3 left-3 z-10 p-2 rounded-xl bg-white/80 dark:bg-gray-800/80 text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 border border-gray-100 dark:border-gray-700 backdrop-blur-sm transition-colors duration-400 shadow-sm cursor-pointer"
                 title="حذف از علاقه‌مندی‌ها"
               >
-                <Trash2 className="w-5 h-5" />
+                <Trash2 size={20} />
               </button>
 
               {/* تصویر محصول */}
               <Link href={`/product/${product._id}`} className="block">
-                <div className="aspect-square bg-gray-50 dark:bg-gray-800/50 flex items-center justify-center p-6 relative">
-                  <ImageIcon className="w-14 h-14 text-gray-300 dark:text-gray-600 transform group-hover:scale-125 transition-transform duration-700" />
+                <div className="relative aspect-4/3 bg-gray-50 dark:bg-gray-800/50 flex items-center justify-center p-6">
+                  {product.images.length > 0 ? (
+                    <Image
+                      src={product.images[0].url}
+                      alt={product.name}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-400"
+                    />
+                  ) : (
+                    <ImageIcon className="w-14 h-14 text-gray-300 dark:text-gray-600 transform group-hover:scale-105 transition-transform duration-400" />
+                  )}
                 </div>
               </Link>
 

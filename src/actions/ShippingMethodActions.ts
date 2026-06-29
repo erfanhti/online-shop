@@ -81,20 +81,22 @@ export async function editShippingMethod(previousState, formData) {
 
     const form = Object.fromEntries(formData.entries());
 
-    const result = shippingMethodSchema.safeParse(form);
+    const validateFields = shippingMethodSchema.safeParse(form);
 
-    if (!result.success) {
+    if (!validateFields.success) {
       return {
         success: false,
-        errors: result.error.flatten().fieldErrors,
+        errors: validateFields.error.flatten().fieldErrors,
         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
       };
     }
 
-    const { id, value, label, price, time } = result.data;
+    const { value, label, price, time } = validateFields.data;
+
+    const methodId = formData.get("id");
 
     const method = await ShippingMethod.findByIdAndUpdate(
-      id,
+      methodId,
       {
         value,
         label,

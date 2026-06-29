@@ -4,7 +4,7 @@
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { use, useTransition } from "react";
-import { Image, ShoppingCartIcon, Trash2 } from "lucide-react";
+import { ImageIcon, ShoppingCartIcon, Trash2 } from "lucide-react";
 import { CartContext } from "@/context/CartContext";
 import { sp } from "@/utils/replaceNumbers";
 import {
@@ -12,6 +12,7 @@ import {
   decreaseCartItem,
   deleteCartItem,
 } from "@/actions/cartActions";
+import Image from "next/image";
 
 export default function CartPage({ cartData }) {
   const items = cartData?.items || [];
@@ -105,18 +106,33 @@ export default function CartPage({ cartData }) {
       <h1 className="mb-8 text-3xl font-bold dark:text-gray-300 ">
         سبد خرید شما
       </h1>
-      <div className="flex flex-col gap-8 lg:flex-row">
+      <div className="flex flex-col gap-8 xl:flex-row">
         <div className="flex-col flex-1 space-y-4">
           {items?.map((item) => (
             <div
               key={item._id}
-              className="relative flex flex-col items-center justify-between p-4 transition border border-gray-200 dark:border-gray-900 bg-white dark:bg-gray-900 shadow-sm md:flex-row rounded-2xl hover:shadow-md"
+              className="flex flex-col items-center justify-between p-4 transition border border-gray-200 dark:border-gray-900 bg-white dark:bg-gray-900 shadow-sm md:flex-row rounded-2xl hover:shadow-md"
             >
               <Link
                 href={`/product/${item.productId._id}`}
-                className="flex items-center gap-4 w-full md:w-auto dark:text-gray-300"
+                className="flex items-center justify-between gap-4 w-full md:w-auto dark:text-gray-300"
               >
-                <Image size={128} strokeWidth={1.5} className="text-gray-400" />
+                {item.productId.images.length > 0 ? (
+                  <div className="relative aspect-video w-36 h-24">
+                    <Image
+                      src={item.productId.images[0].url}
+                      alt={item.productId.name}
+                      fill
+                      className="object-cover rounded-lg"
+                    />
+                  </div>
+                ) : (
+                  <ImageIcon
+                    size={128}
+                    strokeWidth={1.5}
+                    className="text-gray-400"
+                  />
+                )}
                 <div className="flex flex-col gap-2">
                   <h3 className="text-xl font-semibold dark:text-gray-300">
                     {item.productId.name}
@@ -126,7 +142,7 @@ export default function CartPage({ cartData }) {
                   </p>
                   <div className="flex items-center gap-4">
                     {item.productId.discount > 0 && (
-                      <span className="px-2 rounded-md text-white bg-red-500">
+                      <span className="px-2 rounded-full text-sm text-white bg-red-500">
                         % {sp(item.productId.discount)}
                       </span>
                     )}

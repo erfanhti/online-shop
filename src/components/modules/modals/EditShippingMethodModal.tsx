@@ -1,11 +1,10 @@
 //@ts-nocheck
-
 "use client";
 
 import { editShippingMethod } from "@/actions/ShippingMethodActions";
 import InputError from "@/components/elements/InputError";
 import { e2p, sp } from "@/utils/replaceNumbers";
-import { Loader2, SquarePen, X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -52,6 +51,13 @@ function EditShippingMethodModal({ methods }) {
       ></div>
 
       <div className="relative bg-white dark:bg-gray-800 rounded-2xl p-8 w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-200 border border-gray-100 dark:border-gray-700">
+        <button
+          onClick={closeModal}
+          disabled={isPending}
+          className="absolute top-4 left-4 p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition cursor-pointer disabled:opacity-50"
+        >
+          <X size={20} />
+        </button>
         <div className="flex items-center gap-3 mb-6">
           <span className="w-2 h-7 bg-sky-600 rounded-full"></span>
           <h3 className="text-xl font-bold text-gray-800 dark:text-gray-300">

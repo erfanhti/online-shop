@@ -21,14 +21,13 @@ export async function createCoupon(previousState, formData) {
   try {
     await requireAdmin();
     await connectDB();
-    
 
     const code = formData.get("code")?.toString().toUpperCase().trim();
     const percent = +formData.get("percent");
+    const expiresAt = formData.get("expiresAt") || null;
     const maxUse = formData.get("maxUse")
       ? Number(formData.get("maxUse"))
       : null;
-    const expiresAt = formData.get("expiresAt") || null;
 
     const validateFields = couponSchema.safeParse({
       code,
@@ -44,14 +43,17 @@ export async function createCoupon(previousState, formData) {
       };
     }
 
-    const exists = await Coupon.findOne({ code });
-    if (exists) return { success: false, message: "این کد قبلاً ثبت شده است" };
-
     await Coupon.create({ code, percent, maxUse, expiresAt });
 
     revalidatePath("/panel/coupons");
     return { success: true, message: `کد "${code}" با موفقیت ساخته شد` };
   } catch (error) {
+    if (error.code === 11000) {
+      return {
+        success: false,
+        message: "این کد تخفیف قبلاً ثبت شده است",
+      };
+    }
     console.error("Coupon creation error:", error);
     return {
       success: false,
@@ -101,6 +103,78 @@ export async function validateCoupon(code) {
     return {
       valid: false,
       message: "مشکلی در احراز کد تخفیف به وجود آمد لطفا دوباره تلاش کنید",
+    };
+  }
+}
+
+// ---- کاربر: ویرایش کد تخفیف ----
+
+export async function editCoupon(previousState, formData) {
+  try {
+    await connectDB();
+    await requireAdmin();
+
+    const code = formData.get("code")?.toString().toUpperCase().trim();
+    const percent = +formData.get("percent");
+    const expiresAt = formData.get("expiresAt") || null;
+    const couponId = formData.get("id");
+    const maxUse = formData.get("maxUse")
+      ? Number(formData.get("maxUse"))
+      : null;
+
+    const validateFields = couponSchema.safeParse({
+      code,
+      percent,
+      maxUse,
+      expiresAt,
+    });
+    if (!validateFields.success) {
+      return {
+        success: false,
+        errors: validateFields.error.flatten().fieldErrors,
+        message: "لطفا خطاهای مشخص شده را اصلاح کنید",
+      };
+    }
+
+    const coupon = await Coupon.findByIdAndUpdate(
+      couponId,
+      {
+        code,
+        percent,
+        maxUse,
+        expiresAt,
+      },
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
+
+    if (!coupon) {
+      return {
+        success: false,
+        message: "کد تخفیف مورد نظر پیدا نشد",
+      };
+    }
+
+    revalidatePath("/panel/coupons");
+
+    return {
+      success: true,
+      message: " کد تخفیف مورد نظر با موفقیت ویرایش شد",
+    };
+  } catch (error) {
+    if (error.code === 11000) {
+      return {
+        success: false,
+        message: "این کد تخفیف قبلاً ثبت شده است",
+      };
+    }
+
+    console.error(error);
+    return {
+      success: false,
+      message: "خطایی در فرآیند ویرایش کد تخفیف رخ داد!",
     };
   }
 }

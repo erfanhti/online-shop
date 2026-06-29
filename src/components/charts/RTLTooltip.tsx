@@ -2,7 +2,7 @@
 "use client";
 
 import { e2p, sp } from "@/utils/replaceNumbers";
-import { PERSIAN_DATE_FORMATTER } from "./chartConstants";
+import { PERSIAN_DATE_FORMATTER, CHART_COLORS } from "./chartConstants";
 
 export default function RTLTooltip({ active, payload, label }) {
   const regex = /^\d{4}-\d{2}-\d{2}$/;

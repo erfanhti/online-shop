@@ -1,8 +1,9 @@
 //@ts-nocheck
 
-import { DollarSign, Image, Star, TrendingUp } from "lucide-react";
+import { DollarSign, Image as ImageIcon, Star, TrendingUp } from "lucide-react";
 import { sp, e2p } from "@/utils/replaceNumbers";
 import Link from "next/link";
+import Image from "next/image";
 
 function ProductCard({ product }) {
   const oneWeekAgo = new Date();
@@ -17,10 +18,19 @@ function ProductCard({ product }) {
   const hasDiscount = product.discount && product.discount > 0 ? true : false;
   return (
     <Link href={`/product/${product._id}`}>
-      <div className="group flex flex-col bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300">
+      <div className="group flex flex-col bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-500">
         {/* بخش تصویر محصول */}
-        <div className="relative w-full aspect-video bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center overflow-hidden">
-          <Image className="w-12 h-12 text-gray-300 dark:text-gray-600 transform group-hover:scale-125 transition-transform duration-700" />
+        <div className="relative w-full aspect-4/3 bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center overflow-hidden">
+          {product.images.length > 0 ? (
+            <Image
+              src={product.images[0].url}
+              alt={product.name}
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          ) : (
+            <ImageIcon className="text-gray-300 dark:text-gray-600 transform group-hover:scale-105 transition-transform duration-500" />
+          )}
 
           {/* کانتینر بج‌ها (تخفیف و جدید) */}
           <div className="absolute w-full top-4 flex justify-between  items-center px-4">

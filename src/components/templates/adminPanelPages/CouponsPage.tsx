@@ -6,7 +6,7 @@ import { useActionState, useEffect, useState } from "react";
 import { e2p, p2e } from "@/utils/replaceNumbers";
 import toast from "react-hot-toast";
 import InputError from "@/components/elements/InputError";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import DeleteButton from "@/components/elements/DeleteButton";
 import ConfirmModal from "@/components/modules/modals/ConfirmModal";
 import DatePicker from "react-multi-date-picker";
@@ -14,12 +14,15 @@ import persian from "react-date-object/calendars/persian";
 import gregorian from "react-date-object/calendars/gregorian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import transition from "react-element-popper/animations/transition";
+import EditCouponModal from "@/components/modules/modals/EditCouponModal";
+import { SquarePen } from "lucide-react";
 
 export default function CouponsPage({ coupons: initialCoupons }) {
   const [date, setDate] = useState("");
   const [state, formAction, isPending] = useActionState(createCoupon, {});
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     if (state.success === true) {
@@ -33,6 +36,14 @@ export default function CouponsPage({ coupons: initialCoupons }) {
   const deleteCouponHandler = (id) => {
     const params = new URLSearchParams(window.location.search);
     params.set("deleteId", id);
+    router.replace(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    });
+  };
+
+  const editCouponHandler = (id) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("couponId", id);
     router.replace(`${pathname}?${params.toString()}`, {
       scroll: false,
     });
@@ -126,12 +137,6 @@ export default function CouponsPage({ coupons: initialCoupons }) {
                 "ثبت کد تخفیف"
               )}
             </button>
-
-            {state.existCoupon && (
-              <p className="text-md text-center text-red-500 bg-red-50 p-2 rounded-lg border border-red-100">
-                {state.message}
-              </p>
-            )}
           </form>
         </div>
       </div>
@@ -160,7 +165,7 @@ export default function CouponsPage({ coupons: initialCoupons }) {
               initialCoupons?.map((coupon, index) => (
                 <div
                   key={coupon._id}
-                  className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/70 transition-colors group"
+                  className="flex items-center justify-between p-4 bg-transparent hover:bg-gray-100 dark:bg-transparent dark:hover:bg-gray-700/70 transition-colors group"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-sky-50 dark:bg-gray-700 text-sky-600 dark:text-gray-300 rounded-lg flex items-center justify-center font-bold text-md">
@@ -197,11 +202,19 @@ export default function CouponsPage({ coupons: initialCoupons }) {
                       </p>
                     </div>
                   </div>
-
-                  <DeleteButton
-                    deleteHandler={deleteCouponHandler}
-                    item={coupon}
-                  />
+                  <div className="flex items-center justify-center gap-2 [&_button]:cursor-pointer">
+                    <button
+                      onClick={() => editCouponHandler(coupon._id)}
+                      className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
+                      title="ویرایش"
+                    >
+                      <SquarePen size={22} />
+                    </button>
+                    <DeleteButton
+                      deleteHandler={deleteCouponHandler}
+                      item={coupon}
+                    />
+                  </div>
                 </div>
               ))
             )}
@@ -209,6 +222,12 @@ export default function CouponsPage({ coupons: initialCoupons }) {
         </div>
       </div>
       {initialCoupons && <ConfirmModal actionType="coupon" />}
+      {initialCoupons && searchParams.get("couponId") && (
+        <EditCouponModal
+          coupons={initialCoupons}
+          key={searchParams.get("couponId")}
+        />
+      )}
     </div>
   );
 }

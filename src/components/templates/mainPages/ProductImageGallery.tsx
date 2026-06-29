@@ -1,6 +1,7 @@
 //@ts-nocheck
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { ChevronRight, ChevronLeft, ZoomIn, ImageIcon } from "lucide-react";
 import { e2p } from "@/utils/replaceNumbers";
@@ -29,21 +30,22 @@ export default function ProductImageGallery({ images, productName, discount }) {
     <div className="flex flex-col gap-3">
       {/* Main Image */}
       <div
-        className="relative w-full aspect-square rounded-2xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 group cursor-zoom-in select-none"
+        className="relative w-full aspect-4/3 rounded-2xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 group cursor-zoom-in select-none"
         onMouseEnter={() => hasImages && setIsZoomed(true)}
         onMouseLeave={() => setIsZoomed(false)}
         onMouseMove={handleMouseMove}
       >
-        {hasImages === "fa" ? (
+        {hasImages ? (
           <>
-            <img
+            <Image
               src={validImages[activeIndex]?.url}
               alt={`${productName} - تصویر ${activeIndex + 1}`}
-              className="w-full h-full object-contain transition-transform duration-300"
+              fill
+              className="object-fill transition-transform duration-300"
               style={
                 isZoomed
                   ? {
-                      transform: "scale(2)",
+                      transform: "scale(1.2)",
                       transformOrigin: `${mousePos.x}% ${mousePos.y}%`,
                     }
                   : {}
@@ -59,7 +61,10 @@ export default function ProductImageGallery({ images, productName, discount }) {
           </>
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ImageIcon size={100} className="text-gray-300 dark:text-gray-600" />
+            <ImageIcon
+              size={100}
+              className="text-gray-300 dark:text-gray-600"
+            />
           </div>
         )}
 
@@ -97,23 +102,31 @@ export default function ProductImageGallery({ images, productName, discount }) {
       </div>
 
       {/* Thumbnails */}
-      {validImages.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-          {validImages.map((img, i) => (
+      {validImages?.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+          {validImages?.map((img, index) => (
             <button
-              key={i}
-              onClick={() => setActiveIndex(i)}
-              className={`shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                i === activeIndex
-                  ? "border-sky-500 shadow-md shadow-sky-200 dark:shadow-sky-900"
+              key={index}
+              onClick={() => setActiveIndex(index)}
+              className={`relative shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                index === activeIndex
+                  ? "border-sky-500 shadow-md dark:shadow-sky-900"
                   : "border-gray-200 dark:border-gray-700 hover:border-gray-400"
               }`}
             >
-              <img
-                src={img.url}
-                alt={`thumbnail ${i + 1}`}
-                className="w-full h-full object-cover"
-              />
+              {img.url ? (
+                <Image
+                  src={img.url}
+                  alt={`thumbnail ${index + 1}`}
+                  fill
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <ImageIcon
+                  size={45}
+                  className="text-gray-300 dark:text-gray-600"
+                />
+              )}
             </button>
           ))}
         </div>
