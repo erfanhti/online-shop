@@ -6,12 +6,29 @@ import Review from "@/models/Review";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 import { revalidatePath } from "next/cache";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 export async function submitReview(productId, userId, rating, comment) {
   try {
     await connectDB();
 
-    await Review.create({ product: productId, user: userId, rating, comment });
+    const user = await getServerSession(authOptions);
+    if (!user || !user?.user?.id)
+      return { success: false, message: "لطفا ابتدا وارد شوید" };
+
+    if (userId !== user?.user?.id)
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
+      };
+
+    await Review.create({
+      product: productId,
+      user: user?.user?.id,
+      rating,
+      comment,
+    });
 
     // ۲. محاسبه مجدد و سریع میانگین فقط برای همین محصول
     const stats = await Review.aggregate([

@@ -17,7 +17,7 @@ async function ShippingMethods() {
       </>
     );
   } catch (error) {
-    console.log(error);
+    console.error("Shipping Methods Error:", error);
     return (
       <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
     );

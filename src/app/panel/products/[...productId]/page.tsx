@@ -21,7 +21,7 @@ async function ProductDetails({ params }) {
       </div>
     );
   } catch (error) {
-    console.log(error);
+    console.error("Product Details Error:", error);
     return (
       <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
     );

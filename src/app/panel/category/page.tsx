@@ -31,7 +31,7 @@ async function CategoryManage({ searchParams }) {
       </div>
     );
   } catch (error) {
-    console.log(error);
+    console.error("Category Manage Error:", error);
     return (
       <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
     );

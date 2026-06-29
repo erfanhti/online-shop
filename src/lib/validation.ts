@@ -109,10 +109,6 @@ export const checkoutSchema = z.object({
     errorMap: () => ({ message: "روش پرداخت معتبر نیست" }),
   }),
 
-  // shippingMethod: z.enum(["standard", "express", "overnight"], {
-  //   errorMap: () => ({ message: "روش حمل‌ونقل معتبر نیست" }),
-  // }),
-
   couponCode: z
     .string()
     .max(5, "کد تخفیف نباید بیشتر از ۵ کاراکتر باشد")
@@ -176,9 +172,6 @@ export const shippingMethodSchema = z.object({
     .min(3, "این مقدار باید حداقل ۳ کاراکتر باشد")
     .regex(/^[a-z0-9_-]+$/, "فقط حروف انگلیسی کوچک، اعداد، - و _ مجاز هستند"),
   label: z.string().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
-  price: z.coerce
-    .number()
-    .min(0, "حداقل مقدار هزینه ۰ میتواند باشد")
-    .int(),
+  price: z.coerce.number().min(0, "حداقل مقدار هزینه ۰ میتواند باشد").int(),
   time: z.string().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
 });

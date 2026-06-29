@@ -64,7 +64,6 @@ export default function OrdersPage({
   };
 
   const handleStatusChange = (id, status) => {
-    console.log(status);
     startTransition(async () => {
       const result = await updateOrderStatus(id, status);
       if (result.success) toast.success(result.message, { duration: 2000 });

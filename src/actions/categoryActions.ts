@@ -47,6 +47,7 @@ export async function addCategory(previousState, formData) {
         message: "این دسته بندی قبلا ایجاد شده است!",
       };
     }
+    console.error("Add Category Error:", error);
     return {
       success: false,
       message: "خطایی در سرور رخ داد لطفا دوباره تلاش کنید",
@@ -66,7 +67,7 @@ export async function deleteCategory(id) {
     revalidatePath("/panel/category");
     return { success: true, message: "دسته بندی با موفقیت حذف شد" };
   } catch (error) {
-    console.log(error);
+    console.error("Delete Category Error:", error);
     return { success: false, message: "خطایی در فرآیند حذف دسته بندی رخ داد!" };
   }
 }
@@ -123,7 +124,7 @@ export async function editCategory(previousState, formData) {
       };
     }
 
-    console.error(error);
+    console.error("Edit Category Error:", error);
     return {
       success: false,
       message: "خطایی در فرآیند ویرایش دسته بندی رخ داد!",

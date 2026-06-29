@@ -35,7 +35,7 @@ async function Users({ searchParams }) {
       </div>
     );
   } catch (error) {
-    console.log(error);
+    console.error("Users Page Error:", error);
     return (
       <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
     );

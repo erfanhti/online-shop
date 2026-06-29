@@ -6,7 +6,7 @@ import Order from "@/models/Order";
 import Wishlist from "@/models/Wishlist";
 import User_Shop from "@/models/User";
 import ErrorPage from "@/components/templates/ErrorPage";
-import UserDashboardPage from "@/components/templates/userPanelPages/UserDashboardPage ";
+import UserDashboardPage from "@/components/templates/userPanelPages/UserDashboardPage";
 
 export default async function Dashboard() {
   try {

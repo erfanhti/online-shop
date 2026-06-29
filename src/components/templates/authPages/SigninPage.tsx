@@ -48,7 +48,7 @@ function SigninPage() {
         return { success: false, error: res.error };
       }
     } catch (error) {
-      console.log(error);
+      console.error("Signin Page Error:", error);
       toast.error("مشکلی در سمت سرور رخ داده است");
     }
   }

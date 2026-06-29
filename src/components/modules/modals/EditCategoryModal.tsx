@@ -22,7 +22,6 @@ function EditCategoryModal({ categoryList }) {
 
   const category = categoryList?.find((i) => i._id === categoryId);
 
-  console.log(category);
 
   useEffect(() => {
     setMounted(true);

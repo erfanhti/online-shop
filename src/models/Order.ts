@@ -113,8 +113,6 @@ const orderSchema = new Schema(
 
     shippingMethod: {
       type: String,
-      enum: ["standard", "express", "overnight"],
-      default: "standard",
       required: [true, "روش ارسال الزامی است"],
     },
 
@@ -136,7 +134,6 @@ const orderSchema = new Schema(
 orderSchema.index({ userId: 1, createdAt: -1 });
 orderSchema.index({ orderNumber: 1 });
 orderSchema.index({ status: 1 });
-orderSchema.index({ paymentStatus: 1 });
 
 const Order = models.Order || model("Order", orderSchema);
 

@@ -82,7 +82,7 @@ export async function getOrderById(id) {
       .lean();
     return serialize(order);
   } catch (error) {
-    console.log("getOrderById error:", error);
+    console.error("getOrderById error:", error);
     throw new Error("در فرایند دریافت سفارش خطایی رخ داد");
   }
 }
@@ -109,7 +109,7 @@ export async function updateOrderStatus(id, status) {
     revalidatePath(`/panel/orders/${id}`);
     return { success: true, message: "وضعیت سفارش بروز شد" };
   } catch (error) {
-    console.log("updateOrderStatus error:", error);
+    console.error("updateOrderStatus error:", error);
     return {
       success: false,
       message: "در فرایند بروزرسانی وضعیت سفارش خطایی رخ داد",

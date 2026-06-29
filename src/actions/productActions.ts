@@ -10,22 +10,21 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
 
+async function requireAdmin() {
+  const session = await getServerSession(authOptions);
+  if (!session || session.user?.role !== "ADMIN")
+    throw new Error("دسترسی غیرمجاز");
+}
 //////////////////////
 //Create Product
 
 export async function addProduct(previousState, formData) {
   try {
     await connectDB();
+    await requireAdmin();
+
     const session = await getServerSession(authOptions);
-
-    const user = await User_Shop.findOne({ email: session.user.email });
-
-    if (!session || user?.role !== "ADMIN") {
-      return {
-        success: false,
-        message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
-      };
-    }
+    const userId = session?.user?.id;
 
     const urls = formData.getAll("url");
     const images = urls
@@ -60,7 +59,7 @@ export async function addProduct(previousState, formData) {
       rating: 0,
       images: images,
       specs: specs,
-      userId: session?.user?.id,
+      userId,
     };
 
     const validateFields = productSchema.safeParse(form);
@@ -98,6 +97,8 @@ export async function addProduct(previousState, formData) {
 export async function deleteProduct(id) {
   try {
     await connectDB();
+    await requireAdmin();
+
     if (!id) return { success: false, message: "آیدی محصول یافت نشد" };
 
     await Product.findByIdAndDelete(id);
@@ -116,6 +117,7 @@ export async function deleteProduct(id) {
 export async function editProduct(previousState, formData) {
   try {
     await connectDB();
+    await requireAdmin();
 
     const urls = formData.getAll("url");
     const images = urls
@@ -161,16 +163,6 @@ export async function editProduct(previousState, formData) {
       };
     }
 
-    const session = await getServerSession(authOptions);
-    const [user] = await User_Shop.find({ email: session.user.email });
-
-    if (!session || user.role !== "ADMIN") {
-      return {
-        success: false,
-        message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
-      };
-    }
-
     const updatedProduct = await Product.findByIdAndUpdate(
       productId,
       { $set: form },
@@ -184,7 +176,7 @@ export async function editProduct(previousState, formData) {
 
     return { success: true, message: "محصول با موفقیت ویرایش شد" };
   } catch (error) {
-    console.log(error);
+    console.log("Edit Product Error:", error);
     return { success: false, message: "خطایی در برقرای با سرور رخ داده است !" };
   }
 }

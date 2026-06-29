@@ -23,7 +23,7 @@ async function Cart_Page() {
       </div>
     );
   } catch (error) {
-    console.log(error);
+    console.error("Cart Page Error:", error);
     return (
       <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
     );

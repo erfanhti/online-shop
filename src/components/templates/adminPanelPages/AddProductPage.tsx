@@ -14,7 +14,6 @@ import { useRouter } from "next/navigation";
 function AddProductPage({ categoryList }) {
   const [state, formAction, isPending] = useActionState(addProduct, {});
   const router = useRouter();
-console.log(state);
   const [specRows, setSpecRows] = useState([
     { id: randomNumber(), key: "", value: "" },
   ]);

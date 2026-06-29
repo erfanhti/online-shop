@@ -12,9 +12,13 @@ export default async function OrderDetail({ params }) {
 
   try {
     const order = await getOrderById(id);
-    return <OrderDetailPage order={order} />;
+    return (
+      <div>
+        <OrderDetailPage order={order} />
+      </div>
+    );
   } catch (error) {
-    console.log(error);
+    console.error("Order Detail Error:", error);
     return (
       <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
     );

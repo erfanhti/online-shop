@@ -8,12 +8,19 @@ import { editUserSchema } from "@/lib/validation";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 
+async function requireAdmin() {
+  const session = await getServerSession(authOptions);
+  if (!session || session?.user?.role !== "ADMIN")
+    throw new Error("دسترسی غیرمجاز");
+}
+
 /////////////////
 //Edit User
 
 export async function editUser(previousState, formData) {
   try {
     await connectDB();
+    await requireAdmin();
 
     const userId = formData.get("id");
     const newRole = formData.get("role");
@@ -67,7 +74,7 @@ export async function editUser(previousState, formData) {
 
     return { success: true, message: "کاربر با موفقیت ویرایش شد" };
   } catch (error) {
-    console.log(error);
+    console.error("Edit User Error:", error);
     return { success: false, message: "خطایی در برقرای با سرور رخ داده است !" };
   }
 }
@@ -78,6 +85,8 @@ export async function editUser(previousState, formData) {
 export async function deleteUser(userId) {
   try {
     await connectDB();
+    await requireAdmin();
+
     if (!userId) return { success: false, message: "آیدی محصول یافت نشد" };
 
     const adminsCount = await User_Shop.countDocuments({ role: "ADMIN" });
@@ -100,6 +109,7 @@ export async function deleteUser(userId) {
 
     return { success: true, message: "کاربر مورد نظر با موفقیت حذف شد" };
   } catch (error) {
+    console.error("Delete User Error:", error);
     return { success: false, message: "خطا در فرآیند حذف کاربر" };
   }
 }

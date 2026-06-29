@@ -17,7 +17,7 @@ function CategoryDropDownMenu() {
         const data = await res.json();
         if (res.status === 200) setCategoryList(data?.categories || []);
       } catch (error) {
-        console.log(error);
+        console.error("Category Dropdown Menu Error:", error);
       }
     };
     getData();

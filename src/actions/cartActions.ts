@@ -48,7 +48,7 @@ export async function addToCart(productId) {
       message: "محصول به سبد خرید اضافه شد",
     };
   } catch (error) {
-    console.log("Error in addToCart :", error);
+    console.error("Add to Cart Error:", error);
     return {
       success: false,
       message: "مشکلی در افزودن مجصول به سبد خرید پیش آمد",
@@ -105,7 +105,7 @@ export async function decreaseCartItem(productId) {
 
     return { success: true, message: "تعداد کم شد" };
   } catch (error) {
-    console.log("Error in decreaseCartItem :", error);
+    console.error("Error in decreaseCartItem :", error);
     return { success: false, message: "مشکل در کم کردن تعداد محصول" };
   }
 }
@@ -143,7 +143,7 @@ export async function deleteCartItem(productId) {
 
     return { success: true, message: "محصول با موفقیت حذف شد" };
   } catch (error) {
-    console.log("Error in deleteCartItem :", error);
+    console.error("Delete Cart Item Error:", error);
     return { success: false, message: "مشکل در حذف محصول" };
   }
 }

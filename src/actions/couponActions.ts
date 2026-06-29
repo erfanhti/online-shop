@@ -66,20 +66,21 @@ export async function createCoupon(previousState, formData) {
 export async function deleteCoupon(id) {
   try {
     await connectDB();
+    await requireAdmin();
 
     await Coupon.findByIdAndDelete(id);
     revalidatePath("/panel/coupon");
     return { success: true, message: "کد تخفیف با موفقیت حذف شد" };
   } catch (error) {
-    console.log(error);
+    console.log("Delete Coupon Error:", error);
     return { success: false, message: "خطایی در فرآیند حذف کد تخفیف رخ داد!" };
   }
 }
 
 // ---- ادمین: لیست کوپن‌ها ----
 export async function getCoupons() {
-  await requireAdmin();
   await connectDB();
+
   const coupons = await Coupon.find().sort({ createdAt: -1 });
   return JSON.parse(JSON.stringify(coupons));
 }
