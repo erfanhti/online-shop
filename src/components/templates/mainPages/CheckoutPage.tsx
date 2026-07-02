@@ -52,7 +52,13 @@ export default function CheckoutPage({
 
   useEffect(() => {
     if (state?.success) {
-      router.push(`/order/${state.orderId}?orderNum=${state.orderNumber}`);
+      if (state.redirect && state.paymentUrl) {
+        // هدایت به درگاه پرداخت
+        window.location.href = state.paymentUrl;
+      } else {
+        // پرداخت درب منزل
+        router.push(`/order/${state.orderId}?orderNum=${state.orderNumber}`);
+      }
     } else if (state?.success === false) {
       toast.error(state.message || "خطایی رخ داد");
     }

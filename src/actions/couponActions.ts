@@ -69,7 +69,7 @@ export async function deleteCoupon(id) {
     await requireAdmin();
 
     await Coupon.findByIdAndDelete(id);
-    revalidatePath("/panel/coupon");
+    revalidatePath("/panel/coupons");
     return { success: true, message: "کد تخفیف با موفقیت حذف شد" };
   } catch (error) {
     console.log("Delete Coupon Error:", error);
@@ -80,8 +80,9 @@ export async function deleteCoupon(id) {
 // ---- ادمین: لیست کوپن‌ها ----
 export async function getCoupons() {
   await connectDB();
+  await requireAdmin();
 
-  const coupons = await Coupon.find().sort({ createdAt: -1 });
+  const coupons = await Coupon.find().sort({ createdAt: -1 }).lean();
   return JSON.parse(JSON.stringify(coupons));
 }
 

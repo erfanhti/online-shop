@@ -33,7 +33,6 @@ const serialize = (data) => JSON.parse(JSON.stringify(data));
 // ─────────────────────────────────────────
 export async function getOrders({ page = 1, status = "", search = "" } = {}) {
   await connectDB();
-
   const isAdmin = await requireAdmin();
   if (!isAdmin) throw new Error("شما دسترسی لازم برای این عملیات را ندارید");
 
@@ -45,8 +44,8 @@ export async function getOrders({ page = 1, status = "", search = "" } = {}) {
   if (search) {
     query.$or = [
       { orderNumber: { $regex: search, $options: "i" } },
-      { "shippingAddress.fullName": { $regex: search, $options: "i" } },
-      { "shippingAddress.phone": { $regex: search, $options: "i" } },
+      { "shippingAddress.title": { $regex: search, $options: "i" } },
+      { "shippingAddress.phoneNumber": { $regex: search, $options: "i" } },
     ];
   }
 
@@ -229,8 +228,32 @@ export async function createOrder(
     revalidatePath("/cart");
     revalidatePath("/");
 
+    if (form.paymentMethod === "card") {
+      const { requestPayment } = await import("@/utils/zarinpal");
+
+      const paymentResult = await requestPayment(
+        order.totalPrice,
+        `پرداخت سفارش ${orderNumber}`,
+        order._id.toString(),
+      );
+
+      if (!paymentResult.success) {
+        await Order.findByIdAndDelete(order._id);
+        return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
+      }
+
+      return {
+        success: true,
+        redirect: true,
+        paymentUrl: paymentResult.paymentUrl,
+        orderId: order._id.toString(),
+        orderNumber: order.orderNumber,
+      };
+    }
+
     return {
       success: true,
+      redirect: false,
       orderId: order._id.toString(),
       orderNumber: order.orderNumber,
       message: "سفارش با موفقیت ایجاد شد",

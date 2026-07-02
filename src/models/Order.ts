@@ -116,6 +116,16 @@ const orderSchema = new Schema(
       required: [true, "روش ارسال الزامی است"],
     },
 
+    paymentStatus: {
+      type: String,
+      enum: ["pending", "paid", "failed"],
+      default: "pending",
+    },
+    refId: {
+      type: String,
+      default: null,
+    },
+
     couponCode: String,
 
     notes: String,

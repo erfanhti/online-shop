@@ -53,8 +53,7 @@ export async function createShippingMethod(previousState, formData) {
 // ---- ادمین: لیست روش های ارسال ----
 export async function getMethods() {
   await connectDB();
-  await requireAdmin();
-  const methods = await ShippingMethod.find().sort({ createdAt: -1 });
+  const methods = await ShippingMethod.find().sort({ createdAt: -1 }).lean();
   return JSON.parse(JSON.stringify(methods));
 }
 

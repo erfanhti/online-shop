@@ -26,15 +26,15 @@ export async function editUser(previousState, formData) {
     const newRole = formData.get("role");
     const name = formData.get("name");
 
-    const session = await getServerSession(authOptions);
-    const user = await User_Shop.findOne({ email: session.user.email });
+    // const session = await getServerSession(authOptions);
+    // const user = await User_Shop.findOne({ email: session.user.email });
 
-    if (!session || user.role !== "ADMIN") {
-      return {
-        success: false,
-        message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
-      };
-    }
+    // if (!session || user.role !== "ADMIN") {
+    //   return {
+    //     success: false,
+    //     message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
+    //   };
+    // }
 
     if (newRole === "USER") {
       const adminsCount = await User_Shop.countDocuments({ role: "ADMIN" });

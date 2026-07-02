@@ -11,8 +11,14 @@ import { passwordSchema, profileSchema, addressSchema } from "@/lib/validation";
 
 async function getCurrentUserId() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return { success: false, message: "ابتدا وارد شوید" };
-  return session.user.id;
+  return session?.user?.id ?? null;
+}
+
+function unauthenticated() {
+  return {
+    success: false,
+    message: "ابتدا وارد حساب کاربری خود شوید",
+  };
 }
 
 export async function updateProfile(prevState, formData) {
@@ -20,6 +26,8 @@ export async function updateProfile(prevState, formData) {
     await connectDB();
 
     const userId = await getCurrentUserId();
+
+    if (!userId) unauthenticated();
 
     const form = {
       name: formData.get("name"),
@@ -75,6 +83,8 @@ export async function updatePassword(prevState, formData) {
 
     const userId = await getCurrentUserId();
 
+    if (!userId) unauthenticated();
+
     const form = {
       currentPassword: formData.get("currentPassword"),
       newPassword: formData.get("newPassword"),
@@ -128,7 +138,11 @@ export async function updatePassword(prevState, formData) {
 // افزودن آدرس جدید
 export async function addAddress(prevState, formData) {
   try {
+    await connectDB();
+
     const userId = await getCurrentUserId();
+
+    if (!userId) unauthenticated();
 
     const validated = addressSchema.safeParse({
       title: formData.get("title"),
@@ -147,7 +161,6 @@ export async function addAddress(prevState, formData) {
       };
     }
 
-    await connectDB();
     const user = await User_Shop.findById(userId).select("addresses");
     if (!user) throw new Error("کاربر یافت نشد");
 
@@ -170,7 +183,11 @@ export async function addAddress(prevState, formData) {
 // ویرایش آدرس موجود
 export async function updateAddress(prevState, formData) {
   try {
+    await connectDB();
     const userId = await getCurrentUserId();
+
+    if (!userId) unauthenticated();
+
     const addressId = formData.get("addressId");
     if (!addressId) throw new Error("شناسه آدرس نامعتبر است");
 
@@ -191,7 +208,6 @@ export async function updateAddress(prevState, formData) {
       };
     }
 
-    await connectDB();
     const user = await User_Shop.findById(userId).select("addresses");
     if (!user) throw new Error("کاربر یافت نشد");
 
@@ -215,8 +231,10 @@ export async function updateAddress(prevState, formData) {
 // حذف آدرس
 export async function deleteAddress(addressId) {
   try {
-    const userId = await getCurrentUserId();
     await connectDB();
+    const userId = await getCurrentUserId();
+
+    if (!userId) unauthenticated();
 
     const user = await User_Shop.findById(userId).select("addresses");
     if (!user) {
@@ -252,8 +270,10 @@ export async function deleteAddress(addressId) {
 // تنظیم آدرس به‌عنوان پیش‌فرض (بقیه به‌صورت خودکار غیرفعال می‌شوند)
 export async function setDefaultAddress(addressId) {
   try {
-    const userId = await getCurrentUserId();
     await connectDB();
+    const userId = await getCurrentUserId();
+
+    if (!userId) unauthenticated();
 
     const user = await User_Shop.findById(userId).select("addresses");
     if (!user) throw new Error("کاربر یافت نشد");

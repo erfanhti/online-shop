@@ -12,7 +12,7 @@ export async function toggleWishlist(productId, userId) {
     await connectDB();
 
     const session = await getServerSession(authOptions);
-    if (!user || !session?.user?.id)
+    if (!session?.user?.id)
       return { success: false, message: "لطفا ابتدا وارد شوید" };
 
     if (userId !== session?.user?.id)
@@ -21,7 +21,7 @@ export async function toggleWishlist(productId, userId) {
         message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
       };
 
-    let wishlist = await Wishlist.findOne({ userId: user?.user?.id });
+    let wishlist = await Wishlist.findOne({ userId: session?.user?.id });
 
     if (!wishlist) {
       wishlist = await Wishlist.create({
