@@ -29,7 +29,12 @@ export default async function Orders({ searchParams }) {
   } catch (error) {
     console.error("Orders Error:", error);
     return (
-      <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
+      <ErrorPage
+        error={
+          error.message ||
+          "خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید"
+        }
+      />
     );
   }
 }

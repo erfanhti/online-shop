@@ -10,8 +10,11 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
-  if (!session || session.user?.role !== "ADMIN")
-    throw new Error("دسترسی غیرمجاز");
+  if (!session || session?.user?.role !== "ADMIN") {
+    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
+    error.isAuthError = true;
+    throw error;
+  }
 }
 
 //////////////////
@@ -40,6 +43,8 @@ export async function addCategory(previousState, formData) {
 
     return { success: true, message: "دسته بندی با موفقیت ایجاد شد" };
   } catch (error) {
+    console.error("Add Category Error:", error);
+
     if (error.code === 11000) {
       return {
         success: false,
@@ -47,7 +52,14 @@ export async function addCategory(previousState, formData) {
         message: "این دسته بندی قبلا ایجاد شده است!",
       };
     }
-    console.error("Add Category Error:", error);
+
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return {
       success: false,
       message: "خطایی در سرور رخ داد لطفا دوباره تلاش کنید",
@@ -68,6 +80,14 @@ export async function deleteCategory(id) {
     return { success: true, message: "دسته بندی با موفقیت حذف شد" };
   } catch (error) {
     console.error("Delete Category Error:", error);
+
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return { success: false, message: "خطایی در فرآیند حذف دسته بندی رخ داد!" };
   }
 }
@@ -117,6 +137,8 @@ export async function editCategory(previousState, formData) {
       message: "دستخ بندی مورد نظر با موفقیت ویرایش شد",
     };
   } catch (error) {
+    console.error("Edit Category Error:", error);
+
     if (error.code === 11000) {
       return {
         success: false,
@@ -124,7 +146,13 @@ export async function editCategory(previousState, formData) {
       };
     }
 
-    console.error("Edit Category Error:", error);
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return {
       success: false,
       message: "خطایی در فرآیند ویرایش دسته بندی رخ داد!",

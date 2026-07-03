@@ -19,9 +19,9 @@ import User_Shop from "@/models/User";
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
   if (!session || session?.user?.role !== "ADMIN") {
-    return false;
-  } else {
-    return true;
+    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
+    error.isAuthError = true;
+    throw error;
   }
 }
 
@@ -32,38 +32,43 @@ const serialize = (data) => JSON.parse(JSON.stringify(data));
 // استفاده: panel/orders/page.tsx
 // ─────────────────────────────────────────
 export async function getOrders({ page = 1, status = "", search = "" } = {}) {
-  await connectDB();
-  const isAdmin = await requireAdmin();
-  if (!isAdmin) throw new Error("شما دسترسی لازم برای این عملیات را ندارید");
+  try {
+    await connectDB();
+    await requireAdmin();
 
-  const limit = 10;
-  const skip = (page - 1) * limit;
-  const query = {};
+    const limit = 10;
+    const skip = (page - 1) * limit;
+    const query = {};
 
-  if (status) query.status = status;
-  if (search) {
-    query.$or = [
-      { orderNumber: { $regex: search, $options: "i" } },
-      { "shippingAddress.title": { $regex: search, $options: "i" } },
-      { "shippingAddress.phoneNumber": { $regex: search, $options: "i" } },
-    ];
+    if (status) query.status = status;
+    if (search) {
+      query.$or = [
+        { orderNumber: { $regex: search, $options: "i" } },
+        { "shippingAddress.title": { $regex: search, $options: "i" } },
+        { "shippingAddress.phoneNumber": { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const [orders, total] = await Promise.all([
+      Order.find(query)
+        .sort({ createdAt: -1 })
+        .populate("userId", "name email _id")
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Order.countDocuments(query),
+    ]);
+
+    return {
+      orders: serialize(orders),
+      totalPages: Math.ceil(total / limit),
+      total,
+    };
+  } catch (error) {
+    console.error("getOrders error:", error);
+    if (error.isAuthError) throw error;
+    throw new Error("در فرایند دریافت سفارش ها خطایی رخ داد");
   }
-
-  const [orders, total] = await Promise.all([
-    Order.find(query)
-      .sort({ createdAt: -1 })
-      .populate("userId", "name email _id")
-      .skip(skip)
-      .limit(limit)
-      .lean(),
-    Order.countDocuments(query),
-  ]);
-
-  return {
-    orders: serialize(orders),
-    totalPages: Math.ceil(total / limit),
-    total,
-  };
 }
 
 // ─────────────────────────────────────────
@@ -73,8 +78,7 @@ export async function getOrders({ page = 1, status = "", search = "" } = {}) {
 export async function getOrderById(id) {
   try {
     await connectDB();
-    const isAdmin = await requireAdmin();
-    if (!isAdmin) throw new Error("شما دسترسی لازم برای این عملیات را ندارید");
+    await requireAdmin();
 
     const order = await Order.findById(id)
       .populate("userId", "name _id email")
@@ -82,6 +86,7 @@ export async function getOrderById(id) {
     return serialize(order);
   } catch (error) {
     console.error("getOrderById error:", error);
+    if (error.isAuthError) throw error;
     throw new Error("در فرایند دریافت سفارش خطایی رخ داد");
   }
 }
@@ -93,13 +98,7 @@ export async function getOrderById(id) {
 export async function updateOrderStatus(id, status) {
   try {
     await connectDB();
-
-    const isAdmin = await requireAdmin();
-    if (!isAdmin)
-      return {
-        success: false,
-        message: "شما دسترسی لازم برای این عملیات را ندارید",
-      };
+    await requireAdmin();
 
     await Order.findByIdAndUpdate(id, { status });
 
@@ -109,6 +108,11 @@ export async function updateOrderStatus(id, status) {
     return { success: true, message: "وضعیت سفارش بروز شد" };
   } catch (error) {
     console.error("updateOrderStatus error:", error);
+    if (error.isAuthError)
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
     return {
       success: false,
       message: "در فرایند بروزرسانی وضعیت سفارش خطایی رخ داد",
@@ -281,6 +285,8 @@ export async function cancelOrder(
   try {
     await connectDB();
 
+    if (whoCancelled === "ADMIN") await requireAdmin();
+
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return { success: false, message: "ابتدا وارد شوید" };
@@ -328,6 +334,11 @@ export async function cancelOrder(
     return { success: true, message: "سفارش با موفقیت لغو شد" };
   } catch (error) {
     console.error("cancelOrder error:", error);
+    if (error.isAuthError)
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
     return { success: false, message: "خطا در لغو سفارش" };
   }
 }

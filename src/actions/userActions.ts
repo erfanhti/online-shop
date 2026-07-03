@@ -10,8 +10,11 @@ import { revalidatePath } from "next/cache";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
-  if (!session || session?.user?.role !== "ADMIN")
-    throw new Error("دسترسی غیرمجاز");
+  if (!session || session?.user?.role !== "ADMIN") {
+    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
+    error.isAuthError = true;
+    throw error;
+  }
 }
 
 /////////////////
@@ -25,16 +28,6 @@ export async function editUser(previousState, formData) {
     const userId = formData.get("id");
     const newRole = formData.get("role");
     const name = formData.get("name");
-
-    // const session = await getServerSession(authOptions);
-    // const user = await User_Shop.findOne({ email: session.user.email });
-
-    // if (!session || user.role !== "ADMIN") {
-    //   return {
-    //     success: false,
-    //     message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
-    //   };
-    // }
 
     if (newRole === "USER") {
       const adminsCount = await User_Shop.countDocuments({ role: "ADMIN" });
@@ -75,6 +68,14 @@ export async function editUser(previousState, formData) {
     return { success: true, message: "کاربر با موفقیت ویرایش شد" };
   } catch (error) {
     console.error("Edit User Error:", error);
+
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return { success: false, message: "خطایی در برقرای با سرور رخ داده است !" };
   }
 }
@@ -110,6 +111,14 @@ export async function deleteUser(userId) {
     return { success: true, message: "کاربر مورد نظر با موفقیت حذف شد" };
   } catch (error) {
     console.error("Delete User Error:", error);
+
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return { success: false, message: "خطا در فرآیند حذف کاربر" };
   }
 }

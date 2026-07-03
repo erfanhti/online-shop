@@ -12,8 +12,11 @@ import { revalidatePath } from "next/cache";
 
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
-  if (!session || session.user?.role !== "ADMIN")
-    throw new Error("دسترسی غیرمجاز");
+  if (!session || session?.user?.role !== "ADMIN") {
+    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
+    error.isAuthError = true;
+    throw error;
+  }
 }
 //////////////////////
 //Create Product
@@ -84,6 +87,14 @@ export async function addProduct(previousState, formData) {
         message: "قبلا یک محصول با این اسم ثبت شده است",
       };
     }
+
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return {
       success: false,
       message: "خطایی در پروسه ایجاد محصول در سرور رخ داد",
@@ -107,6 +118,13 @@ export async function deleteProduct(id) {
 
     return { success: true, message: "محصول مورد نظر با موفقیت حذف شد" };
   } catch (error) {
+    console.error("deleteProduct error:", error);
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
     return { success: false, message: "خطا در فرآیند حذف محصول" };
   }
 }
@@ -177,6 +195,12 @@ export async function editProduct(previousState, formData) {
     return { success: true, message: "محصول با موفقیت ویرایش شد" };
   } catch (error) {
     console.log("Edit Product Error:", error);
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
     return { success: false, message: "خطایی در برقرای با سرور رخ داده است !" };
   }
 }

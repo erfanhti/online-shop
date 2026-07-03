@@ -12,15 +12,18 @@ import { revalidatePath } from "next/cache";
 // بررسی ادمین بودن
 async function requireAdmin() {
   const session = await getServerSession(authOptions);
-  if (!session || session.user?.role !== "ADMIN")
-    throw new Error("دسترسی غیرمجاز");
+  if (!session || session?.user?.role !== "ADMIN") {
+    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
+    error.isAuthError = true;
+    throw error;
+  }
 }
 
 // ---- ادمین: ساخت کوپن ----
 export async function createCoupon(previousState, formData) {
   try {
-    await requireAdmin();
     await connectDB();
+    await requireAdmin();
 
     const code = formData.get("code")?.toString().toUpperCase().trim();
     const percent = +formData.get("percent");
@@ -48,13 +51,22 @@ export async function createCoupon(previousState, formData) {
     revalidatePath("/panel/coupons");
     return { success: true, message: `کد "${code}" با موفقیت ساخته شد` };
   } catch (error) {
+    console.error("Coupon creation error:", error);
+
     if (error.code === 11000) {
       return {
         success: false,
         message: "این کد تخفیف قبلاً ثبت شده است",
       };
     }
-    console.error("Coupon creation error:", error);
+
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return {
       success: false,
       message: "خطا در ایجاد کد تخفیف. لطفاً دوباره تلاش کنید",
@@ -73,6 +85,14 @@ export async function deleteCoupon(id) {
     return { success: true, message: "کد تخفیف با موفقیت حذف شد" };
   } catch (error) {
     console.log("Delete Coupon Error:", error);
+
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return { success: false, message: "خطایی در فرآیند حذف کد تخفیف رخ داد!" };
   }
 }
@@ -102,6 +122,14 @@ export async function validateCoupon(code) {
     return { valid: true, percent: coupon.percent, code: coupon.code };
   } catch (error) {
     console.log("Validate Coupon Error :", error);
+
+    if (error.isAuthError) {
+      return {
+        valid: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return {
       valid: false,
       message: "مشکلی در احراز کد تخفیف به وجود آمد لطفا دوباره تلاش کنید",
@@ -166,6 +194,8 @@ export async function editCoupon(previousState, formData) {
       message: " کد تخفیف مورد نظر با موفقیت ویرایش شد",
     };
   } catch (error) {
+    console.error("Edit Coupon Error:", error);
+
     if (error.code === 11000) {
       return {
         success: false,
@@ -173,7 +203,13 @@ export async function editCoupon(previousState, formData) {
       };
     }
 
-    console.error(error);
+    if (error.isAuthError) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+
     return {
       success: false,
       message: "خطایی در فرآیند ویرایش کد تخفیف رخ داد!",

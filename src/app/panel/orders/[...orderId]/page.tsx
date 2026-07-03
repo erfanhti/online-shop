@@ -20,7 +20,12 @@ export default async function OrderDetail({ params }) {
   } catch (error) {
     console.error("Order Detail Error:", error);
     return (
-      <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
+      <ErrorPage
+        error={
+          error.message ||
+          "خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید"
+        }
+      />
     );
   }
 }
