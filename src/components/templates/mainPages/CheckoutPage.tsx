@@ -222,11 +222,6 @@ export default function CheckoutPage({
                     label: "درگاه پرداخت اینترنتی",
                     icon: <CreditCard className="w-6 h-6 text-gray-600" />,
                   },
-                  {
-                    value: "cash_on_delivery",
-                    label: "پرداخت درب منزل",
-                    icon: <Home className="w-6 h-6 text-gray-600" />,
-                  },
                 ].map((option) => (
                   <label
                     key={option.value}

@@ -143,9 +143,12 @@ export default function OrderDetailPage({ order }) {
                     {e2p(index + 1)}
                   </div>
                   <div>
-                    <p className="font-medium text-gray-700 dark:text-gray-300">
+                    <Link
+                      href={`/panel/products/${item.productId}`}
+                      className="font-medium text-sky-600"
+                    >
                       {item.name}
-                    </p>
+                    </Link>
                     <p className="text-xs text-gray-400 mt-0.5">
                       {e2p(item.quantity)} عدد × {sp(item.price)} تومان
                     </p>
@@ -229,16 +232,7 @@ export default function OrderDetailPage({ order }) {
           </InfoCard>
 
           <InfoCard title="جزئیات سفارش">
-            <InfoRow
-              label="روش پرداخت"
-              value={
-                {
-                  card: "درگاه اینترنتی",
-                  bank_transfer: "کارت به کارت",
-                  cash_on_delivery: "درب منزل",
-                }[order.paymentMethod]
-              }
-            />
+            <InfoRow label="روش پرداخت" value="درگاه پرداخت اینترنتی" />
             <InfoRow
               label="روش ارسال"
               value={

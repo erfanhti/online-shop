@@ -134,11 +134,12 @@ export async function createOrder(
     await connectDB();
 
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const userId = session?.user?.id;
+
+    if (!userId) {
       return { success: false, message: "ابتدا وارد شوید" };
     }
 
-    const userId = session.user.id;
     const cart = await Cart.findOne({ userId }).populate("items.productId");
 
     if (!cart || cart.items.length === 0) {
@@ -154,8 +155,9 @@ export async function createOrder(
 
     const address = allUserAddresses?.addresses?.[0];
 
-    if (!address)
+    if (!address) {
       return { success: false, message: "لطفا یک آدرس معتبر وارد کنید" };
+    }
 
     const form = {
       shippingAddress: address,
@@ -174,6 +176,20 @@ export async function createOrder(
       };
     }
 
+    if (form.paymentMethod !== "card") {
+      return { success: false, message: "روش پرداخت انتخاب شده معتبر نیست" };
+    }
+
+    // بررسی موجودی کافی قبل از هرکاری
+    for (const item of productsInCart) {
+      if (item.productId.stock < item.quantity) {
+        return {
+          success: false,
+          message: `موجودی محصول "${item.productId.name}" کافی نیست`,
+        };
+      }
+    }
+
     const totalPrice = productsInCart.reduce(
       (total, item) =>
         total +
@@ -181,6 +197,7 @@ export async function createOrder(
       0,
     );
 
+    // اعتبارسنجی کد تخفیف - هنوز مصرف (used++) نمی‌شود
     let discountAmount = 0;
     let appliedCoupon = null;
 
@@ -189,10 +206,6 @@ export async function createOrder(
       if (couponResult.valid) {
         discountAmount = Math.round((totalPrice * couponResult.percent) / 100);
         appliedCoupon = form.couponCode;
-        await Coupon.findOneAndUpdate(
-          { code: appliedCoupon },
-          { $inc: { used: 1 } },
-        );
       }
     }
 
@@ -218,56 +231,79 @@ export async function createOrder(
       orderNumber,
       subtotal: totalPrice,
       status: "pending",
+      paymentStatus: "pending",
       discountAmount,
       totalPrice: totalPrice + shippingMethod - discountAmount,
     });
 
-    for (const item of productsInCart) {
-      await Product.findByIdAndUpdate(item.productId._id, {
-        $inc: { stock: -item.quantity },
-      });
-    }
-
-    await Cart.deleteOne({ userId });
-    revalidatePath("/cart");
-    revalidatePath("/");
-
+    // پرداخت آنلاین: فقط سفارش با وضعیت pending ساخته می‌شود.
+    // کاهش موجودی، مصرف کوپن و خالی‌کردن سبد خرید در callback درگاه (verify) انجام می‌شود.
     if (form.paymentMethod === "card") {
-      const { requestPayment } = await import("@/utils/zarinpal");
+      try {
+        const { requestPayment } = await import("@/utils/zarinpal");
 
-      const paymentResult = await requestPayment(
-        order.totalPrice,
-        `پرداخت سفارش ${orderNumber}`,
-        order._id.toString(),
-      );
+        const paymentResult = await requestPayment(
+          order.totalPrice,
+          `پرداخت سفارش ${orderNumber}`,
+          order._id.toString(),
+        );
 
-      if (!paymentResult.success) {
+        if (!paymentResult.success) {
+          await Order.findByIdAndDelete(order._id);
+          return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
+        }
+
+        return {
+          success: true,
+          redirect: true,
+          paymentUrl: paymentResult.paymentUrl,
+          orderId: order._id.toString(),
+          orderNumber: order.orderNumber,
+        };
+      } catch (paymentError) {
+        console.error("requestPayment error:", paymentError);
         await Order.findByIdAndDelete(order._id);
-        return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
+        return {
+          success: false,
+          message:
+            "خطا در اتصال به درگاه پرداخت. اتصال اینترنت خود را بررسی کنید",
+        };
       }
-
-      return {
-        success: true,
-        redirect: true,
-        paymentUrl: paymentResult.paymentUrl,
-        orderId: order._id.toString(),
-        orderNumber: order.orderNumber,
-      };
     }
-
-    return {
-      success: true,
-      redirect: false,
-      orderId: order._id.toString(),
-      orderNumber: order.orderNumber,
-      message: "سفارش با موفقیت ایجاد شد",
-    };
   } catch (error) {
     console.error("createOrder error:", error);
     return {
       success: false,
       message: "خطا در ایجاد سفارش. لطفاً دوباره تلاش کنید",
     };
+  }
+}
+
+// کاهش موجودی، ثبت آمار فروش و مصرف کد تخفیف
+// این تابع فقط زمانی صدا زده می‌شود که پرداخت قطعی شده (COD) یا در callback verify پرداخت آنلاین
+export async function applyStockAndCoupon(
+  productsInCart,
+  orderId,
+  appliedCoupon,
+) {
+  for (const item of productsInCart) {
+    await Product.findByIdAndUpdate(item.productId._id, {
+      $inc: { stock: -item.quantity, totalSold: item.quantity },
+      $push: {
+        salesHistory: {
+          orderId,
+          quantity: item.quantity,
+          soldAt: new Date(),
+        },
+      },
+    });
+  }
+
+  if (appliedCoupon) {
+    await Coupon.findOneAndUpdate(
+      { code: appliedCoupon },
+      { $inc: { used: 1 } },
+    );
   }
 }
 
@@ -317,9 +353,15 @@ export async function cancelOrder(
 
     // بازگرداندن موجودی محصولات
     for (const product of order.products) {
-      await Product.findByIdAndUpdate(product.productId, {
-        $inc: { stock: product.quantity },
-      });
+      const p = await Product.findById(product.productId);
+      if (p) {
+        const newTotalSold = Math.max(0, (p.totalSold || 0) - product.quantity);
+        await Product.findByIdAndUpdate(product.productId, {
+          $inc: { stock: product.quantity },
+          $set: { totalSold: newTotalSold },
+          $pull: { salesHistory: { orderId: order._id } },
+        });
+      }
     }
 
     order.status = "cancelled";
@@ -328,7 +370,7 @@ export async function cancelOrder(
     order.whoCancelled = whoCancelled;
     await order.save();
 
-    revalidatePath("/dashboard/orders", "layout");
+    revalidatePath("/dashboard/orders");
     revalidatePath("/panel/orders");
 
     return { success: true, message: "سفارش با موفقیت لغو شد" };

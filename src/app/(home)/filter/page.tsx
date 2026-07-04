@@ -14,7 +14,6 @@ async function Filter({ searchParams }) {
     isActive,
     hasDiscount,
     stock,
-    search,
     minPrice,
     maxPrice,
     page,
@@ -36,7 +35,7 @@ async function Filter({ searchParams }) {
     if (hasDiscount === "false") query.discount = 0;
     if (stock === "true") query.stock = { $gt: 0 };
     if (stock === "false") query.stock = 0;
-    if (search) query.name = { $regex: search, $options: "i" };
+    // if (search) query.name = { $regex: search, $options: "i" };
     if (minPrice || maxPrice) {
       query.price = {};
       if (minPrice) query.price.$gte = +minPrice;
@@ -46,6 +45,7 @@ async function Filter({ searchParams }) {
     if (sort === "price_desc") sortQuery = { price: -1 };
     if (sort === "price_asc") sortQuery = { price: 1 };
     if (sort === "discount_desc") sortQuery = { discount: -1 };
+    if (sort === "sales_desc") sortQuery = { totalSold: -1 };
 
     const [paginatedProducts, totalCount, categoryList] = await Promise.all([
       Product.find(query)

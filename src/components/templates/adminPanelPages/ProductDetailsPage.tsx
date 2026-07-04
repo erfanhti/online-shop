@@ -1,6 +1,7 @@
 //@ts-nocheck
 
 import { e2p, sp } from "@/utils/replaceNumbers";
+import Image from "next/image";
 import Link from "next/link";
 
 function ProductDetailsPage({ product }) {
@@ -19,11 +20,13 @@ function ProductDetailsPage({ product }) {
     finalPrice,
     discount,
     brand,
+    images,
     stock,
     specs,
     sku,
     isActive,
     createdAt,
+    salesHistory,
     _id,
   } = product;
 
@@ -65,17 +68,18 @@ function ProductDetailsPage({ product }) {
           {/* کارت اطلاعات کلی */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
             <div className="flex items-start gap-6">
-              <div className="w-32 h-32 bg-gray-100 dark:bg-gray-700 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 shrink-0">
-                <img
-                  src={placeholderImage}
+              <div className="relative w-40 aspect-5/4 bg-gray-100 dark:bg-gray-700 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 shrink-0">
+                <Image
+                  src={images[0]?.url}
                   alt={name}
-                  className="w-full h-full object-cover dark:text-gray-300"
+                  fill
+                  className="object-cover hover:scale-115 transition-transform duration-500"
                 />
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-bold ${isActive ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"}`}
+                    className={`px-3 py-1 rounded-full text-xs font-bold ${isActive ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-600 dark:text-emerald-50" : "bg-red-100 text-red-600"}`}
                   >
                     {isActive ? "فعال در سایت" : "غیرفعال"}
                   </span>
@@ -102,7 +106,9 @@ function ProductDetailsPage({ product }) {
                   key={spec.id}
                   className="flex justify-between p-3 bg-gray-50 dark:bg-gray-600 rounded-xl border border-gray-100 dark:border-gray-600"
                 >
-                  <span className="text-gray-500 dark:text-gray-300 text-sm">{spec.key}</span>
+                  <span className="text-gray-500 dark:text-gray-300 text-sm">
+                    {spec.key}
+                  </span>
                   <span className="font-bold text-gray-800 dark:text-gray-300 text-sm">
                     {spec.value}
                   </span>
@@ -121,7 +127,9 @@ function ProductDetailsPage({ product }) {
             </h3>
             <div className="space-y-4">
               <div className="flex justify-between items-center"></div>
-              <span className="text-gray-500 dark:text-gray-300">قیمت اصلی : </span>
+              <span className="text-gray-500 dark:text-gray-300">
+                قیمت اصلی :{" "}
+              </span>
               <span className="text-gray-400 line-through font-medium">
                 {sp(price)}
               </span>
@@ -131,12 +139,14 @@ function ProductDetailsPage({ product }) {
             </div>
             <div className="flex gap-2 items-center">
               <span className="text-gray-500 dark:text-gray-400">تخفیف:</span>
-              <span className="text-red-500 font-bold bg-red-50 px-2 py-1 rounded-lg text-sm">
+              <span className="text-red-500 dark:text-red-50 font-bold bg-red-50 dark:bg-red-500 px-2 py-1 rounded-lg text-sm">
                 {e2p(discount)}%
               </span>
             </div>
             <div className="flex justify-between items-center pt-4 border-t border-dashed border-gray-200 dark:border-gray-700 mt-4">
-              <span className="font-bold text-gray-800 dark:text-gray-300">قیمت فروش نهایی:</span>
+              <span className="font-bold text-gray-800 dark:text-gray-300">
+                قیمت فروش نهایی:
+              </span>
               <span className="text-xl font-black text-sky-600">
                 {sp(finalPrice)}{" "}
                 <small className="text-xs font-normal">تومان</small>
@@ -147,14 +157,18 @@ function ProductDetailsPage({ product }) {
 
         {/* کارت انبارداری */}
         <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
-          <h3 className="text-lg font-bold text-gray-800 dark:text-gray-300 mb-5">وضعیت موجودی</h3>
+          <h3 className="text-lg font-bold text-gray-800 dark:text-gray-300 mb-5">
+            وضعیت موجودی
+          </h3>
           <div className="flex items-center gap-4 mb-4">
             <div
               className={`text-3xl font-black ${stock > 5 ? "text-gray-800 dark:text-gray-300" : "text-orange-500"}`}
             >
-              {stock?.toLocaleString()}
+              {sp(stock)}
             </div>
-            <div className="text-sm text-gray-500 dark:text-gray-400">عدد موجود در انبار</div>
+            <div className="text-sm text-gray-500 dark:text-gray-400">
+              عدد موجود در انبار
+            </div>
           </div>
           <div className="w-full bg-gray-100 dark:bg-gray-300 h-2 rounded-full overflow-hidden">
             <div
@@ -185,6 +199,51 @@ function ProductDetailsPage({ product }) {
               </span>
             </div>
           </div>
+        </div>
+
+        {/* کارت تاریخچه فروش */}
+        <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 lg:col-span-2">
+          <div className="flex justify-between items-center mb-5">
+            <h3 className="text-lg font-bold text-gray-800 dark:text-gray-300">
+              تاریخچه فروش
+            </h3>
+            <span className="text-sm bg-emerald-50 text-emerald-600 dark:bg-emerald-600 dark:text-emerald-50 px-3 py-1 rounded-full font-bold">
+              {e2p(product.totalSold || 0)} عدد فروخته شده
+            </span>
+          </div>
+
+          {!product.salesHistory || product.salesHistory.length === 0 ? (
+            <p className="text-sm text-gray-400 text-center py-6">
+              هنوز فروشی برای این محصول ثبت نشده است
+            </p>
+          ) : (
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {salesHistory
+                ?.slice()
+                ?.reverse()
+                ?.map((sale, i) => (
+                  <div
+                    key={i}
+                    className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-xl text-sm"
+                  >
+                    <span className="text-gray-600 dark:text-gray-300">
+                      {e2p(sale.quantity)} عدد
+                    </span>
+                    <div className="space-x-8">
+                      <Link
+                        href={`/panel/orders/${sale?.orderId?._id}`}
+                        className="text-sky-600 text-xs"
+                      >
+                        لینک سفارش
+                      </Link>
+                      <span className="text-gray-400 text-xs">
+                        {new Date(sale.soldAt).toLocaleDateString("fa-IR")}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

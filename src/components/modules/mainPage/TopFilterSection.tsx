@@ -37,6 +37,7 @@ function TopFilterSection({ totalCount }) {
     { id: "price_desc", label: "بالاترین قیمت" },
     { id: "price_asc", label: "کمترین قیمت" },
     { id: "discount_desc", label: "بیشترین تخفیف" },
+    { id: "sales_desc", label: "پرفروش ترین" },
   ];
 
   return (

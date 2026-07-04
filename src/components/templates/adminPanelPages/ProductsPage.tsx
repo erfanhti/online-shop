@@ -116,12 +116,14 @@ function ProductsPage({
                       {sp(p.finalPrice)}
                     </td>
                     <td
-                      className={`${p.discount > 0 && "text-green-500"} font-medium`}
+                      className={`${p.discount > 0 && "text-green-500"}  font-medium`}
                     >
                       {e2p(p.discount)}٪
                     </td>
                     <td>
-                      <span className={` ${p.stock < 5 ? "text-red-500" : ""}`}>
+                      <span
+                        className={`${p.stock <= 5 && "text-red-500"} ${p.stock <= 10 && p.stock > 5 && "text-amber-500"}`}
+                      >
                         {sp(p.stock)}
                       </span>
                     </td>

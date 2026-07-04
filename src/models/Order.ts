@@ -106,7 +106,7 @@ const orderSchema = new Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["card", "bank_transfer", "cash_on_delivery"],
+      enum: ["card"],
       default: "card",
       required: [true, "روش پرداخت الزامی است"],
     },

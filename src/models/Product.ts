@@ -40,6 +40,14 @@ const productSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: "User_Shop",
     },
+    totalSold: { type: Number, default: 0 },
+    salesHistory: [
+      {
+        orderId: { type: Schema.Types.ObjectId, ref: "Order" },
+        quantity: Number,
+        soldAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,

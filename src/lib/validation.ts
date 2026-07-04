@@ -105,7 +105,7 @@ export const editUserSchema = z.object({
 });
 
 export const checkoutSchema = z.object({
-  paymentMethod: z.enum(["card", "bank_transfer", "cash_on_delivery"], {
+  paymentMethod: z.enum(["card"], {
     errorMap: () => ({ message: "روش پرداخت معتبر نیست" }),
   }),
 

@@ -13,7 +13,10 @@ async function ProductDetails({ params }) {
 
     await connectDB();
 
-    const product = await Product.findById(id);
+    const product = await Product.findById(id).populate(
+      "salesHistory.orderId",
+      "_id",
+    );
 
     return (
       <div>
