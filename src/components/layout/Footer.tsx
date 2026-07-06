@@ -42,28 +42,28 @@ const Footer = () => {
             </h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <a
-                  href="#home"
+                <Link
+                  href="/"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
                   صفحه اصلی
-                </a>
+                </Link>
               </li>
               <li>
-                <a
+                <Link
                   href="#services"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
                   خدمات ما
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#portfolio"
+                <Link
+                  href="/tracking"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
-                  نمونه کارها
-                </a>
+                  پیگیری سفارش
+                </Link>
               </li>
             </ul>
           </div>
@@ -75,28 +75,28 @@ const Footer = () => {
             </h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <a
+                <Link
                   href="#faq"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
                   سوالات متداول
-                </a>
+                </Link>
               </li>
               <li>
-                <a
+                <Link
                   href="#contact"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
                   تماس با ما
-                </a>
+                </Link>
               </li>
               <li>
-                <a
+                <Link
                   href="#privacy"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
                   حریم خصوصی
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

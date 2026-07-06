@@ -85,6 +85,12 @@ export default function HeaderClient({ session }) {
                   />
                 </div>
                 <Link
+                  href="/tracking"
+                  className="hover:text-sky-600 cursor-pointer transition-colors"
+                >
+                  پیگیری سفارش
+                </Link>
+                <Link
                   href="#"
                   className="hover:text-sky-600 cursor-pointer transition-colors"
                 >

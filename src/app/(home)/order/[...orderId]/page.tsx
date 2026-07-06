@@ -7,7 +7,7 @@ async function Order({ params, searchParams }) {
     orderId: [id],
   } = await params;
 
-  const { orderNum } = await searchParams;
+  const { orderNum, orderNumber } = await searchParams;
 
   return (
     <div className="min-h-full  flex items-center justify-center px-4 my-20 max-lg:my-8">
@@ -36,8 +36,6 @@ async function Order({ params, searchParams }) {
 
         {/* Card */}
         <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-md border border-gray-100 dark:border-gray-800 border-t-0 overflow-hidden">
-          {/* Header strip */}
-
           <div className="p-8 text-center">
             <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-2">
               سفارش با موفقیت ثبت شد
@@ -48,13 +46,24 @@ async function Order({ params, searchParams }) {
 
             {/* Transaction details */}
             <div className="bg-gray-50 dark:bg-gray-700  rounded-xl p-5 space-y-3 text-right mb-8">
-              {orderNum && (
+              {orderNumber && (
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-400 text-sm">شماره تراکنش</span>
+                  <span className="text-gray-400 text-sm">شماره سفارش</span>
                   <span className="font-mono text-gray-700 dark:text-gray-200 text-sm font-medium tracking-wide">
-                    {orderNum}
+                    {orderNumber}
                   </span>
                 </div>
+              )}
+              {orderNum && (
+                <>
+                  <div className="h-px bg-gray-200 dark:bg-gray-600" />
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-400 text-sm">شماره تراکنش</span>
+                    <span className="font-mono text-gray-700 dark:text-gray-200 text-sm font-medium tracking-wide">
+                      {orderNum}
+                    </span>
+                  </div>
+                </>
               )}
               {id && (
                 <>
@@ -70,12 +79,22 @@ async function Order({ params, searchParams }) {
             </div>
 
             {/* CTA */}
-            <Link
-              href="/"
-              className="block w-full py-3 px-6 bg-sky-700 hover:bg-sky-600 text-white text-sm font-medium rounded-xl transition-colors duration-200"
-            >
-              بازگشت به فروشگاه
-            </Link>
+            <div className="flex flex-col gap-3">
+              {orderNumber && (
+                <Link
+                  href={`/tracking`}
+                  className="block w-full py-3 px-6 bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-500 transition-colors duration-200"
+                >
+                  پیگیری سفارش
+                </Link>
+              )}
+              <Link
+                href="/"
+                className="block w-full py-3 px-6 bg-sky-700 hover:bg-sky-600 text-white text-sm font-medium rounded-xl transition-colors duration-200"
+              >
+                بازگشت به فروشگاه
+              </Link>
+            </div>
           </div>
         </div>
 

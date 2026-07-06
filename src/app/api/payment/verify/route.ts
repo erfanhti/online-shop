@@ -68,7 +68,7 @@ export async function GET(req: Request) {
     await Cart.deleteOne({ userId: order.userId });
 
     return NextResponse.redirect(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/order/${orderId}?orderNum=${result.refId}`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/order/${orderId}?orderNum=${result.refId}&orderNumber=${order.orderNumber}`,
     );
   } catch (error) {
     console.error("Payment verify error:", error);
@@ -77,4 +77,3 @@ export async function GET(req: Request) {
     );
   }
 }
-

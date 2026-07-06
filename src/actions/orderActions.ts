@@ -421,3 +421,35 @@ export async function cancelOrder(
     return { success: false, message: "خطا در لغو سفارش" };
   }
 }
+
+// ─────────────────────────────────────────
+// عمومی: پیگیری سفارش با شماره سفارش (بدون نیاز به لاگین)
+// فقط اطلاعات غیر حساس برگردانده می‌شود (بدون آدرس کامل و تلفن)
+// استفاده: app/(home)/tracking
+// ─────────────────────────────────────────
+export async function trackOrder(previousState, formData) {
+  try {
+    await connectDB();
+
+    const orderNumber = formData.get("orderNumber")?.toString().trim();
+
+    if (!orderNumber) {
+      return { success: false, message: "لطفا شماره سفارش را وارد کنید" };
+    }
+
+    const order = await Order.findOne({ orderNumber })
+      .select(
+        "orderNumber status statusHistory createdAt products totalPrice subtotal shippingCost discountAmount paymentStatus",
+      )
+      .lean();
+
+    if (!order) {
+      return { success: false, message: "سفارشی یافت نشد" };
+    }
+
+    return { success: true, order: serialize(order) };
+  } catch (error) {
+    console.error("trackOrder error:", error);
+    return { success: false, message: "خطایی در فرایند پیگیری سفارش رخ داد" };
+  }
+}
