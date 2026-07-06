@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { sp, e2p } from "@/utils/replaceNumbers";
+import OrderTimeline from "@/components/modules/mainPage/OrderTimeline";
 import {
   ShoppingBag,
   ChevronDown,
@@ -182,9 +183,12 @@ export default function UserOrdersPage({ orders }) {
                           className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700 last:border-0"
                         >
                           <div>
-                            <p className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                            <Link
+                              href={`/product/${product?.productId}`}
+                              className="text-sm font-medium text-sky-600"
+                            >
                               {product.name}
-                            </p>
+                            </Link>
                             <p className="text-xs text-gray-400">
                               {e2p(product.quantity)} عدد × {sp(product.price)}{" "}
                               تومان
@@ -195,6 +199,20 @@ export default function UserOrdersPage({ orders }) {
                           </p>
                         </div>
                       ))}
+                    </div>
+                  </div>
+
+                  {/* Timeline پیگیری سفارش */}
+                  <div>
+                    <h4 className="text-sm font-bold text-gray-600 dark:text-gray-400 mb-3 flex items-center gap-2">
+                      <ShoppingBag className="w-4 h-4" /> مراحل پیگیری سفارش
+                    </h4>
+                    <div className="bg-white dark:bg-gray-800 rounded-xl p-4">
+                      <OrderTimeline
+                        status={order.status}
+                        statusHistory={order.statusHistory}
+                        createdAt={order.createdAt}
+                      />
                     </div>
                   </div>
 

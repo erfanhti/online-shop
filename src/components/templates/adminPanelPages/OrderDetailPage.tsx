@@ -3,6 +3,7 @@
 
 import { updateOrderStatus } from "@/actions/orderActions";
 import { e2p, sp } from "@/utils/replaceNumbers";
+import OrderTimeline from "@/components/modules/mainPage/OrderTimeline";
 import { useTransition, useState } from "react";
 import toast from "react-hot-toast";
 import Link from "next/link";
@@ -121,6 +122,19 @@ export default function OrderDetailPage({ order }) {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Timeline پیگیری سفارش */}
+      <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg">
+        <h3 className="font-bold text-gray-800 dark:text-gray-300 flex items-center gap-2 mb-5">
+          <span className="w-2 h-5 bg-sky-500 rounded-full"></span>
+          مراحل پیگیری سفارش
+        </h3>
+        <OrderTimeline
+          status={order.status}
+          statusHistory={order.statusHistory}
+          createdAt={order.createdAt}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

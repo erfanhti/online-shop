@@ -95,12 +95,46 @@ export async function getOrderById(id) {
 // Admin: تغییر وضعیت سفارش
 // استفاده: OrdersPage.tsx، OrderDetailPage.tsx
 // ─────────────────────────────────────────
+
 export async function updateOrderStatus(id, status) {
+  const STATUS_ORDER = [
+    "pending",
+    "confirmed",
+    "processing",
+    "shipped",
+    "delivered",
+  ];
+
   try {
     await connectDB();
     await requireAdmin();
 
-    await Order.findByIdAndUpdate(id, { status });
+    const order = await Order.findById(id);
+    if (!order) {
+      return { success: false, message: "سفارش یافت نشد" };
+    }
+
+    const currentIndex = STATUS_ORDER.indexOf(order.status);
+    const newIndex = STATUS_ORDER.indexOf(status);
+
+    // اگر وضعیت جدید به عقب برگرده (مثلا از "ارسال شده" به "در انتظار")
+    // باید تاریخچه مراحل بعد از وضعیت جدید حذف بشه چون دیگه معتبر نیستن
+    if (newIndex !== -1 && currentIndex !== -1 && newIndex < currentIndex) {
+      order.statusHistory = order.statusHistory.filter((h) => {
+        const historyIndex = STATUS_ORDER.indexOf(h.status);
+        return historyIndex !== -1 && historyIndex <= newIndex;
+      });
+    }
+
+    order.status = status;
+
+    // فقط اگر این وضعیت قبلا در تاریخچه ثبت نشده، رکورد جدید اضافه کن
+    const alreadyExists = order.statusHistory.some((h) => h.status === status);
+    if (!alreadyExists) {
+      order.statusHistory.push({ status, changedAt: new Date() });
+    }
+
+    await order.save();
 
     revalidatePath("/panel/orders");
     revalidatePath("/dashboard/orders");
@@ -234,6 +268,7 @@ export async function createOrder(
       paymentStatus: "pending",
       discountAmount,
       totalPrice: totalPrice + shippingMethod - discountAmount,
+      statusHistory: [{ status: "pending", changedAt: new Date() }],
     });
 
     // پرداخت آنلاین: فقط سفارش با وضعیت pending ساخته می‌شود.
@@ -368,6 +403,8 @@ export async function cancelOrder(
     order.cancelReason = cancelReason;
     order.cancelDescription = description;
     order.whoCancelled = whoCancelled;
+    order.statusHistory.push({ status: "cancelled", changedAt: new Date() });
+
     await order.save();
 
     revalidatePath("/dashboard/orders");

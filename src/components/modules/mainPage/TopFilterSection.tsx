@@ -41,7 +41,7 @@ function TopFilterSection({ totalCount }) {
   ];
 
   return (
-    <div className="flex items-center gap-4 overflow-x-auto md:pb-0 scrollbar-none">
+    <div className="flex items-center gap-4 overflow-x-auto md:mb-2 scrollbar-none">
       {/* آیکون و عنوان بخش */}
       <div className="hidden lg:flex items-center gap-1 dark:text-gray-400 text-sm font-medium whitespace-nowrap">
         <ArrowUpDown className="w-4 h-4" />
@@ -57,7 +57,7 @@ function TopFilterSection({ totalCount }) {
               <button
                 type="button"
                 onClick={() => sortChangeHandler(option.id)}
-                className={`px-3 py-1.5 text-xs md:text-sm font-medium rounded-xl transition-all duration-200 whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-xl transition-all duration-200 whitespace-nowrap cursor-pointer ${
                   isActive
                     ? "bg-sky-600 text-white shadow-sm shadow-sky-100 dark:shadow-none"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"

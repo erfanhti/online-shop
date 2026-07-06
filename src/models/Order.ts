@@ -104,6 +104,27 @@ const orderSchema = new Schema(
       default: "pending",
     },
 
+    statusHistory: {
+      type: [
+        {
+          status: {
+            type: String,
+            enum: [
+              "pending",
+              "confirmed",
+              "processing",
+              "shipped",
+              "delivered",
+              "cancelled",
+            ],
+            required: true,
+          },
+          changedAt: { type: Date, default: Date.now() },
+        },
+      ],
+      default: [],
+    },
+
     paymentMethod: {
       type: String,
       enum: ["card"],
