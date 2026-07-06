@@ -55,7 +55,7 @@ export default function FavoritePage({ products: initialProducts, userId }) {
             محصولات مورد علاقه خود را لایک کنید تا اینجا نمایش داده شوند.
           </p>
           <Link
-            href="/products"
+            href="/filter"
             className="flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white font-medium px-6 py-3 rounded-xl transition-colors text-sm"
           >
             <span>مشاهده فروشگاه</span>

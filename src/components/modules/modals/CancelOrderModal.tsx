@@ -31,8 +31,6 @@ export default function CancelOrderModal({
   const [description, setDescription] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  const whoCancelled = accessLevel;
-
   const handleConfirm = () => {
     if (!cancelReason.trim()) {
       toast.error("لطفاً دلیل لغو را وارد کنید");
@@ -40,12 +38,7 @@ export default function CancelOrderModal({
     }
 
     startTransition(async () => {
-      const result = await cancelOrder(
-        orderId,
-        cancelReason,
-        description,
-        whoCancelled,
-      );
+      const result = await cancelOrder(orderId, cancelReason, description);
       if (result.success) {
         toast.success(result.message, { duration: 2000 });
         onSuccess();

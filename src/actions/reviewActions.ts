@@ -23,6 +23,16 @@ export async function submitReview(productId, userId, rating, comment) {
         message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
       };
 
+    const numericRating = Number(rating);
+
+    if (!productId || numericRating < 1 || numericRating > 5) {
+      return { success: false, message: "امتیاز وارد شده معتبر نیست" };
+    }
+
+    if (comment && comment.length > 500) {
+      return { success: false, message: "متن نظر بیش از حد طولانی است" };
+    }
+
     await Review.create({
       product: productId,
       user: user?.user?.id,

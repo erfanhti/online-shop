@@ -25,11 +25,13 @@ export async function toggleWishlist(productId, userId) {
 
     if (!wishlist) {
       wishlist = await Wishlist.create({
-        userId: user?.user?.id,
+        userId: session?.user?.id,
         products: [productId],
       });
 
-      revalidatePath(`/products/${productId}`);
+      revalidatePath(`/product/${productId}`);
+      revalidatePath("/dashboard/favorites");
+
       return {
         success: true,
         isFavorite: true,
@@ -44,7 +46,10 @@ export async function toggleWishlist(productId, userId) {
         (id) => id.toString() !== productId,
       );
       await wishlist.save();
-      revalidatePath(`/products/${productId}`);
+
+      revalidatePath(`/product/${productId}`);
+      revalidatePath("/dashboard/favorites");
+
       return {
         success: true,
         isFavorite: false,
@@ -54,7 +59,10 @@ export async function toggleWishlist(productId, userId) {
 
     wishlist.products.push(productId);
     await wishlist.save();
-    revalidatePath(`/products/${productId}`);
+
+    revalidatePath(`/product/${productId}`);
+    revalidatePath("/dashboard/favorites");
+
     return {
       success: true,
       isFavorite: true,

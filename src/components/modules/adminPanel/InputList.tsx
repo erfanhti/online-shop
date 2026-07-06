@@ -120,7 +120,8 @@ function InputList({ imageLinks, setImageLinks }) {
             {!item.url && (
               <button
                 type="button"
-                className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50  dark:hover:text-red-200 dark:hover:bg-red-700/50 rounded-lg transition-colors cursor-pointer"
+                disabled={imageLinks?.length === 1}
+                className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50  dark:hover:text-red-200 dark:hover:bg-red-700/50 rounded-lg transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                 onClick={() => deleteHandler(item.id)}
               >
                 <Trash2 size={20} />

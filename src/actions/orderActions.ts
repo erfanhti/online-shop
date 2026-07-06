@@ -5,6 +5,7 @@ import connectDB from "@/utils/connectDB";
 import Order from "@/models/Order";
 import Cart from "@/models/Cart";
 import Product from "@/models/Product";
+import ShippingMethod from "@/models/ShippingMethod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
@@ -158,12 +159,7 @@ export async function updateOrderStatus(id, status) {
 // User: ثبت سفارش جدید
 // استفاده: CheckoutPage.tsx
 // ─────────────────────────────────────────
-export async function createOrder(
-  shippingMethod,
-  selectedAddressId,
-  prev,
-  formData,
-) {
+export async function createOrder(selectedAddressId, prev, formData) {
   try {
     await connectDB();
 
@@ -174,25 +170,23 @@ export async function createOrder(
       return { success: false, message: "ابتدا وارد شوید" };
     }
 
-    const cart = await Cart.findOne({ userId }).populate("items.productId");
+    const [cart, allUserAddresses] = await Promise.all([
+      Cart.findOne({ userId }).populate("items.productId").lean(),
+      User_Shop.findOne(
+        { _id: userId, "addresses._id": selectedAddressId },
+        { "addresses.$": 1 },
+      ).lean(),
+    ]);
 
-    if (!cart || cart.items.length === 0) {
+    if (!cart || cart.items.length === 0)
       return { success: false, message: "سبد خرید شما خالی است" };
-    }
-
-    const productsInCart = cart.items;
-
-    const allUserAddresses = await User_Shop.findOne(
-      { _id: userId, "addresses._id": selectedAddressId },
-      { "addresses.$": 1 },
-    ).lean();
 
     const address = allUserAddresses?.addresses?.[0];
 
-    if (!address) {
+    if (!address)
       return { success: false, message: "لطفا یک آدرس معتبر وارد کنید" };
-    }
 
+    // آماده‌سازی و اعتبارسنجی فرم
     const form = {
       shippingAddress: address,
       paymentMethod: formData.get("paymentMethod"),
@@ -214,22 +208,29 @@ export async function createOrder(
       return { success: false, message: "روش پرداخت انتخاب شده معتبر نیست" };
     }
 
+    // دریافت روش ارسال
+    const selectedShippingMethod = await ShippingMethod.findOne({
+      value: form.shippingMethod,
+    }).lean();
+
+    if (!selectedShippingMethod) {
+      return { success: false, message: "روش ارسال معتبر نیست" };
+    }
+
+    const shippingCost = Number(selectedShippingMethod.price || 0);
+
     // بررسی موجودی کافی قبل از هرکاری
-    for (const item of productsInCart) {
+    let totalPrice = 0;
+    for (const item of cart.items) {
       if (item.productId.stock < item.quantity) {
         return {
           success: false,
           message: `موجودی محصول "${item.productId.name}" کافی نیست`,
         };
       }
+      totalPrice +=
+        (item.productId.finalPrice || item.productId.price) * item.quantity;
     }
-
-    const totalPrice = productsInCart.reduce(
-      (total, item) =>
-        total +
-        (item.productId.finalPrice || item.productId.price) * item.quantity,
-      0,
-    );
 
     // اعتبارسنجی کد تخفیف - هنوز مصرف (used++) نمی‌شود
     let discountAmount = 0;
@@ -250,15 +251,15 @@ export async function createOrder(
 
     const order = await Order.create({
       userId,
-      products: productsInCart.map((item) => ({
+      products: cart.items.map((item) => ({
         productId: item.productId._id,
         name: item.productId.name,
         quantity: item.quantity,
         price: item.productId.finalPrice || item.productId.price,
       })),
       shippingAddress: form.shippingAddress,
-      shippingMethod: form.shippingMethod,
-      shippingCost: shippingMethod,
+      shippingMethod: selectedShippingMethod.value,
+      shippingCost,
       paymentMethod: form.paymentMethod,
       couponCode: appliedCoupon,
       notes: form.notes || null,
@@ -267,7 +268,7 @@ export async function createOrder(
       status: "pending",
       paymentStatus: "pending",
       discountAmount,
-      totalPrice: totalPrice + shippingMethod - discountAmount,
+      totalPrice: totalPrice + shippingCost - discountAmount,
       statusHistory: [{ status: "pending", changedAt: new Date() }],
     });
 
@@ -321,24 +322,31 @@ export async function applyStockAndCoupon(
   orderId,
   appliedCoupon,
 ) {
-  for (const item of productsInCart) {
-    await Product.findByIdAndUpdate(item.productId._id, {
-      $inc: { stock: -item.quantity, totalSold: item.quantity },
-      $push: {
-        salesHistory: {
-          orderId,
-          quantity: item.quantity,
-          soldAt: new Date(),
+  try {
+    const updatePromises = productsInCart.map((item) =>
+      Product.findByIdAndUpdate(item.productId._id, {
+        $inc: { stock: -item.quantity, totalSold: item.quantity },
+        $push: {
+          salesHistory: {
+            orderId,
+            quantity: item.quantity,
+            soldAt: new Date(),
+          },
         },
-      },
-    });
-  }
-
-  if (appliedCoupon) {
-    await Coupon.findOneAndUpdate(
-      { code: appliedCoupon },
-      { $inc: { used: 1 } },
+      }),
     );
+
+    // اگر کوپن وجود داشت، پرامیس آن را هم به لیست اضافه می‌کنیم
+    if (appliedCoupon) {
+      updatePromises.push(
+        Coupon.findOneAndUpdate({ code: appliedCoupon }, { $inc: { used: 1 } }),
+      );
+    }
+
+    // تمام آپدیت‌ها به صورت موازی (Parallel) انجام می‌شوند
+    await Promise.all(updatePromises);
+  } catch (error) {
+    console.error("Error in applyStockAndCoupon:", error);
   }
 }
 
@@ -347,19 +355,21 @@ export async function applyStockAndCoupon(
 // آماده برای استفاده در UserOrdersPage.tsx
 // ─────────────────────────────────────────
 
-export async function cancelOrder(
-  orderId,
-  cancelReason,
-  description,
-  whoCancelled,
-) {
+export async function cancelOrder(orderId, cancelReason, description) {
   try {
     await connectDB();
 
-    if (whoCancelled === "ADMIN") await requireAdmin();
-
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const isAdmin = session?.user?.role === "ADMIN";
+    const userId = session?.user?.id;
+
+    const cancelledBy = isAdmin
+      ? "ADMIN"
+      : session?.user?.role === "USER"
+        ? "USER"
+        : null;
+
+    if (!userId) {
       return { success: false, message: "ابتدا وارد شوید" };
     }
 
@@ -368,7 +378,7 @@ export async function cancelOrder(
       return { success: false, message: "سفارش یافت نشد" };
     }
 
-    if (order.userId.toString() !== session.user.id) {
+    if (!isAdmin && order.userId.toString() !== userId) {
       return { success: false, message: "دسترسی رد شد" };
     }
 
@@ -387,22 +397,36 @@ export async function cancelOrder(
       };
 
     // بازگرداندن موجودی محصولات
-    for (const product of order.products) {
-      const p = await Product.findById(product.productId);
-      if (p) {
-        const newTotalSold = Math.max(0, (p.totalSold || 0) - product.quantity);
-        await Product.findByIdAndUpdate(product.productId, {
-          $inc: { stock: product.quantity },
-          $set: { totalSold: newTotalSold },
-          $pull: { salesHistory: { orderId: order._id } },
-        });
+    if (order.paymentStatus === "paid") {
+      for (const product of order.products) {
+        const p = await Product.findById(product.productId);
+
+        if (p) {
+          const newTotalSold = Math.max(
+            0,
+            (p.totalSold || 0) - product.quantity,
+          );
+
+          await Product.findByIdAndUpdate(product.productId, {
+            $inc: { stock: product.quantity },
+            $set: { totalSold: newTotalSold },
+            $pull: { salesHistory: { orderId: order._id } },
+          });
+        }
       }
+    }
+
+    if (order.paymentStatus === "paid" && order.couponCode) {
+      await Coupon.findOneAndUpdate(
+        { code: order.couponCode, used: { $gt: 0 } },
+        { $inc: { used: -1 } },
+      );
     }
 
     order.status = "cancelled";
     order.cancelReason = cancelReason;
     order.cancelDescription = description;
-    order.whoCancelled = whoCancelled;
+    order.whoCancelled = cancelledBy;
     order.statusHistory.push({ status: "cancelled", changedAt: new Date() });
 
     await order.save();

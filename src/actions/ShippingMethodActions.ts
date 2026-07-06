@@ -71,6 +71,10 @@ export async function getMethods() {
     return JSON.parse(JSON.stringify(methods));
   } catch (error) {
     console.error("Get Methods Error", error);
+    return {
+      success: false,
+      message: "خطایی در فرآیند دریافت روش های ارسال رخ داد!",
+    };
   }
 }
 

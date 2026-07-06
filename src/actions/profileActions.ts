@@ -27,7 +27,7 @@ export async function updateProfile(prevState, formData) {
 
     const userId = await getCurrentUserId();
 
-    if (!userId) unauthenticated();
+    if (!userId) return unauthenticated();
 
     const form = {
       name: formData.get("name"),
@@ -83,7 +83,7 @@ export async function updatePassword(prevState, formData) {
 
     const userId = await getCurrentUserId();
 
-    if (!userId) unauthenticated();
+    if (!userId) return unauthenticated();
 
     const form = {
       currentPassword: formData.get("currentPassword"),
@@ -142,7 +142,7 @@ export async function addAddress(prevState, formData) {
 
     const userId = await getCurrentUserId();
 
-    if (!userId) unauthenticated();
+    if (!userId) return unauthenticated();
 
     const validated = addressSchema.safeParse({
       title: formData.get("title"),
@@ -168,7 +168,9 @@ export async function addAddress(prevState, formData) {
     user.addresses.push({ ...validated.data, isDefault: isFirstAddress });
 
     await user.save();
+    
     revalidatePath("/dashboard/profile");
+    revalidatePath("/dashboard/address");
 
     return { success: true, message: "آدرس جدید با موفقیت اضافه شد" };
   } catch (error) {
@@ -186,7 +188,7 @@ export async function updateAddress(prevState, formData) {
     await connectDB();
     const userId = await getCurrentUserId();
 
-    if (!userId) unauthenticated();
+    if (!userId) return unauthenticated();
 
     const addressId = formData.get("addressId");
     if (!addressId) throw new Error("شناسه آدرس نامعتبر است");
@@ -216,7 +218,9 @@ export async function updateAddress(prevState, formData) {
 
     Object.assign(address, validated.data);
     await user.save();
+
     revalidatePath("/dashboard/profile");
+    revalidatePath("/dashboard/address");
 
     return { success: true, message: "آدرس با موفقیت ویرایش شد" };
   } catch (error) {
@@ -234,7 +238,7 @@ export async function deleteAddress(addressId) {
     await connectDB();
     const userId = await getCurrentUserId();
 
-    if (!userId) unauthenticated();
+    if (!userId) return unauthenticated();
 
     const user = await User_Shop.findById(userId).select("addresses");
     if (!user) {
@@ -255,7 +259,9 @@ export async function deleteAddress(addressId) {
       user.addresses[0].isDefault = true;
     }
     await user.save();
+
     revalidatePath("/dashboard/profile");
+    revalidatePath("/dashboard/address");
 
     return { success: true, message: "آدرس با موفقیت حذف شد" };
   } catch (error) {
@@ -273,7 +279,7 @@ export async function setDefaultAddress(addressId) {
     await connectDB();
     const userId = await getCurrentUserId();
 
-    if (!userId) unauthenticated();
+    if (!userId) return unauthenticated();
 
     const user = await User_Shop.findById(userId).select("addresses");
     if (!user) throw new Error("کاربر یافت نشد");
@@ -283,7 +289,9 @@ export async function setDefaultAddress(addressId) {
     });
 
     await user.save();
+
     revalidatePath("/dashboard/profile");
+    revalidatePath("/dashboard/address");
 
     return { success: true, message: "آدرس پیش‌فرض با موفقیت تغییر کرد" };
   } catch (error) {

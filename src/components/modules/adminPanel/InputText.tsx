@@ -1,7 +1,5 @@
 //@ts-nocheck
 
-import { e2p } from "@/utils/replaceNumbers";
-
 function InputText({
   type,
   label,
@@ -10,81 +8,107 @@ function InputText({
   rows,
   id,
   categoryList,
-  searchParams,
   defaultValue,
-  filterChangeHandler,
 }) {
+  const baseInputStyle =
+    "outline-none transition-all p-2 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-1 focus:ring-sky-500 dark:bg-gray-700! dark:text-white";
+
   return (
     <>
-      {type === "textarea" && (
+      {["text", "textarea"].includes(type) && (
         <div className="flex flex-col gap-1">
-          <label htmlFor={id} className="text-sm dark:text-gray-300">
-            {label}
-          </label>
-          <textarea
-            type={type}
-            name={name}
-            rows={rows}
-            id={id}
-            defaultValue={defaultValue || ""}
-            placeholder={placeholder}
-            className="focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:bg-gray-700!"
-          />
-        </div>
-      )}
-      {(type === "text" || type === "number") && (
-        <div className="flex flex-col gap-1">
-          <label htmlFor={id} className="text-sm dark:text-gray-300 ">
-            {label}
-          </label>
-          <input
-            className="focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:bg-gray-700!"
-            type={type}
-            name={name}
-            placeholder={placeholder}
-            defaultValue={defaultValue || ""}
-            id={id}
-            min={0}
-            max={name === "discount" ? 100 : null}
-            max={name === "rating" ? 5 : null}
-          />
-        </div>
-      )}
-      {type === "select" && name === "category" && (
-        <div className="flex flex-col gap-1">
-          <label htmlFor={id} className="text-sm dark:text-gray-300 ">
-            {label}
-          </label>
-          <select
-            name="category"
-            id={id}
-            defaultValue={defaultValue || ""}
-            className="dark:bg-gray-700!"
+          <label
+            htmlFor={id}
+            className="text-sm font-medium dark:text-gray-300"
           >
-            <option value="">انتخاب دسته بندی</option>
-            {categoryList?.map((i) => (
-              <option key={i._id} value={i._id}>
-                {i.name}
-              </option>
-            ))}
-          </select>
+            {label}
+          </label>
+
+          {type === "textarea" ? (
+            <textarea
+              id={id}
+              name={name}
+              rows={rows || 3}
+              placeholder={placeholder}
+              defaultValue={defaultValue ?? ""}
+              className={baseInputStyle}
+            />
+          ) : (
+            <input
+              id={id}
+              type="text"
+              name={name}
+              placeholder={placeholder}
+              defaultValue={defaultValue ?? ""}
+              className={baseInputStyle}
+            />
+          )}
         </div>
       )}
 
-      {type === "select" && name === "isActive" && (
+      {/* فیلدهای عددی با مدیریت سقف مجاز */}
+      {type === "number" &&
+        (() => {
+          let maxLimit = undefined;
+          if (name === "discount") maxLimit = 100;
+          if (name === "rating") maxLimit = 5;
+
+          return (
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor={id}
+                className="text-sm font-medium dark:text-gray-300"
+              >
+                {label}
+              </label>
+              <input
+                id={id}
+                type="number"
+                name={name}
+                min={0}
+                max={maxLimit}
+                placeholder={placeholder}
+                defaultValue={defaultValue ?? ""}
+                className={baseInputStyle}
+              />
+            </div>
+          );
+        })()}
+
+      {/* فیلدهای انتخابی (تک گزینه‌ای) */}
+      {type === "select" && (
         <div className="flex flex-col gap-1">
-          <label htmlFor={id} className="text-sm dark:text-gray-300">
+          <label
+            htmlFor={id}
+            className="text-sm font-medium dark:text-gray-300"
+          >
             {label}
           </label>
+
           <select
-            name={name}
             id={id}
+            name={name}
             defaultValue={defaultValue ?? ""}
-            className="dark:bg-gray-700!"
+            className={baseInputStyle}
           >
-            <option value="">انتخاب وضعیت</option>
-            <option value="true">فعال</option>
-            <option value="false">غیر فعال</option>
+            {name === "category" && (
+              <>
+                <option value="">انتخاب دسته‌بندی</option>
+                {categoryList?.map((i) => (
+                  <option key={i._id} value={i._id}>
+                    {i.name}
+                  </option>
+                ))}
+              </>
+            )}
+
+            {name === "isActive" && (
+              <>
+                <option value="">انتخاب وضعیت</option>
+                <option value="true">فعال</option>
+                <option value="false">غیر فعال</option>
+              </>
+            )}
           </select>
         </div>
       )}

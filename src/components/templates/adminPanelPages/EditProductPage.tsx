@@ -6,7 +6,7 @@ import InputList from "@/components/modules/adminPanel/InputList";
 import InputText from "@/components/modules/adminPanel/InputText";
 import SpecList from "@/components/modules/adminPanel/SpecList";
 import InputError from "@/components/elements/InputError";
-import {editProduct} from "@/actions/productActions";
+import { editProduct } from "@/actions/productActions";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 
@@ -127,6 +127,7 @@ function EditProductPage({ product, categoryList }) {
               </div>
 
               <div>
+                {console.log(product.stock)}
                 <InputText
                   type="number"
                   name="stock"
