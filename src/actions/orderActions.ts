@@ -163,6 +163,8 @@ export async function createOrder(selectedAddressId, prev, formData) {
   try {
     await connectDB();
 
+    console.log({ selectedAddressId, prev, formData });
+
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
 
@@ -170,8 +172,12 @@ export async function createOrder(selectedAddressId, prev, formData) {
       return { success: false, message: "ابتدا وارد شوید" };
     }
 
+    if (!selectedAddressId) {
+      return { success: false, message: "لطفا یک آدرس معتبر انتخاب کنید" };
+    }
+
     const [cart, allUserAddresses] = await Promise.all([
-      Cart.findOne({ userId }).populate("items.productId").lean(),
+      Cart.findOne({ userId }).populate("items.productId"),
       User_Shop.findOne(
         { _id: userId, "addresses._id": selectedAddressId },
         { "addresses.$": 1 },
@@ -243,6 +249,12 @@ export async function createOrder(selectedAddressId, prev, formData) {
         appliedCoupon = form.couponCode;
       }
     }
+
+    await Order.deleteMany({
+      userId,
+      paymentStatus: "pending",
+      status: "pending",
+    });
 
     const orderNumber = `ORD-${Date.now()}-${Math.random()
       .toString(36)

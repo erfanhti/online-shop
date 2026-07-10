@@ -197,15 +197,6 @@ export default function DashboardPage({
       <ChartSection
         title="آنالیز محصولات و دسته‌بندی‌ها"
         loading={products.isLoading}
-        extra={
-          <PeriodSelector
-            period={products.period}
-            onChange={products.handlePeriodChange}
-            customStart={products.customStart}
-            customEnd={products.customEnd}
-            onCustomChange={products.handleCustomChange}
-          />
-        }
       >
         <ProductsChart data={products.data} />
       </ChartSection>

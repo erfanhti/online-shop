@@ -34,7 +34,7 @@ const navItems = [
   },
 ];
 
-function Layout({ children }: { children: React.ReactNode }) {
+function PanelAdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isOpenMenu, setIsOpenMenu] = useState(false);
 
@@ -156,4 +156,4 @@ function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default Layout;
+export default PanelAdminLayout;

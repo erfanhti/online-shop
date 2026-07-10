@@ -1,4 +1,6 @@
 // @ts-nocheck
+export const dynamic = "force-dynamic";
+
 import { authOptions } from "../api/auth/[...nextauth]/route";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";

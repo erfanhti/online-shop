@@ -42,9 +42,28 @@ const STATUS_MAP = {
   },
 };
 
+const PAYMENT_STATUS_MAP = {
+  pending: {
+    label: "در انتظار پرداخت",
+    color:
+      "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300",
+  },
+  paid: {
+    label: "پرداخت شده",
+    color:
+      "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
+  },
+  failed: {
+    label: "ناموفق",
+    color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  },
+};
+
 export default function OrderDetailPage({ order }) {
   const [isPending, startTransition] = useTransition();
   const [showCancelModal, setShowCancelModal] = useState(false);
+
+  console.log(order);
 
   const isCancelled = order.status === "cancelled";
 
@@ -247,6 +266,22 @@ export default function OrderDetailPage({ order }) {
 
           <InfoCard title="جزئیات سفارش">
             <InfoRow label="روش پرداخت" value="درگاه پرداخت اینترنتی" />
+
+            {/* ✨ بخش جدید: وضعیت پرداخت ✨ */}
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-gray-500 dark:text-gray-400">
+                وضعیت پرداخت
+              </span>
+              <span
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+                  PAYMENT_STATUS_MAP[order.paymentStatus]?.color ||
+                  "bg-gray-100 text-gray-700"
+                }`}
+              >
+                {PAYMENT_STATUS_MAP[order.paymentStatus]?.label || "نامشخص"}
+              </span>
+            </div>
+
             <InfoRow
               label="روش ارسال"
               value={
@@ -263,6 +298,7 @@ export default function OrderDetailPage({ order }) {
             />
             {order.notes && <InfoRow label="یادداشت" value={order.notes} />}
           </InfoCard>
+
         </div>
       </div>
     </div>

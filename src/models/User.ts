@@ -21,6 +21,9 @@ const userSchema = new Schema({
   role: { type: String, default: "USER" },
   addresses: { type: [addressSchema], default: [] },
 
+  resetPasswordToken: { type: String, default: null, select: false },
+  resetPasswordExpires: { type: Date, default: null, select: false },
+
   createdAt: { type: Date, default: () => Date.now(), immutable: true },
   updatedAt: { type: Date, default: () => Date.now() },
 });
@@ -28,5 +31,3 @@ const userSchema = new Schema({
 const User_Shop = models.User_Shop || model("User_Shop", userSchema);
 
 export default User_Shop;
-
-

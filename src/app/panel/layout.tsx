@@ -1,10 +1,12 @@
 //@ts-nocheck
-import Layout from "@/components/layout/PanelLayout";
+export const dynamic = "force-dynamic";
+
+import PanelAdminLayout from "@/components/layout/PanelLayout";
 
 async function PanelLayout({ children }) {
   return (
     <div>
-      <Layout>{children}</Layout>
+      <PanelAdminLayout>{children}</PanelAdminLayout>
     </div>
   );
 }

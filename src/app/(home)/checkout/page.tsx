@@ -1,5 +1,6 @@
 //@ts-nocheck
 
+import { cleanupPendingOrders } from "@/actions/cleanupPendingOrders";
 import { getMethods } from "@/actions/ShippingMethodActions";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import ErrorPage from "@/components/templates/ErrorPage";
@@ -23,6 +24,7 @@ async function Checkout() {
       Cart.findOne({ userId }).populate("items.productId"),
       User_Shop.findById(userId).select("addresses"),
       getMethods(),
+      cleanupPendingOrders(),
     ]);
 
     return (

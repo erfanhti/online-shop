@@ -127,7 +127,6 @@ function EditProductPage({ product, categoryList }) {
               </div>
 
               <div>
-                {console.log(product.stock)}
                 <InputText
                   type="number"
                   name="stock"

@@ -86,6 +86,16 @@ function SigninPage() {
             <InputError error={state.errors.password} />
           )}
         </p>
+
+        <p className="text-left -mt-1">
+          <Link
+            className="text-xs text-sky-600 hover:underline"
+            href="/forgot-password"
+          >
+            رمز عبور خود را فراموش کرده‌اید؟
+          </Link>
+        </p>
+
         <button
           type="submit"
           disabled={isPending}
