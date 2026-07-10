@@ -25,6 +25,7 @@ import {
   TOOLTIP_CONTENT_STYLE,
   AXIS_TICK_STYLE,
   PERSIAN_DATE_FORMATTER,
+  formatChartLabel,
 } from "./chartConstants";
 
 interface OrdersChartProps {
@@ -62,9 +63,10 @@ export default function OrdersChart({ data }: OrdersChartProps) {
                   dataKey="label"
                   tick={AXIS_TICK_STYLE}
                   tickLine={false}
-                  tickFormatter={(v) =>
-                    PERSIAN_DATE_FORMATTER.format(new Date(v))
-                  }
+                  tickFormatter={(v) => formatChartLabel(v)}
+                  // tickFormatter={(v) =>
+                  //   PERSIAN_DATE_FORMATTER.format(new Date(v))
+                  // }
                 />
                 <YAxis
                   tick={AXIS_TICK_STYLE}
@@ -159,9 +161,10 @@ export default function OrdersChart({ data }: OrdersChartProps) {
                 dataKey="label"
                 tick={AXIS_TICK_STYLE}
                 tickLine={false}
-                tickFormatter={(v) =>
-                  PERSIAN_DATE_FORMATTER.format(new Date(v))
-                }
+                tickFormatter={(v) => formatChartLabel(v)}
+                // tickFormatter={(v) =>
+                //   PERSIAN_DATE_FORMATTER.format(new Date(v))
+                // }
               />
               <YAxis
                 tick={AXIS_TICK_STYLE}

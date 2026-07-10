@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { e2p } from "@/utils/replaceNumbers";
 
 export const CHART_COLORS = [
   "#0284c7",
@@ -51,3 +52,23 @@ export const PERSIAN_DATE_FORMATTER = new Intl.DateTimeFormat(
     day: "numeric",
   },
 );
+
+export const formatChartLabel = (label: string) => {
+  if (!label) return label;
+
+  // فرمت روزانه/هفتگی/ماهانه: YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(label)) {
+    return PERSIAN_DATE_FORMATTER.format(new Date(label));
+  }
+
+  // فرمت سالانه: YYYY-MM
+  if (/^\d{4}-\d{2}$/.test(label)) {
+    return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+      year: "numeric",
+      month: "long",
+    }).format(new Date(`${label}-01`));
+  }
+
+  // فرمت روزانه با ساعت: HH:00 (یا هر چیز دیگه)
+  return e2p(label);
+};

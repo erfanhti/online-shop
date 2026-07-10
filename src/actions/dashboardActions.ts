@@ -17,6 +17,8 @@ async function requireAdmin() {
   }
 }
 
+const serialize = (data) => JSON.parse(JSON.stringify(data));
+
 // ─── Helper: date range builder ───────────────────────────────────────────────
 function getDateRange(
   period: string,
@@ -119,7 +121,7 @@ export async function getOverviewStats() {
     Product.countDocuments(),
     Category.countDocuments(),
     Order.aggregate([
-      { $match: { status: { $ne: "cancelled" } } },
+      { $match: { status: { $ne: "cancelled" }, paymentStatus: "paid" } },
       { $group: { _id: null, total: { $sum: "$totalPrice" } } },
     ]),
     Order.countDocuments({ createdAt: { $gte: startOfMonth } }),
@@ -134,6 +136,7 @@ export async function getOverviewStats() {
       {
         $match: {
           status: { $ne: "cancelled" },
+          paymentStatus: "paid",
           createdAt: { $gte: startOfMonth },
         },
       },
@@ -143,6 +146,7 @@ export async function getOverviewStats() {
       {
         $match: {
           status: { $ne: "cancelled" },
+          paymentStatus: "paid",
           createdAt: { $gte: startOfLastMonth, $lte: endOfLastMonth },
         },
       },
@@ -161,7 +165,7 @@ export async function getOverviewStats() {
     return Math.round(((current - previous) / previous) * 100);
   };
 
-  return {
+  return serialize({
     totalOrders,
     totalUsers,
     totalProducts,
@@ -174,7 +178,7 @@ export async function getOverviewStats() {
       users: calcGrowth(usersThisMonth, usersLastMonth),
       revenue: calcGrowth(revThisMonth, revLastMonth),
     },
-  };
+  });
 }
 
 // ─── 2. Orders Analytics ──────────────────────────────────────────────────────
@@ -210,6 +214,7 @@ export async function getOrdersAnalytics(
         {
           $match: {
             status: { $ne: "cancelled" },
+            paymentStatus: "paid",
             createdAt: { $gte: start, $lte: end },
           },
         },
@@ -232,7 +237,7 @@ export async function getOrdersAnalytics(
     cancelled: "لغو شده",
   };
 
-  return {
+  return serialize({
     timeSeries: timeSeriesData.map((d) => ({
       label: d._id,
       سفارشات: d.count,
@@ -245,7 +250,7 @@ export async function getOrdersAnalytics(
     })),
     totalRevenue: revenueByStatus[0]?.total || 0,
     totalCount: revenueByStatus[0]?.count || 0,
-  };
+  });
 }
 
 // ─── 3. Users Analytics ───────────────────────────────────────────────────────
@@ -276,6 +281,7 @@ export async function getUsersAnalytics(
       {
         $match: {
           status: { $ne: "cancelled" },
+          paymentStatus: "paid",
           createdAt: { $gte: start, $lte: end },
         },
       },
@@ -299,6 +305,7 @@ export async function getUsersAnalytics(
       { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
       {
         $project: {
+          _id: 0,
           name: "$user.name",
           email: "$user.email",
           totalSpent: 1,
@@ -308,7 +315,7 @@ export async function getUsersAnalytics(
     ]),
   ]);
 
-  return {
+  return serialize({
     timeSeries: timeSeriesData.map((d) => ({
       label: d._id,
       کاربران: d.count,
@@ -318,7 +325,7 @@ export async function getUsersAnalytics(
       value: d.count,
     })),
     topBuyers,
-  };
+  });
 }
 
 // ─── 4. Products & Categories Analytics ───────────────────────────────────────
@@ -359,6 +366,7 @@ export async function getProductsAnalytics(
         },
         {
           $project: {
+            _id: 0,
             name: "$categoryDetails.name",
             value: "$count",
             totalStock: 1,
@@ -371,6 +379,7 @@ export async function getProductsAnalytics(
         {
           $match: {
             status: { $ne: "cancelled" },
+            paymentStatus: "paid",
             createdAt: { $gte: start, $lte: end },
           },
         },
@@ -387,6 +396,14 @@ export async function getProductsAnalytics(
         },
         { $sort: { totalSold: -1 } },
         { $limit: 5 },
+        {
+          $project: {
+            _id: 0,
+            name: 1,
+            totalSold: 1,
+            totalRevenue: 1,
+          },
+        },
       ]),
       Product.aggregate([
         {
@@ -411,7 +428,7 @@ export async function getProductsAnalytics(
 
   const stock = stockStats[0] || { outOfStock: 0, lowStock: 0, inStock: 0 };
 
-  return {
+  return serialize({
     categoryStats,
     topSellingProducts,
     stockDistribution: [
@@ -423,7 +440,7 @@ export async function getProductsAnalytics(
       name: d._id ? "فعال" : "غیرفعال",
       value: d.count,
     })),
-  };
+  });
 }
 
 // ─── 5. Coupons Table ────────────────────────────────────────────────────────
@@ -453,7 +470,7 @@ export async function getCouponsForDashboard({
   ]);
 
   return {
-    coupons: JSON.parse(JSON.stringify(coupons)),
+    coupons: serialize(coupons),
     total,
     totalPages: Math.ceil(total / limit),
   };

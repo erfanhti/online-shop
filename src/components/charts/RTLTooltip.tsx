@@ -2,7 +2,11 @@
 "use client";
 
 import { e2p, sp } from "@/utils/replaceNumbers";
-import { PERSIAN_DATE_FORMATTER, CHART_COLORS } from "./chartConstants";
+import {
+  PERSIAN_DATE_FORMATTER,
+  CHART_COLORS,
+  formatChartLabel,
+} from "./chartConstants";
 
 export default function RTLTooltip({ active, payload, label }) {
   const regex = /^\d{4}-\d{2}-\d{2}$/;
@@ -14,9 +18,10 @@ export default function RTLTooltip({ active, payload, label }) {
       dir="rtl"
     >
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-        {regex.test(label)
+        {formatChartLabel(label)}
+        {/* {regex.test(label)
           ? PERSIAN_DATE_FORMATTER.format(new Date(label))
-          : label}
+          : label} */}
       </p>
       {payload.map((entry, i) => (
         <p key={i} className="text-sm font-bold" style={{ color: entry.color }}>
