@@ -20,8 +20,7 @@ import EmptyChart from "./EmptyChart";
 import {
   TOOLTIP_CONTENT_STYLE,
   AXIS_TICK_STYLE,
-  PERSIAN_DATE_FORMATTER,
-  formatChartLabel
+  FORMAT_CHART_LABEL
 } from "./chartConstants";
 
 interface TopBuyer {
@@ -67,10 +66,8 @@ export default function UsersChart({ data }: UsersChartProps) {
                   dataKey="label"
                   tick={AXIS_TICK_STYLE}
                   tickLine={false}
-                  tickFormatter={(v) => formatChartLabel(v)}
-                  // tickFormatter={(v) =>
-                  //   PERSIAN_DATE_FORMATTER.format(new Date(v))
-                  // }
+                  tickFormatter={(v) => FORMAT_CHART_LABEL(v)}
+                  
                 />
                 <YAxis
                   tick={AXIS_TICK_STYLE}

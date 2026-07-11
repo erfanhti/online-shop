@@ -5,7 +5,7 @@ import { e2p, sp } from "@/utils/replaceNumbers";
 import {
   PERSIAN_DATE_FORMATTER,
   CHART_COLORS,
-  formatChartLabel,
+  FORMAT_CHART_LABEL,
 } from "./chartConstants";
 
 export default function RTLTooltip({ active, payload, label }) {
@@ -18,7 +18,7 @@ export default function RTLTooltip({ active, payload, label }) {
       dir="rtl"
     >
       <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-        {formatChartLabel(label)}
+        {FORMAT_CHART_LABEL(label)}
         {/* {regex.test(label)
           ? PERSIAN_DATE_FORMATTER.format(new Date(label))
           : label} */}

@@ -52,11 +52,13 @@ function getDateRange(
       start.setHours(0, 0, 0, 0);
       break;
     case "custom":
-      start = customStart
-        ? new Date(customStart)
-        : new Date(now.setMonth(now.getMonth() - 1));
-      end = customEnd ? new Date(customEnd) : new Date();
-      end.setHours(23, 59, 59, 999);
+    case "custom":
+      if (customStart) {
+        start = new Date(customStart);
+      } else {
+        start = new Date(now);
+        start.setMonth(start.getMonth() - 1);
+      }
       break;
     default:
       start = new Date(now);
@@ -199,7 +201,13 @@ export async function getOrdersAnalytics(
         { $match: { createdAt: { $gte: start, $lte: end } } },
         {
           $group: {
-            _id: { $dateToString: { format, date: "$createdAt" } },
+            _id: {
+              $dateToString: {
+                format,
+                date: "$createdAt",
+                timezone: "Asia/Tehran",
+              },
+            },
             count: { $sum: 1 },
             revenue: { $sum: "$totalPrice" },
           },
@@ -270,7 +278,13 @@ export async function getUsersAnalytics(
       { $match: { createdAt: { $gte: start, $lte: end } } },
       {
         $group: {
-          _id: { $dateToString: { format, date: "$createdAt" } },
+          _id: {
+            $dateToString: {
+              format,
+              date: "$createdAt",
+              timezone: "Asia/Tehran",
+            },
+          },
           count: { $sum: 1 },
         },
       },
@@ -445,7 +459,6 @@ export async function getProductsAnalytics(
 
 // ─── 5. Coupons Table ────────────────────────────────────────────────────────
 export async function getCouponsForDashboard({
-  search = "",
   sortBy = "createdAt",
   sortDir = "desc",
   page = 1,
@@ -454,18 +467,17 @@ export async function getCouponsForDashboard({
   await requireAdmin();
   await connectDB();
 
+  const pageNum = Number(page) || 1;
+  const limitNum = Number(limit) || 8;
+  const skip = (pageNum - 1) * limitNum;
+
   const query: any = {};
-  if (search) {
-    query.code = { $regex: search, $options: "i" };
-  }
 
   const sortObj: any = {};
   sortObj[sortBy] = sortDir === "asc" ? 1 : -1;
 
-  const skip = (page - 1) * limit;
-
   const [coupons, total] = await Promise.all([
-    Coupon.find(query).sort(sortObj).skip(skip).limit(limit).lean(),
+    Coupon.find(query).sort(sortObj).skip(skip).limit(limitNum).lean(),
     Coupon.countDocuments(query),
   ]);
 

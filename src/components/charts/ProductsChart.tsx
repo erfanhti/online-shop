@@ -1,4 +1,4 @@
-// @ts-nocheck
+//@ts-nocheck
 "use client";
 
 import {
@@ -23,7 +23,6 @@ import {
   TOOLTIP_CONTENT_STYLE,
   AXIS_TICK_STYLE,
 } from "./chartConstants";
-import React from "react";
 
 interface ProductsChartProps {
   data: {

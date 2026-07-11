@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { e2p, sp } from "@/utils/replaceNumbers";
 import {
   ShoppingBag,
   Users,
@@ -15,7 +16,6 @@ import {
   getUsersAnalytics,
   getProductsAnalytics,
 } from "@/actions/dashboardActions";
-import { e2p, sp } from "@/utils/replaceNumbers";
 
 // chart primitives
 import ChartSection from "@/components/charts/ChartSection";

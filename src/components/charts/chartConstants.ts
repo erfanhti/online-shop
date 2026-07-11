@@ -53,7 +53,7 @@ export const PERSIAN_DATE_FORMATTER = new Intl.DateTimeFormat(
   },
 );
 
-export const formatChartLabel = (label: string) => {
+export const FORMAT_CHART_LABEL = (label: string) => {
   if (!label) return label;
 
   // فرمت روزانه/هفتگی/ماهانه: YYYY-MM-DD

@@ -26,7 +26,7 @@ function QuickCategories({ categories }) {
         </h2>
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 md:gap-4">
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-3 md:gap-4">
         {categories.map((cat, index) => (
           <Link
             key={cat._id}

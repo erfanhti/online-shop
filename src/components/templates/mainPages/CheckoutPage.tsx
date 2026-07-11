@@ -118,7 +118,7 @@ export default function CheckoutPage({
                 <button
                   type="button"
                   onClick={() => router.push("/dashboard/address")}
-                  className="flex items-center gap-2 px-4 py-2 bg-sky-700 hover:bg-sky-600 text-white rounded-lg text-sm font-medium transition"
+                  className="flex items-center gap-2 px-4 py-2 bg-sky-700 hover:bg-sky-600 text-white rounded-lg text-sm font-medium transition cursor-pointer"
                 >
                   افزودن آدرس جدید
                   <Plus className="w-4 h-4" />

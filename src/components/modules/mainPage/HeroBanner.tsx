@@ -4,12 +4,12 @@ import { ShoppingBag, Sparkles, ShieldCheck, Truck } from "lucide-react";
 
 function HeroBanner() {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-linear-to-l from-sky-700 via-sky-600 to-sky-500 dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 p-8 md:p-14">
+    <section className="relative w-full bg-linear-to-l overflow-hidden from-sky-700 via-sky-600 to-sky-500 dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 p-8 lg:py-14 lg:px-45 mb-8">
       {/* دایره‌های دکوراتیو */}
-      <div className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 bg-white/10 rounded-full blur-2xl" />
-      <div className="pointer-events-none absolute -bottom-20 -right-10 w-72 h-72 bg-white/10 rounded-full blur-2xl" />
+      <div className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 bg-white/30 rounded-full blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-20 -right-10 w-72 h-72 bg-white/20 rounded-full blur-2xl" />
 
-      <div className="relative flex flex-col items-start gap-6 max-w-2xl">
+      <div className="flex flex-col items-start gap-6 max-w-2xl">
         <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-sm">
           <Sparkles className="w-3.5 h-3.5" />
           فروشگاه اینترنتی نکست شاپ

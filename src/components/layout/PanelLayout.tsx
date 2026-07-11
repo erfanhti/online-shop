@@ -17,6 +17,7 @@ import {
   Percent,
   ShoppingBag,
   Truck,
+  Store,
 } from "lucide-react";
 
 const navItems = [
@@ -62,14 +63,12 @@ function PanelAdminLayout({ children }: { children: React.ReactNode }) {
             پنل ادمین
           </Link>
           <nav className="hidden md:flex gap-6 text-md font-medium text-gray-500 dark:text-gray-300">
-            <Link href="/" className="hover:text-sky-600 transition-colors">
-              وب‌سایت
-            </Link>
-            <Link href="#" className="hover:text-sky-600 transition-colors">
-              پشتیبانی
-            </Link>
-            <Link href="#" className="hover:text-sky-600 transition-colors">
-              گزارشات
+            <Link
+              href="/"
+              className="hover:text-sky-600 transition-colors flex items-center gap-1"
+            >
+              <Store className="w-4 h-4" />
+              فروشگاه
             </Link>
           </nav>
         </div>

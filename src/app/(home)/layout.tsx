@@ -21,7 +21,7 @@ async function HomeLayout({ children }) {
     <div className="flex flex-col min-h-screen">
       <CartProvider cartInfo={cartInfo}>
         <Header />
-        <main className="container grow mx-auto p-4">{children}</main>
+        <main className="grow">{children}</main>
         <Footer />
       </CartProvider>
     </div>
