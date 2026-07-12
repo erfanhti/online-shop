@@ -8,17 +8,19 @@ export async function requestPayment(
   amount: number,
   description: string,
   orderId: string,
+  callbackPath: string = "/api/payment/verify",
 ) {
   const res = await fetch(`${ZARINPAL_BASE}/request.json`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       merchant_id: MERCHANT_ID,
-      amount: amount * 10, // تبدیل تومان به ریال
+      amount: amount * 10,
       description,
-      callback_url: `${BASE_URL}/api/payment/verify?orderId=${orderId}`,
+      callback_url: `${BASE_URL}${callbackPath}?orderId=${orderId}`,
     }),
   });
+  // ... بقیه بدون تغییر
 
   const data = await res.json();
 

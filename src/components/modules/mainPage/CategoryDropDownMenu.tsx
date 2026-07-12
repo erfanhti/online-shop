@@ -36,8 +36,10 @@ function CategoryDropDownMenu() {
   return (
     <div className="relative z-50 flex justify-center" ref={dropdownRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        disabled={!categoryList.length}
+        onClick={() => {
+          if (!categoryList.length) return;
+          setIsOpen((prev) => !prev);
+        }}
         className="flex items-center gap-2 p-2 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 hover:bg-sky-600 hover:text-white transition-all duration-300 group focus:outline-none cursor-pointer"
       >
         <Menu />

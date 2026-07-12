@@ -105,16 +105,14 @@ export const editUserSchema = z.object({
 });
 
 export const checkoutSchema = z.object({
-  paymentMethod: z.enum(["card"], {
+  paymentMethod: z.enum(["card", "wallet"], {
     errorMap: () => ({ message: "روش پرداخت معتبر نیست" }),
   }),
-
   couponCode: z
     .string()
     .max(5, "کد تخفیف نباید بیشتر از ۵ کاراکتر باشد")
     .optional()
     .nullable(),
-
   notes: z
     .string()
     .max(500, "یادداشت نباید بیشتر از ۵۰۰ کاراکتر باشد")
@@ -174,4 +172,25 @@ export const shippingMethodSchema = z.object({
   label: z.string().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
   price: z.coerce.number().min(0, "حداقل مقدار هزینه ۰ میتواند باشد").int(),
   time: z.string().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
+});
+
+export const walletChargeSchema = z.object({
+  amount: z.coerce
+    .number({ invalid_type_error: "مبلغ وارد شده معتبر نیست" })
+    .min(100000, "حداقل مبلغ شارژ کیف پول ۱۰۰,۰۰۰ تومان است"),
+});
+
+export const adminWalletSchema = z.object({
+  userId: z.string().min(1, "کاربر مورد نظر یافت نشد"),
+  action: z.enum(["add", "deduct"], {
+    errorMap: () => ({ message: "نوع عملیات معتبر نیست" }),
+  }),
+  amount: z.coerce
+    .number({ invalid_type_error: "مبلغ وارد شده معتبر نیست" })
+    .positive("مبلغ باید عددی مثبت باشد"),
+  description: z
+    .string()
+    .max(200, "یادداشت نباید بیشتر از ۲۰۰ کاراکتر باشد")
+    .optional()
+    .nullable(),
 });

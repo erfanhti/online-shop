@@ -7,7 +7,8 @@ import EditUserModal from "@/components/modules/modals/EditUserModal";
 import { e2p } from "@/utils/replaceNumbers";
 import Pagination from "@/components/modules/Pagination";
 import DeleteButton from "@/components/elements/DeleteButton";
-import { SquarePen } from "lucide-react";
+import { SquarePen, Wallet as WalletIcon } from "lucide-react";
+import EditUserWalletModal from "@/components/modules/modals/EditUserWalletModal";
 
 function UsersPage({ users, currentPage, totalPages, totalUsers }) {
   const router = useRouter();
@@ -28,6 +29,12 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
     router.replace(`${pathname}?${params.toString()}`, {
       scroll: false,
     });
+  };
+
+  const editWalletHandler = (id) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("walletUserId", id);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   return (
@@ -93,6 +100,13 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
                 </td>
                 <td>
                   <div className="flex items-center justify-center gap-2 [&_button]:cursor-pointer">
+                    <button
+                      onClick={() => editWalletHandler(user._id)}
+                      className="p-1.5 text-emerald-600 dark:hover:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-700/60 rounded-lg transition-colors"
+                      title="مدیریت کیف پول"
+                    >
+                      <WalletIcon size={22} />
+                    </button>
                     {/* دکمه ویرایش */}
                     <button
                       onClick={() => editUserHandler(user._id)}
@@ -129,6 +143,12 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
 
           <ConfirmModal actionType="user" />
         </>
+      )}
+      {searchParams.get("walletUserId") && (
+        <EditUserWalletModal
+          users={users}
+          key={searchParams.get("walletUserId")}
+        />
       )}
     </div>
   );

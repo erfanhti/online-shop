@@ -18,7 +18,7 @@ function FilteredProductsPage({
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   return (
-    <div>
+    <div className="container mx-auto my-4">
       {/* موبایل فیلتر هدر */}
       <div className="md:hidden sticky top-0 z-40 rounded-xl bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3  flex justify-between items-center">
         <h1 className="text-base font-bold dark:text-white flex items-center gap-2">

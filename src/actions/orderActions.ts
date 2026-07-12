@@ -4,6 +4,9 @@
 import connectDB from "@/utils/connectDB";
 import Order from "@/models/Order";
 import Cart from "@/models/Cart";
+import Coupon from "@/models/Coupon";
+import User_Shop from "@/models/User";
+import Wallet from "@/models/Wallet";
 import Product from "@/models/Product";
 import ShippingMethod from "@/models/ShippingMethod";
 import { getServerSession } from "next-auth";
@@ -11,8 +14,8 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
 import { checkoutSchema } from "@/lib/validation";
 import { validateCoupon } from "./couponActions";
-import Coupon from "@/models/Coupon";
-import User_Shop from "@/models/User";
+import { decreaseWalletBalance } from "./walletActions";
+import { sendOrderConfirmationEmail } from "./emailActions";
 
 // ─────────────────────────────────────────
 // helpers
@@ -159,11 +162,10 @@ export async function updateOrderStatus(id, status) {
 // User: ثبت سفارش جدید
 // استفاده: CheckoutPage.tsx
 // ─────────────────────────────────────────
+
 export async function createOrder(selectedAddressId, prev, formData) {
   try {
     await connectDB();
-
-    console.log({ selectedAddressId, prev, formData });
 
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
@@ -192,7 +194,6 @@ export async function createOrder(selectedAddressId, prev, formData) {
     if (!address)
       return { success: false, message: "لطفا یک آدرس معتبر وارد کنید" };
 
-    // آماده‌سازی و اعتبارسنجی فرم
     const form = {
       shippingAddress: address,
       paymentMethod: formData.get("paymentMethod"),
@@ -210,11 +211,6 @@ export async function createOrder(selectedAddressId, prev, formData) {
       };
     }
 
-    if (form.paymentMethod !== "card") {
-      return { success: false, message: "روش پرداخت انتخاب شده معتبر نیست" };
-    }
-
-    // دریافت روش ارسال
     const selectedShippingMethod = await ShippingMethod.findOne({
       value: form.shippingMethod,
     }).lean();
@@ -225,7 +221,6 @@ export async function createOrder(selectedAddressId, prev, formData) {
 
     const shippingCost = Number(selectedShippingMethod.price || 0);
 
-    // بررسی موجودی کافی قبل از هرکاری
     let totalPrice = 0;
     for (const item of cart.items) {
       if (item.productId.stock < item.quantity) {
@@ -238,7 +233,6 @@ export async function createOrder(selectedAddressId, prev, formData) {
         (item.productId.finalPrice || item.productId.price) * item.quantity;
     }
 
-    // اعتبارسنجی کد تخفیف - هنوز مصرف (used++) نمی‌شود
     let discountAmount = 0;
     let appliedCoupon = null;
 
@@ -247,6 +241,19 @@ export async function createOrder(selectedAddressId, prev, formData) {
       if (couponResult.valid) {
         discountAmount = Math.round((totalPrice * couponResult.percent) / 100);
         appliedCoupon = form.couponCode;
+      }
+    }
+
+    const orderTotalAmount = totalPrice + shippingCost - discountAmount;
+
+    // پرداخت از کیف پول: بررسی کفایت موجودی قبل از ساخت سفارش
+    if (form.paymentMethod === "wallet") {
+      const wallet = await Wallet.findOne({ userId });
+      if (!wallet || wallet.balance < orderTotalAmount) {
+        return {
+          success: false,
+          message: "موجودی کیف پول شما برای پرداخت این سفارش کافی نیست",
+        };
       }
     }
 
@@ -278,45 +285,103 @@ export async function createOrder(selectedAddressId, prev, formData) {
       orderNumber,
       subtotal: totalPrice,
       status: "pending",
-      paymentStatus: "pending",
+      paymentStatus: form.paymentMethod === "wallet" ? "paid" : "pending",
       discountAmount,
-      totalPrice: totalPrice + shippingCost - discountAmount,
+      totalPrice: orderTotalAmount,
       statusHistory: [{ status: "pending", changedAt: new Date() }],
     });
 
-    // پرداخت آنلاین: فقط سفارش با وضعیت pending ساخته می‌شود.
-    // کاهش موجودی، مصرف کوپن و خالی‌کردن سبد خرید در callback درگاه (verify) انجام می‌شود.
-    if (form.paymentMethod === "card") {
+    // ─── پرداخت از کیف پول: کسر آنی موجودی و نهایی‌سازی سفارش ───
+    if (form.paymentMethod === "wallet") {
       try {
-        const { requestPayment } = await import("@/utils/zarinpal");
-
-        const paymentResult = await requestPayment(
+        await decreaseWalletBalance(
+          userId,
           order.totalPrice,
-          `پرداخت سفارش ${orderNumber}`,
-          order._id.toString(),
+          "payment",
+          `پرداخت سفارش ${order.orderNumber}`,
+          { orderId: order._id },
         );
-
-        if (!paymentResult.success) {
-          await Order.findByIdAndDelete(order._id);
-          return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
-        }
-
-        return {
-          success: true,
-          redirect: true,
-          paymentUrl: paymentResult.paymentUrl,
-          orderId: order._id.toString(),
-          orderNumber: order.orderNumber,
-        };
-      } catch (paymentError) {
-        console.error("requestPayment error:", paymentError);
+      } catch (walletError) {
         await Order.findByIdAndDelete(order._id);
         return {
           success: false,
-          message:
-            "خطا در اتصال به درگاه پرداخت. اتصال اینترنت خود را بررسی کنید",
+          message: "موجودی کیف پول شما برای پرداخت این سفارش کافی نیست",
         };
       }
+
+      const productsForStockUpdate = cart.items.map((item) => ({
+        productId: item.productId._id,
+        quantity: item.quantity,
+      }));
+
+      await applyStockAndCoupon(
+        productsForStockUpdate,
+        order._id,
+        appliedCoupon,
+      );
+      await Cart.deleteOne({ userId });
+
+      try {
+        const userInfo = await User_Shop.findById(userId).select("email name");
+        if (userInfo?.email) {
+          await sendOrderConfirmationEmail(
+            {
+              orderNumber: order.orderNumber,
+              products: order.products,
+              subtotal: order.subtotal,
+              discountAmount: order.discountAmount,
+              shippingCost: order.shippingCost,
+              totalPrice: order.totalPrice,
+              shippingAddress: order.shippingAddress,
+            },
+            userInfo.email,
+          );
+        }
+      } catch (emailError) {
+        console.error("Order confirmation email failed silently:", emailError);
+      }
+
+      revalidatePath("/dashboard/orders");
+      revalidatePath("/dashboard/wallet");
+
+      return {
+        success: true,
+        redirect: false,
+        orderId: order._id.toString(),
+        orderNumber: order.orderNumber,
+      };
+    }
+
+    // ─── پرداخت از درگاه (زرین‌پال) ───
+    try {
+      const { requestPayment } = await import("@/utils/zarinpal");
+
+      const paymentResult = await requestPayment(
+        order.totalPrice,
+        `پرداخت سفارش ${orderNumber}`,
+        order._id.toString(),
+      );
+
+      if (!paymentResult.success) {
+        await Order.findByIdAndDelete(order._id);
+        return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
+      }
+
+      return {
+        success: true,
+        redirect: true,
+        paymentUrl: paymentResult.paymentUrl,
+        orderId: order._id.toString(),
+        orderNumber: order.orderNumber,
+      };
+    } catch (paymentError) {
+      console.error("requestPayment error:", paymentError);
+      await Order.findByIdAndDelete(order._id);
+      return {
+        success: false,
+        message:
+          "خطا در اتصال به درگاه پرداخت. اتصال اینترنت خود را بررسی کنید",
+      };
     }
   } catch (error) {
     console.error("createOrder error:", error);
@@ -327,8 +392,177 @@ export async function createOrder(selectedAddressId, prev, formData) {
   }
 }
 
+// export async function createOrder(selectedAddressId, prev, formData) {
+//   try {
+//     await connectDB();
+
+//     console.log({ selectedAddressId, prev, formData });
+
+//     const session = await getServerSession(authOptions);
+//     const userId = session?.user?.id;
+
+//     if (!userId) {
+//       return { success: false, message: "ابتدا وارد شوید" };
+//     }
+
+//     if (!selectedAddressId) {
+//       return { success: false, message: "لطفا یک آدرس معتبر انتخاب کنید" };
+//     }
+
+//     const [cart, allUserAddresses] = await Promise.all([
+//       Cart.findOne({ userId }).populate("items.productId"),
+//       User_Shop.findOne(
+//         { _id: userId, "addresses._id": selectedAddressId },
+//         { "addresses.$": 1 },
+//       ).lean(),
+//     ]);
+
+//     if (!cart || cart.items.length === 0)
+//       return { success: false, message: "سبد خرید شما خالی است" };
+
+//     const address = allUserAddresses?.addresses?.[0];
+
+//     if (!address)
+//       return { success: false, message: "لطفا یک آدرس معتبر وارد کنید" };
+
+//     // آماده‌سازی و اعتبارسنجی فرم
+//     const form = {
+//       shippingAddress: address,
+//       paymentMethod: formData.get("paymentMethod"),
+//       shippingMethod: formData.get("shippingMethod"),
+//       couponCode: formData.get("couponCode") || null,
+//       notes: formData.get("notes") || null,
+//     };
+
+//     const validateFields = checkoutSchema.safeParse(form);
+//     if (!validateFields.success) {
+//       return {
+//         success: false,
+//         errors: validateFields.error.format(),
+//         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
+//       };
+//     }
+
+//     if (form.paymentMethod !== "card") {
+//       return { success: false, message: "روش پرداخت انتخاب شده معتبر نیست" };
+//     }
+
+//     // دریافت روش ارسال
+//     const selectedShippingMethod = await ShippingMethod.findOne({
+//       value: form.shippingMethod,
+//     }).lean();
+
+//     if (!selectedShippingMethod) {
+//       return { success: false, message: "روش ارسال معتبر نیست" };
+//     }
+
+//     const shippingCost = Number(selectedShippingMethod.price || 0);
+
+//     // بررسی موجودی کافی قبل از هرکاری
+//     let totalPrice = 0;
+//     for (const item of cart.items) {
+//       if (item.productId.stock < item.quantity) {
+//         return {
+//           success: false,
+//           message: `موجودی محصول "${item.productId.name}" کافی نیست`,
+//         };
+//       }
+//       totalPrice +=
+//         (item.productId.finalPrice || item.productId.price) * item.quantity;
+//     }
+
+//     // اعتبارسنجی کد تخفیف - هنوز مصرف (used++) نمی‌شود
+//     let discountAmount = 0;
+//     let appliedCoupon = null;
+
+//     if (form.couponCode) {
+//       const couponResult = await validateCoupon(form.couponCode);
+//       if (couponResult.valid) {
+//         discountAmount = Math.round((totalPrice * couponResult.percent) / 100);
+//         appliedCoupon = form.couponCode;
+//       }
+//     }
+
+//     await Order.deleteMany({
+//       userId,
+//       paymentStatus: "pending",
+//       status: "pending",
+//     });
+
+//     const orderNumber = `ORD-${Date.now()}-${Math.random()
+//       .toString(36)
+//       .substr(2, 9)
+//       .toUpperCase()}`;
+
+//     const order = await Order.create({
+//       userId,
+//       products: cart.items.map((item) => ({
+//         productId: item.productId._id,
+//         name: item.productId.name,
+//         quantity: item.quantity,
+//         price: item.productId.finalPrice || item.productId.price,
+//       })),
+//       shippingAddress: form.shippingAddress,
+//       shippingMethod: selectedShippingMethod.value,
+//       shippingCost,
+//       paymentMethod: form.paymentMethod,
+//       couponCode: appliedCoupon,
+//       notes: form.notes || null,
+//       orderNumber,
+//       subtotal: totalPrice,
+//       status: "pending",
+//       paymentStatus: "pending",
+//       discountAmount,
+//       totalPrice: totalPrice + shippingCost - discountAmount,
+//       statusHistory: [{ status: "pending", changedAt: new Date() }],
+//     });
+
+//     // پرداخت آنلاین: فقط سفارش با وضعیت pending ساخته می‌شود.
+//     // کاهش موجودی، مصرف کوپن و خالی‌کردن سبد خرید در callback درگاه (verify) انجام می‌شود.
+//     if (form.paymentMethod === "card") {
+//       try {
+//         const { requestPayment } = await import("@/utils/zarinpal");
+
+//         const paymentResult = await requestPayment(
+//           order.totalPrice,
+//           `پرداخت سفارش ${orderNumber}`,
+//           order._id.toString(),
+//         );
+
+//         if (!paymentResult.success) {
+//           await Order.findByIdAndDelete(order._id);
+//           return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
+//         }
+
+//         return {
+//           success: true,
+//           redirect: true,
+//           paymentUrl: paymentResult.paymentUrl,
+//           orderId: order._id.toString(),
+//           orderNumber: order.orderNumber,
+//         };
+//       } catch (paymentError) {
+//         console.error("requestPayment error:", paymentError);
+//         await Order.findByIdAndDelete(order._id);
+//         return {
+//           success: false,
+//           message:
+//             "خطا در اتصال به درگاه پرداخت. اتصال اینترنت خود را بررسی کنید",
+//         };
+//       }
+//     }
+//   } catch (error) {
+//     console.error("createOrder error:", error);
+//     return {
+//       success: false,
+//       message: "خطا در ایجاد سفارش. لطفاً دوباره تلاش کنید",
+//     };
+//   }
+// }
+
 // کاهش موجودی، ثبت آمار فروش و مصرف کد تخفیف
 // این تابع فقط زمانی صدا زده می‌شود که پرداخت قطعی شده (COD) یا در callback verify پرداخت آنلاین
+
 export async function applyStockAndCoupon(
   productsInCart,
   orderId,

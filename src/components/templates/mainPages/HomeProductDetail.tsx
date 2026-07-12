@@ -28,7 +28,7 @@ export default function HomeProductDetail({
       : 0;
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 p-6 rounded-2xl shadow-md space-y-8">
+    <div className="container mx-auto my-4 bg-gray-50 dark:bg-gray-900 p-6 rounded-2xl shadow-md space-y-8">
       {/* Breadcrumb */}
       <div className="flex items-center justify-between">
         <nav className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">

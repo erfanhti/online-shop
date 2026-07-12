@@ -15,11 +15,13 @@ import {
   X,
   Store,
   MapPin,
+  Wallet,
 } from "lucide-react";
 
 const navItems = [
   { href: "/dashboard", label: "داشبورد", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/orders", label: "سفارشات من", icon: ShoppingBag },
+  { href: "/dashboard/wallet", label: "کیف پول", icon: Wallet },
   { href: "/dashboard/address", label: "آدرس های من", icon: MapPin },
   { href: "/dashboard/profile", label: "ویرایش پروفایل", icon: User },
   { href: "/dashboard/favorites", label: "علاقه‌مندی‌ها", icon: Heart },

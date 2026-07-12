@@ -41,6 +41,23 @@ const STATUS_MAP = {
   },
 };
 
+const PAYMENT_STATUS_MAP = {
+  pending: {
+    label: "در انتظار پرداخت",
+    color:
+      "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300",
+  },
+  paid: {
+    label: "پرداخت شده",
+    color:
+      "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
+  },
+  failed: {
+    label: "ناموفق",
+    color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  },
+};
+
 export default function OrdersPage({
   orders,
   totalPages,
@@ -147,7 +164,8 @@ export default function OrdersPage({
               <th>شماره سفارش</th>
               <th>خریدار</th>
               <th>مبلغ کل</th>
-              <th>وضعیت</th>
+              <th>وضعیت سفارش</th>
+              <th>وضعیت پرداخت</th>
               <th>تاریخ ثبت</th>
               <th>عملیات</th>
             </tr>
@@ -204,6 +222,19 @@ export default function OrdersPage({
                     <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-700 dark:text-gray-300">
                       <ChevronDown size={18} />
                     </div>
+                  </div>
+                </td>
+                <td>
+                  <div>
+                    <span
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+                        PAYMENT_STATUS_MAP[order.paymentStatus]?.color ||
+                        "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      {PAYMENT_STATUS_MAP[order.paymentStatus]?.label ||
+                        "نامشخص"}
+                    </span>
                   </div>
                 </td>
                 <td>
