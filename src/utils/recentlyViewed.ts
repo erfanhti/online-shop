@@ -1,0 +1,49 @@
+//@ts-nocheck
+"use client";
+
+const STORAGE_KEY = "recently_viewed_products";
+const MAX_ITEMS = 10;
+
+// ثبت یک محصول در لیست بازدیدشده‌ها (فراخوانی از صفحه جزئیات محصول)
+export function addRecentlyViewed(product) {
+  if (typeof window === "undefined" || !product?._id) return;
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+
+    const filtered = list.filter((p) => p._id !== product._id);
+
+    const entry = {
+      _id: product._id,
+      name: product.name,
+      images: product.images,
+      price: product.price,
+      finalPrice: product.finalPrice,
+      discount: product.discount,
+      stock: product.stock,
+      rating: product.rating,
+      numReviews: product.numReviews,
+      viewedAt: Date.now(),
+    };
+
+    const updated = [entry, ...filtered].slice(0, MAX_ITEMS);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch (error) {
+    console.error("خطا در ذخیره محصول بازدیدشده:", error);
+  }
+}
+
+// خواندن لیست محصولات بازدیدشده
+export function getRecentlyViewed(excludeId = null) {
+  if (typeof window === "undefined") return [];
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return excludeId ? list.filter((p) => p._id !== excludeId) : list;
+  } catch (error) {
+    console.error("خطا در خواندن محصولات بازدیدشده:", error);
+    return [];
+  }
+}

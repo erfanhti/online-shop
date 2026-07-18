@@ -18,6 +18,7 @@ async function Filter({ searchParams }) {
     maxPrice,
     page,
     sort,
+    view,
   } = await searchParams;
 
   try {
@@ -26,6 +27,7 @@ async function Filter({ searchParams }) {
     const currentPage = +page || 1;
     const limit = 15;
     const skip = (currentPage - 1) * limit;
+    const currentView = view === "list" ? "list" : "grid";
 
     let query = { isActive: true };
 
@@ -35,19 +37,36 @@ async function Filter({ searchParams }) {
     if (hasDiscount === "false") query.discount = 0;
     if (stock === "true") query.stock = { $gt: 0 };
     if (stock === "false") query.stock = 0;
-    // if (search) query.name = { $regex: search, $options: "i" };
     if (minPrice || maxPrice) {
       query.price = {};
       if (minPrice) query.price.$gte = +minPrice;
       if (maxPrice) query.price.$lte = +maxPrice;
     }
+
     let sortQuery = { createdAt: -1 };
     if (sort === "price_desc") sortQuery = { price: -1 };
     if (sort === "price_asc") sortQuery = { price: 1 };
     if (sort === "discount_desc") sortQuery = { discount: -1 };
     if (sort === "sales_desc") sortQuery = { totalSold: -1 };
 
-    const [paginatedProducts, totalCount, categoryList] = await Promise.all([
+    // ─── کوئری‌های پایه برای شمارش فیلترها (بدون اعمال همون فیلتر خاص) ───
+    const baseWithoutCategory = { ...query };
+    delete baseWithoutCategory.category;
+
+    const baseWithoutDiscount = { ...query };
+    delete baseWithoutDiscount.discount;
+
+    const baseWithoutStock = { ...query };
+    delete baseWithoutStock.stock;
+
+    const [
+      paginatedProducts,
+      totalCount,
+      categoryList,
+      categoryCounts,
+      discountCounts,
+      stockCounts,
+    ] = await Promise.all([
       Product.find(query)
         .sort(sortQuery)
         .populate("category")
@@ -57,9 +76,53 @@ async function Filter({ searchParams }) {
       Product.countDocuments(query),
 
       Category.find().select("name"),
+
+      // شمارش محصولات به ازای هر دسته‌بندی (بر اساس سایر فیلترهای فعال)
+      Product.aggregate([
+        { $match: baseWithoutCategory },
+        { $group: { _id: "$category", count: { $sum: 1 } } },
+      ]),
+
+      // شمارش محصولات دارای/بدون تخفیف
+      Product.aggregate([
+        { $match: baseWithoutDiscount },
+        {
+          $group: {
+            _id: { $cond: [{ $gt: ["$discount", 0] }, "true", "false"] },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+
+      // شمارش محصولات موجود/ناموجود
+      Product.aggregate([
+        { $match: baseWithoutStock },
+        {
+          $group: {
+            _id: { $cond: [{ $gt: ["$stock", 0] }, "true", "false"] },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
     ]);
 
     const totalPages = Math.ceil(totalCount / limit);
+
+    // تبدیل نتایج aggregate به آبجکت‌های ساده key-value برای دسترسی راحت‌تر در کلاینت
+    const categoryCountsMap = categoryCounts.reduce((acc, item) => {
+      if (item._id) acc[item._id.toString()] = item.count;
+      return acc;
+    }, {});
+
+    const discountCountsMap = discountCounts.reduce((acc, item) => {
+      acc[item._id] = item.count;
+      return acc;
+    }, {});
+
+    const stockCountsMap = stockCounts.reduce((acc, item) => {
+      acc[item._id] = item.count;
+      return acc;
+    }, {});
 
     return (
       <div>
@@ -69,6 +132,12 @@ async function Filter({ searchParams }) {
           totalPages={totalPages}
           currentPage={currentPage}
           totalCount={totalCount}
+          currentView={currentView}
+          filterCounts={{
+            category: categoryCountsMap,
+            discount: discountCountsMap,
+            stock: stockCountsMap,
+          }}
         />
       </div>
     );

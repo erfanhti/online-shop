@@ -1,49 +1,198 @@
 //@ts-nocheck
-import Link from "next/link";
-import { ShoppingBag, Sparkles, ShieldCheck, Truck } from "lucide-react";
+"use client";
 
-function HeroBanner() {
+import { useState, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  ShoppingBag,
+  Sparkles,
+  ShieldCheck,
+  Truck,
+  ChevronRight,
+  ChevronLeft,
+  ImageIcon,
+} from "lucide-react";
+import { sp, e2p } from "@/utils/replaceNumbers";
+
+const AUTOPLAY_INTERVAL = 5000;
+
+function HeroBanner({ slides = [] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const timerRef = useRef(null);
+
+  const hasSlides = slides && slides.length > 0;
+  const slidesCount = slides?.length || 0;
+
+  const goTo = useCallback(
+    (index) => {
+      if (!slidesCount) return;
+      setActiveIndex(((index % slidesCount) + slidesCount) % slidesCount);
+    },
+    [slidesCount],
+  );
+
+  const next = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo]);
+  const prev = useCallback(() => goTo(activeIndex - 1), [activeIndex, goTo]);
+
+  // اتوپلی
+  useEffect(() => {
+    if (!hasSlides || slidesCount <= 1) return;
+    timerRef.current = setInterval(next, AUTOPLAY_INTERVAL);
+    return () => clearInterval(timerRef.current);
+  }, [next, hasSlides, slidesCount]);
+
+  const resetAutoplay = () => {
+    clearInterval(timerRef.current);
+    if (slidesCount > 1) {
+      timerRef.current = setInterval(next, AUTOPLAY_INTERVAL);
+    }
+  };
+
+  const currentSlide = hasSlides ? slides[activeIndex] : null;
+
   return (
-    <section className="relative w-full bg-linear-to-l overflow-hidden from-sky-700 via-sky-600 to-sky-500 dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 p-4 lg:py-14 mb-8">
+    <section className="relative w-full bg-linear-to-l overflow-hidden from-sky-700 via-sky-600 to-sky-500 dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 p-4 lg:py-10 mb-8">
       {/* دایره‌های دکوراتیو */}
       <div className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 bg-white/30 rounded-full blur-2xl" />
       <div className="pointer-events-none absolute -bottom-20 -right-10 w-72 h-72 bg-white/20 rounded-full blur-2xl" />
 
-      <div className="flex flex-col items-start gap-6 container mx-auto px-4">
-        <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-sm">
-          <Sparkles className="w-3.5 h-3.5" />
-          فروشگاه اینترنتی نکست شاپ
-        </span>
+      <div className="relative container mx-auto px-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* متن ثابت سمت راست */}
+          <div className="lg:col-span-6 flex flex-col items-start gap-5">
+            <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-sm">
+              <Sparkles className="w-3.5 h-3.5" />
+              فروشگاه اینترنتی نکست شاپ
+            </span>
 
-        <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">
-          خرید آسان، تحویل سریع
-          <br />
-          <span className="text-sky-100">بهترین محصولات با بهترین قیمت</span>
-        </h1>
+            <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">
+              خرید آسان، تحویل سریع
+              <br />
+              <span className="text-sky-100">
+                بهترین محصولات با بهترین قیمت
+              </span>
+            </h1>
 
-        <p className="text-sky-50/90 text-sm md:text-base leading-relaxed max-w-lg">
-          هزاران محصول متنوع با کیفیت تضمین‌شده و ارسال سریع، منتظر شماست. همین
-          حالا خرید خود را شروع کنید.
-        </p>
+            <p className="text-sky-50/90 text-sm md:text-base leading-relaxed max-w-lg">
+              هزاران محصول متنوع با کیفیت تضمین‌شده و ارسال سریع، منتظر شماست.
+              همین حالا خرید خود را شروع کنید.
+            </p>
 
-        <Link
-          href="/filter"
-          className="flex items-center gap-2 bg-white text-sky-700 font-bold px-6 py-3.5 rounded-xl hover:bg-sky-50 transition-all duration-300 shadow-lg active:scale-95"
-        >
-          <ShoppingBag className="w-5 h-5" />
-          مشاهده محصولات
-        </Link>
+            <Link
+              href="/filter"
+              className="flex items-center gap-2 bg-white text-sky-700 font-bold px-6 py-3.5 rounded-xl hover:bg-sky-50 transition-all duration-300 shadow-lg active:scale-95"
+            >
+              <ShoppingBag className="w-5 h-5" />
+              مشاهده محصولات
+            </Link>
 
-        {/* بج‌های اعتماد */}
-        <div className="flex flex-wrap items-center gap-4 pt-2">
-          <div className="flex items-center gap-2 text-white/90 text-xs font-medium">
-            <ShieldCheck className="w-4 h-4" />
-            پرداخت امن
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <div className="flex items-center gap-2 text-white/90 text-xs font-medium">
+                <ShieldCheck className="w-4 h-4" />
+                پرداخت امن
+              </div>
+              <div className="flex items-center gap-2 text-white/90 text-xs font-medium">
+                <Truck className="w-4 h-4" />
+                ارسال سریع
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2 text-white/90 text-xs font-medium">
-            <Truck className="w-4 h-4" />
-            ارسال سریع
-          </div>
+
+          {/* کاروسل محصولات پرفروش */}
+          {hasSlides && (
+            <div className="lg:col-span-6">
+              <div className="relative bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-5 shadow-2xl">
+                <Link
+                  href={`/product/${currentSlide._id}`}
+                  className="flex items-center gap-5"
+                >
+                  <div className="relative w-28 h-28 sm:w-36 sm:h-36 shrink-0 rounded-2xl overflow-hidden bg-white/20">
+                    {currentSlide.images?.length > 0 ? (
+                      <Image
+                        src={currentSlide.images[0].url}
+                        alt={currentSlide.name}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <ImageIcon className="text-white/50" size={40} />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-2 min-w-0">
+                    <span className="inline-flex w-fit items-center gap-1 bg-amber-400 text-amber-900 text-[10px] font-black px-2.5 py-1 rounded-full">
+                      پرفروش‌ترین
+                    </span>
+                    <h3 className="text-white font-bold text-lg line-clamp-1">
+                      {currentSlide.name}
+                    </h3>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-white font-black text-xl">
+                        {sp(currentSlide.finalPrice)}
+                      </span>
+                      <span className="text-sky-100 text-xs">تومان</span>
+                    </div>
+                    {currentSlide.discount > 0 && (
+                      <span className="text-xs text-sky-100 line-through">
+                        {sp(currentSlide.price)} تومان
+                      </span>
+                    )}
+                  </div>
+                </Link>
+
+                {/* دکمه‌های ناوبری */}
+                {slidesCount > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        prev();
+                        resetAutoplay();
+                      }}
+                      aria-label="اسلاید قبلی"
+                      className="absolute -right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-white text-sky-700 rounded-full shadow-lg flex items-center justify-center hover:bg-sky-50 transition cursor-pointer"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        next();
+                        resetAutoplay();
+                      }}
+                      aria-label="اسلاید بعدی"
+                      className="absolute -left-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-white text-sky-700 rounded-full shadow-lg flex items-center justify-center hover:bg-sky-50 transition cursor-pointer"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+
+                    {/* نقاط اسلاید */}
+                    <div className="flex justify-center gap-1.5 mt-4">
+                      {slides.map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => {
+                            goTo(i);
+                            resetAutoplay();
+                          }}
+                          aria-label={`رفتن به اسلاید ${i + 1}`}
+                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            i === activeIndex
+                              ? "bg-white w-6"
+                              : "bg-white/40 w-1.5"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

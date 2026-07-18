@@ -4,58 +4,79 @@ import HeroBanner from "@/components/modules/mainPage/HeroBanner";
 import QuickCategories from "@/components/modules/mainPage/QuickCategories";
 import SectionHeader from "@/components/modules/mainPage/SectionHeader";
 import ProductRow from "@/components/modules/mainPage/ProductRow";
+import RecentlyViewedSection from "@/components/modules/mainPage/RecentlyViewedSection";
+import StatsCounterSection from "@/components/modules/mainPage/StatsCounterSection";
+import ScrollReveal from "@/components/elements/ScrollReveal";
 
 function HomePage({ bestSelling, newest, discounted, categories }) {
   return (
     <div>
-      {/* بنر اصلی */}
-      <HeroBanner />
+      {/* بنر اصلی - کاروسل محصولات پرفروش */}
+      <HeroBanner slides={bestSelling?.slice(0, 5) || []} />
 
-      <div className="container mx-auto p-4 flex flex-col gap-10 md:gap-14 pb-10">
+      <div className="container mx-auto p-4 flex flex-col gap-10 md:gap-14">
+        {/* آمار فروشگاه */}
+        <ScrollReveal>
+          <StatsCounterSection />
+        </ScrollReveal>
+
         {/* دسته‌بندی‌های سریع */}
-        <QuickCategories categories={categories} />
+        <ScrollReveal>
+          <QuickCategories categories={categories} />
+        </ScrollReveal>
 
         {/* پرفروش‌ترین محصولات */}
         {bestSelling?.length > 0 && (
-          <section>
-            <SectionHeader
-              icon={Flame}
-              iconColor="bg-orange-500"
-              title="پرفروش‌ترین محصولات"
-              subtitle="محصولاتی که بیشترین استقبال را داشته‌اند"
-              href="/filter?sort=discount_desc"
-            />
-            <ProductRow products={bestSelling} />
-          </section>
+          <ScrollReveal>
+            <section>
+              <SectionHeader
+                icon={Flame}
+                iconColor="bg-orange-500"
+                title="پرفروش‌ترین محصولات"
+                subtitle="محصولاتی که بیشترین استقبال را داشته‌اند"
+                href="/filter?sort=discount_desc"
+              />
+              <ProductRow products={bestSelling} />
+            </section>
+          </ScrollReveal>
         )}
 
         {/* محصولات تخفیف‌دار */}
         {discounted?.length > 0 && (
-          <section>
-            <SectionHeader
-              icon={PercentCircle}
-              iconColor="bg-red-500"
-              title="پیشنهادهای شگفت‌انگیز"
-              subtitle="بهترین تخفیف‌های این روزهای فروشگاه"
-              href="/filter?hasDiscount=true&sort=discount_desc"
-            />
-            <ProductRow products={discounted} />
-          </section>
+          <ScrollReveal>
+            <section>
+              <SectionHeader
+                icon={PercentCircle}
+                iconColor="bg-red-500"
+                title="پیشنهادهای شگفت‌انگیز"
+                subtitle="بهترین تخفیف‌های این روزهای فروشگاه"
+                href="/filter?hasDiscount=true&sort=discount_desc"
+              />
+              <ProductRow products={discounted} />
+            </section>
+          </ScrollReveal>
         )}
 
         {/* جدیدترین محصولات */}
         {newest?.length > 0 && (
-          <section>
-            <SectionHeader
-              icon={Sparkles}
-              iconColor="bg-sky-500"
-              title="جدیدترین محصولات"
-              subtitle="تازه‌ترین محصولات اضافه شده به فروشگاه"
-              href="/filter?sort=newest"
-            />
-            <ProductRow products={newest} />
-          </section>
+          <ScrollReveal>
+            <section>
+              <SectionHeader
+                icon={Sparkles}
+                iconColor="bg-sky-500"
+                title="جدیدترین محصولات"
+                subtitle="تازه‌ترین محصولات اضافه شده به فروشگاه"
+                href="/filter?sort=newest"
+              />
+              <ProductRow products={newest} />
+            </section>
+          </ScrollReveal>
         )}
+
+        {/* به‌تازگی بازدید شده (کلاینت-ساید، از localStorage) */}
+        <ScrollReveal>
+          <RecentlyViewedSection />
+        </ScrollReveal>
 
         {/* حالت خالی کلی (اگر هیچ محصولی در فروشگاه نبود) */}
         {!bestSelling?.length && !newest?.length && !discounted?.length && (
@@ -77,28 +98,3 @@ function HomePage({ bestSelling, newest, discounted, categories }) {
 }
 
 export default HomePage;
-
-// //@ts-nocheck
-// import AddToCartButton from "@/components/modules/mainPage/AddToCartButton";
-// import { e2p, sp } from "@/utils/replaceNumbers";
-// import { DollarSign, Image, TrendingUp } from "lucide-react";
-// import Link from "next/link";
-// import Pagination from "../../modules/Pagination";
-// import ProductCard from "../../modules/mainPage/ProductCard";
-
-// function HomePage({ products, totalPages, currentPage }) {
-//   return (
-//     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 p-4">
-//       {products?.map((product) => {
-//         return <ProductCard key={product._id} product={product} />;
-//       })}
-//       <div className="col-span-full">
-//         {products?.length > 0 && (
-//           <Pagination currentPage={currentPage} totalPages={totalPages} />
-//         )}
-//       </div>
-//     </div>
-//   );
-// }
-
-// export default HomePage;

@@ -80,14 +80,6 @@ export default function OrdersPage({
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const handleStatusChange = (id, status) => {
-    startTransition(async () => {
-      const result = await updateOrderStatus(id, status);
-      if (result.success) toast.success(result.message, { duration: 2000 });
-      else toast.error("خطا در بروزرسانی وضعیت", { duration: 2000 });
-    });
-  };
-
   return (
     <div className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-800">
       {/* هدر */}
@@ -199,29 +191,16 @@ export default function OrdersPage({
                     {sp(order.totalPrice)} تومان
                   </span>
                 </td>
-                <td className="flex justify-center">
-                  <div className="relative">
-                    <select
-                      defaultValue={order.status}
-                      disabled={isPending || order.status === "cancelled"}
-                      onChange={(e) =>
-                        handleStatusChange(order._id, e.target.value)
-                      }
-                      className={`text-sm! w-35 p-3! rounded-2xl! font-medium border-none! outline-none! cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-700! shadow-md appearance-none ${STATUS_MAP[order.status]?.color}`}
+                <td>
+                  <div>
+                    <span
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+                        STATUS_MAP[order.status]?.color ||
+                        "bg-gray-100 text-gray-700"
+                      }`}
                     >
-                      {Object.entries(STATUS_MAP).map(([key, val]) => (
-                        <option
-                          key={key}
-                          value={key}
-                          disabled={key === "cancelled"}
-                        >
-                          {val.label}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-700 dark:text-gray-300">
-                      <ChevronDown size={18} />
-                    </div>
+                      {STATUS_MAP[order.status]?.label || "نامشخص"}
+                    </span>
                   </div>
                 </td>
                 <td>
@@ -246,10 +225,10 @@ export default function OrdersPage({
                   <div className="flex items-center justify-center">
                     <Link
                       href={`/panel/orders/${order._id}`}
-                      className="p-1.5 text-emerald-600 flex items-end gap-1.5 dark:hover:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-700/60 rounded-lg transition-colors"
+                      className="p-1.5 text-sky-600 flex items-end gap-1.5 dark:hover:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
                       title="مشاهده جزئیات"
                     >
-                      جزئیات
+                      جزئیات و ویرایش
                       <FileSearchCorner />
                     </Link>
                   </div>

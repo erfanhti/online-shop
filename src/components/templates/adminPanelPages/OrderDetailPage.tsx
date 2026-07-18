@@ -4,10 +4,11 @@
 import { updateOrderStatus } from "@/actions/orderActions";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import OrderTimeline from "@/components/modules/mainPage/OrderTimeline";
+import OrderStatusStepper from "@/components/modules/adminPanel/OrderStatusStepper";
 import { useTransition, useState } from "react";
 import toast from "react-hot-toast";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
 import { mapValueToLabel } from "@/utils/mapValueToLabel";
 
@@ -114,42 +115,25 @@ export default function OrderDetailPage({ order }) {
               لغو سفارش
             </button>
 
-            {/* Status select */}
-            <div className="relative">
-              <select
-                defaultValue={order.status}
-                disabled={isPending || isCancelled}
-                onChange={(e) => handleStatusChange(e.target.value)}
-                className={`text-sm! w-35 p-3! rounded-2xl! font-medium border-none! outline-none! cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-700! shadow-md appearance-none ${STATUS_MAP[order.status]?.color}`}
-              >
-                {Object.entries(STATUS_MAP).map(([key, val]) => (
-                  <option key={key} value={key} disabled={key === "cancelled"}>
-                    {val.label}
-                  </option>
-                ))}
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-700 dark:text-gray-300">
-                <ChevronDown size={18} />
-              </div>
-            </div>
-
             <Link
               href="/panel/orders"
-              className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-sky-600 dark:text-sky-400 dark:bg-gray-700 hover:text-white hover:bg-sky-600 shadow-md dark:shadow-none"
+              className="flex gap-2 text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-sky-600 dark:text-sky-400 dark:bg-gray-700 hover:text-white hover:bg-sky-600 shadow-md dark:shadow-none"
             >
               بازگشت
+              <ArrowLeft size={18} />
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Timeline پیگیری سفارش */}
+      {/* Status select */}
       <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg">
         <h3 className="font-bold text-gray-800 dark:text-gray-300 flex items-center gap-2 mb-5">
           <span className="w-2 h-5 bg-sky-500 rounded-full"></span>
-          مراحل پیگیری سفارش
+          تغییر وضعیت سفارش
         </h3>
-        <OrderTimeline
+        <OrderStatusStepper
+          orderId={order._id}
           status={order.status}
           statusHistory={order.statusHistory}
           createdAt={order.createdAt}
@@ -298,7 +282,6 @@ export default function OrderDetailPage({ order }) {
             />
             {order.notes && <InfoRow label="یادداشت" value={order.notes} />}
           </InfoCard>
-
         </div>
       </div>
     </div>

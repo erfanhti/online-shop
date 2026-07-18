@@ -41,11 +41,11 @@ function TopFilterSection({ totalCount }) {
   ];
 
   return (
-    <div className="flex items-center gap-4 overflow-x-auto md:mb-2 scrollbar-none">
+    <div className="flex items-center gap-4 ">
       {/* آیکون و عنوان بخش */}
       <div className="hidden lg:flex items-center gap-1 dark:text-gray-400 text-sm font-medium whitespace-nowrap">
         <ArrowUpDown className="w-4 h-4" />
-        <span>مرتب‌سازی براساس:</span>
+        <span>مرتب‌سازی براساس :</span>
       </div>
 
       {/* لیست دکمه‌ها */}
@@ -68,9 +68,10 @@ function TopFilterSection({ totalCount }) {
             </li>
           );
         })}
-        <span className="text-sm text-sky-600 bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-xl font-medium">
-          {sp(totalCount)} محصول
-        </span>
+        <div className="max-xl:absolute max-xl:top-2 max-xl:left-20 text-xs text-sky-600 bg-gray-100 dark:bg-gray-700 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1">
+          <span>{sp(totalCount)}</span>
+          <span>محصول </span>
+        </div>
       </ul>
     </div>
   );

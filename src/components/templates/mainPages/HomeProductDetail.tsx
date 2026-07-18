@@ -9,6 +9,7 @@ import TrustBadges from "./TrustBadges";
 import TabSectionsClient from "./TabSectionsClient";
 import ShareProductButton from "@/components/elements/ShareProductButton";
 import AddToWishlistButton from "@/components/modules/mainPage/AddToWishlistButton";
+import TrackProductView from "@/components/modules/mainPage/TrackProductView";
 
 export default function HomeProductDetail({
   product,
@@ -29,6 +30,9 @@ export default function HomeProductDetail({
 
   return (
     <div className="container mx-auto my-4 bg-gray-50 dark:bg-gray-900 p-6 rounded-2xl shadow-md space-y-8">
+      {/* ثبت بازدید محصول در localStorage (بدون رندر UI) */}
+      <TrackProductView product={product} />
+
       {/* Breadcrumb */}
       <div className="flex items-center justify-between">
         <nav className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
