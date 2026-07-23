@@ -1,7 +1,15 @@
-//@ts-nocheck
-import { models, model, Schema } from "mongoose";
+import mongoose, { models, model, Schema } from "mongoose";
 
-const reviewSchema = new Schema(
+interface IReview {
+  product: mongoose.Types.ObjectId;
+  user: mongoose.Types.ObjectId;
+  rating: number;
+  comment?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const reviewSchema = new Schema<IReview>(
   {
     product: {
       type: Schema.Types.ObjectId,
@@ -30,6 +38,6 @@ const reviewSchema = new Schema(
 
 reviewSchema.index({ product: 1, user: 1 }, { unique: true });
 
-const Review = models.Review || model("Review", reviewSchema);
+const Review = models.Review || model<IReview>("Review", reviewSchema);
 
 export default Review;

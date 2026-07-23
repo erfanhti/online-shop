@@ -1,7 +1,18 @@
-//@ts-nocheck
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model, models } from "mongoose";
 
-const cartSchema = new Schema(
+interface ICartItem<TProduct = mongoose.Types.ObjectId> {
+  productId: TProduct;
+  quantity: number;
+}
+
+interface ICart<TProduct = mongoose.Types.ObjectId> {
+  userId: mongoose.Types.ObjectId;
+  items: ICartItem<TProduct>[];
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const cartSchema = new Schema<ICart>(
   {
     userId: {
       type: Schema.Types.ObjectId,
@@ -29,6 +40,7 @@ const cartSchema = new Schema(
   { timestamps: true },
 );
 
-const Cart = models.Cart || model("Cart", cartSchema);
-
+const Cart = models.Cart || model<ICart>("Cart", cartSchema);
 export default Cart;
+
+export type { ICart, ICartItem };

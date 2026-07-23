@@ -1,14 +1,27 @@
-//@ts-nocheck
 import { Schema, model, models } from "mongoose";
 
-const categorySchema = new Schema(
+interface ICategory {
+  name: string;
+  slug: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const categorySchema = new Schema<ICategory>(
   {
-    name: { type: String, required: true, unique: true },
-    slug: { type: String, required: true, unique: true },
+    name: { type: String, required: true, unique: true, trim: true },
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
   },
   { timestamps: true },
 );
 
-const Category = models.Category || model("Category", categorySchema);
+const Category =
+  models.Category || model<ICategory>("Category", categorySchema);
 
 export default Category;

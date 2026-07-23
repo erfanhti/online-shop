@@ -1,8 +1,61 @@
-//@ts-nocheck
+import mongoose, { model, models, Schema } from "mongoose";
 
-import { model, models, Schema } from "mongoose";
+type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
 
-const orderSchema = new Schema(
+interface IOrderProduct {
+  productId: mongoose.Types.ObjectId;
+  name: string;
+  price: number;
+  quantity: number;
+  image?: string;
+}
+
+interface IShippingAddress {
+  title: string;
+  province: string;
+  city: string;
+  fullAddress: string;
+  postalCode: string;
+  phoneNumber: string;
+}
+
+interface IStatusHistoryEntry {
+  status: OrderStatus;
+  changedAt: Date;
+}
+
+interface IOrder {
+  userId: mongoose.Types.ObjectId;
+  orderNumber: string;
+  products: IOrderProduct[];
+  subtotal: number;
+  discountAmount: number;
+  shippingCost: number;
+  taxAmount: number;
+  totalPrice: number;
+  shippingAddress: IShippingAddress;
+  status: OrderStatus;
+  statusHistory: IStatusHistoryEntry[];
+  paymentMethod: "card" | "wallet";
+  shippingMethod: string;
+  paymentStatus: "pending" | "paid" | "failed";
+  refId?: string | null;
+  couponCode?: string;
+  notes?: string;
+  cancelReason?: string;
+  cancelDescription?: string;
+  whoCancelled?: "ADMIN" | "USER";
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const orderSchema = new Schema<IOrder>(
   {
     userId: {
       type: Schema.Types.ObjectId,
@@ -47,7 +100,6 @@ const orderSchema = new Schema(
       default: 0,
       min: 0,
     },
-
     shippingCost: {
       type: Number,
       default: 0,
@@ -63,7 +115,6 @@ const orderSchema = new Schema(
       required: [true, "قیمت کل الزامی است"],
       min: 0,
     },
-
     shippingAddress: {
       title: {
         type: String,
@@ -90,7 +141,6 @@ const orderSchema = new Schema(
         required: [true, "شماره تلفن الزامی است"],
       },
     },
-
     status: {
       type: String,
       enum: [
@@ -103,7 +153,6 @@ const orderSchema = new Schema(
       ],
       default: "pending",
     },
-
     statusHistory: {
       type: [
         {
@@ -124,19 +173,16 @@ const orderSchema = new Schema(
       ],
       default: [],
     },
-
     paymentMethod: {
       type: String,
       enum: ["card", "wallet"],
       default: "card",
       required: [true, "روش پرداخت الزامی است"],
     },
-
     shippingMethod: {
       type: String,
       required: [true, "روش ارسال الزامی است"],
     },
-
     paymentStatus: {
       type: String,
       enum: ["pending", "paid", "failed"],
@@ -146,15 +192,10 @@ const orderSchema = new Schema(
       type: String,
       default: null,
     },
-
     couponCode: String,
-
     notes: String,
-
     cancelReason: String,
-
     cancelDescription: String,
-
     whoCancelled: { type: String, enum: ["ADMIN", "USER"] },
   },
   {
@@ -166,6 +207,7 @@ orderSchema.index({ userId: 1, createdAt: -1 });
 orderSchema.index({ orderNumber: 1 });
 orderSchema.index({ status: 1 });
 
-const Order = models.Order || model("Order", orderSchema);
+const Order = models.Order || model<IOrder>("Order", orderSchema);
 
 export default Order;
+export type { IOrder, IOrderProduct, IShippingAddress, OrderStatus };

@@ -1,8 +1,17 @@
-//@ts-nocheck
-
 import { model, models, Schema } from "mongoose";
 
-const couponSchema = new Schema(
+interface ICoupon {
+  code: string;
+  percent: number;
+  maxUse: number | null;
+  used: number;
+  expiresAt: Date | null;
+  isActive: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const couponSchema = new Schema<ICoupon>(
   {
     code: {
       type: String,
@@ -20,5 +29,5 @@ const couponSchema = new Schema(
   { timestamps: true },
 );
 
-const Coupon = models.Coupon || model("Coupon", couponSchema);
+const Coupon = models.Coupon || model<ICoupon>("Coupon", couponSchema);
 export default Coupon;

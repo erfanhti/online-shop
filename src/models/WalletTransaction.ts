@@ -1,37 +1,83 @@
-//@ts-nocheck
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model, models } from "mongoose";
 
-const walletTransactionSchema = new Schema(
+interface IWalletTransaction {
+  userId: mongoose.Types.ObjectId;
+  type: "charge" | "payment" | "refund" | "admin_add" | "admin_deduct";
+  amount: number;
+  balanceAfter: number | null;
+  status: "pending" | "completed" | "failed";
+  description: string;
+  orderId: mongoose.Types.ObjectId | null;
+  authority: string | null;
+  refId: string | null;
+  adminId: mongoose.Types.ObjectId | null;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const walletTransactionSchema = new Schema<IWalletTransaction>(
   {
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User_Shop",
-      required: true,
+      required: [true, "شناسه کاربر برای ثبت تراکنش الزامی است"],
       index: true,
     },
     type: {
       type: String,
-      enum: ["charge", "payment", "refund", "admin_add", "admin_deduct"],
-      required: true,
+      enum: {
+        values: ["charge", "payment", "refund", "admin_add", "admin_deduct"],
+        message: "نوع تراکنش وارد شده معتبر نیست",
+      },
+      required: [true, "وارد کردن نوع تراکنش الزامی است"],
     },
-    amount: { type: Number, required: true },
-    balanceAfter: { type: Number, default: null },
+    amount: {
+      type: Number,
+      required: [true, "وارد کردن مبلغ تراکنش الزامی است"],
+    },
+    balanceAfter: {
+      type: Number,
+      default: null,
+    },
     status: {
       type: String,
-      enum: ["pending", "completed", "failed"],
+      enum: {
+        values: ["pending", "completed", "failed"],
+        message: "وضعیت تراکنش وارد شده معتبر نیست",
+      },
       default: "completed",
     },
-    description: { type: String, default: "" },
-    orderId: { type: Schema.Types.ObjectId, ref: "Order", default: null },
-    authority: { type: String, default: null },
-    refId: { type: String, default: null },
-    adminId: { type: Schema.Types.ObjectId, ref: "User_Shop", default: null },
+    description: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    orderId: {
+      type: Schema.Types.ObjectId,
+      ref: "Order",
+      default: null,
+    },
+    authority: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    refId: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    adminId: {
+      type: Schema.Types.ObjectId,
+      ref: "User_Shop",
+      default: null,
+    },
   },
   { timestamps: true },
 );
 
 const WalletTransaction =
   models.WalletTransaction ||
-  model("WalletTransaction", walletTransactionSchema);
+  model<IWalletTransaction>("WalletTransaction", walletTransactionSchema);
 
 export default WalletTransaction;
