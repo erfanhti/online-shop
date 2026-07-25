@@ -1,15 +1,23 @@
-//@ts-nocheck
-//getCartCount.ts
-import { getServerSession } from "next-auth";
+import { getServerSession, Session } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { cache } from "react";
 import Cart from "@/models/Cart";
 import connectDB from "@/utils/connectDB";
 
-async function fetchData() {
+interface CartCountResult {
+  cartCount: number;
+  session: Session | null;
+  success?: boolean;
+}
+
+async function fetchData(): Promise<CartCountResult> {
+  let session: Session | null = null;
+
   try {
     await connectDB();
-    const session = await getServerSession(authOptions);
+
+    session = await getServerSession(authOptions);
+
     const userCart = await Cart.findOne({ userId: session?.user?.id });
 
     if (!session?.user || !userCart) {
@@ -17,7 +25,7 @@ async function fetchData() {
     }
 
     const cartCount = userCart.items.reduce(
-      (sum, item) => sum + item.quantity,
+      (sum: number, item: { quantity: number }) => sum + item.quantity,
       0,
     );
 

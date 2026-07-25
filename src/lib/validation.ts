@@ -1,4 +1,3 @@
-//@ts-nocheck
 import z from "zod";
 
 export const signupSchema = z.object({
@@ -8,8 +7,9 @@ export const signupSchema = z.object({
     .trim()
     .toLowerCase()
     .email("فرمت ایمیل وارد شده صحیح نیست!"),
-  password: z.string().min(5, "رمز عبور باید شامل حدافل 5 کاراکتر باشد"),
+  password: z.string().min(5, "رمز عبور باید شامل حداقل 5 کاراکتر باشد"),
 });
+export type SignupInput = z.infer<typeof signupSchema>;
 
 export const signinSchema = z.object({
   email: z
@@ -17,36 +17,35 @@ export const signinSchema = z.object({
     .trim()
     .toLowerCase()
     .email("فرمت ایمیل وارد شده صحیح نیست!"),
-  password: z.string().min(5, "رمز عبور باید شامل حدافل 5 کاراکتر باشد"),
+  password: z.string().min(5, "رمز عبور باید شامل حداقل 5 کاراکتر باشد"),
 });
+export type SigninInput = z.infer<typeof signinSchema>;
 
 export const productSchema = z
   .object({
     name: z.string().trim().min(2, "عنوان محصول باید حداقل 2 کاراکتر باشد"),
-    description: z.string().min(1, "وارد کردن توضیحات الزامی است"),
-    category: z.string().min(1, "وارد کردن دسته بندی الزامی است"),
-    isActive: z.boolean("وضعیت محصول را مشخص کنید"),
+    description: z.string().trim().min(1, "وارد کردن توضیحات الزامی است"),
+    category: z.string().trim().min(1, "وارد کردن دسته بندی الزامی است"),
+    isActive: z.boolean({ error: "وضعیت محصول را مشخص کنید" }),
     price: z.coerce.number().positive("قیمت باید عدد مثبت باشد"),
     discount: z.coerce
       .number()
-      .min(0, "مقدار تخفیف باید عددی مثبت بین 1 تا 100 باشد")
+      .min(0, "مقدار تخفیف باید بین ۰ تا ۱۰۰ باشد")
       .max(100, "مقدار تخفیف باید عددی مثبت بین 1 تا 100 باشد")
-      .default(0)
-      .optional(),
+      .default(0),
     stock: z.coerce
       .number()
-      .min(0, "موجودی محصول نمیتواند عدد منفی باشد   ")
-      .max(100, "نهایت تعداد موجودی محصول 100 عدد است")
-      .int(),
-    brand: z.string().min(1, "وارد کردن برند الزامی است"),
-    rating: z.coerce.number().int().default(0),
+      .int()
+      .min(0, "موجودی محصول نمیتواند عدد منفی باشد")
+      .max(100, "نهایت تعداد موجودی محصول 100 عدد است"),
+    brand: z.string().trim().min(1, "وارد کردن برند الزامی است"),
+    rating: z.coerce.number().int().min(0).max(5).default(0),
     images: z
       .array(
         z.object({
           url: z
-            .string({ required_errors: "وارد کردن لینک الزامی است" })
-            .url("لینک عکس معتبر نیست")
-            .min(1, "لطفا مقدار معتبر وارد کنید")
+            .string({ error: "وارد کردن لینک الزامی است" })
+            .url({ error: "لینک عکس معتبر نیست" })
             .trim(),
         }),
       )
@@ -55,12 +54,12 @@ export const productSchema = z
       .array(
         z.object({
           key: z
-            .string({ required_errors: "وارد کردن مشخصه الزامی است" })
+            .string({ error: "وارد کردن مشخصه الزامی است" })
             .min(1, "مقدار مشخصه را وارد کنید")
             .max(32, "مقدار مشخصه حداکثر میتواند 32 کاراکتر باشد")
             .trim(),
           value: z
-            .string({ required_errors: "وارد کردن توضیحات الزامی است" })
+            .string({ error: "وارد کردن توضیحات الزامی است" })
             .min(1, "توضیحات مشخصه را وارد کنید")
             .max(220, "توضیحات میتواند حداکثر 220 کاراکتر باشد")
             .trim(),
@@ -70,47 +69,55 @@ export const productSchema = z
   })
   .refine(
     (data) => {
-      if (data.discountPrice && data.discountPrice >= data.price) return false;
+      const discountAmount = (data.price * (data.discount || 0)) / 100;
+      const finalPrice = data.price - discountAmount;
 
-      return true;
+      return finalPrice > 0;
     },
     {
-      message: "قیمت محصول با تخفیف باید کمتر از قیمت اصلی محصول باشد",
-      path: ["discountPrice"],
+      error: "میزان تخفیف نمی‌تواند کل قیمت محصول را صفر یا منفی کند",
+      path: ["discount"],
     },
   );
 
+export type ProductInput = z.infer<typeof productSchema>;
+
 export const categorySchema = z.object({
-  name: z.string().min(2, "نام دسته بندی حداقل 2 کاراکتر باید باشد").trim(),
-  slug: z.string().min(2).toLowerCase().trim(),
+  name: z.string().trim().min(2, "نام دسته بندی حداقل 2 کاراکتر باید باشد"),
+  slug: z.string().trim().min(2).toLowerCase(),
 });
+
+export type CategoryInput = z.infer<typeof categorySchema>;
 
 export const filterSchema = z.object({
   discountPrice: z.coerce
     .number()
+    .int()
     .max(100, "حداکثر مقدار تخفیف 100 است")
-    .min(0, "مقدار تخفیف نمیتواند عدد منفی باشد")
-    .int(),
+    .min(0, "مقدار تخفیف نمیتواند عدد منفی باشد"),
 
-  stock: z.coerce.number().min(0, "مقدار موجودی نمیتواند عدد منفی باشد").int(),
+  stock: z.coerce.number().int().min(0, "مقدار موجودی نمیتواند عدد منفی باشد"),
+
   rating: z.coerce
     .number()
+    .int()
     .min(0, "امتیاز نمیتواند عدد منفی باشد")
-    .max(5, "حداکثر مقدار امتیاز 5 است")
-    .int(),
+    .max(5, "حداکثر مقدار امتیاز 5 است"),
 });
+
+export type FilterInput = z.infer<typeof filterSchema>;
 
 export const editUserSchema = z.object({
   name: z.string().trim().min(3, "نام باید حداقل شامل 3 کاراکتر باشد"),
 });
 
+export type EditUserInput = z.infer<typeof editUserSchema>;
+
 export const checkoutSchema = z.object({
-  paymentMethod: z.enum(["card", "wallet"], {
-    errorMap: () => ({ message: "روش پرداخت معتبر نیست" }),
-  }),
+  paymentMethod: z.enum(["card", "wallet"]),
   couponCode: z
     .string()
-    .max(5, "کد تخفیف نباید بیشتر از ۵ کاراکتر باشد")
+    .max(20, "کد تخفیف نباید بیشتر از ۲۰ کاراکتر باشد")
     .optional()
     .nullable(),
   notes: z
@@ -120,47 +127,63 @@ export const checkoutSchema = z.object({
     .nullable(),
 });
 
+export type CheckoutInput = z.infer<typeof checkoutSchema>;
+
 export const couponSchema = z.object({
   code: z.string().uppercase().trim().min(1, "وارد کردن کد تخفیف اجباری است"),
 
-  percent: z
+  percent: z.coerce
     .number()
     .min(1, "درصد باید بین ۱ تا ۱۰۰ باشد")
     .max(100, "درصد باید بین ۱ تا ۱۰۰ باشد"),
 
-  maxUse: z
+  maxUse: z.coerce
     .number()
-    .min(0, "این مقدار باید عدد مثبت باشد")
+    .min(1, "این مقدار باید بیشتر از ۱ باشد")
     .optional()
     .nullable(),
 });
+
+export type CouponInput = z.infer<typeof couponSchema>;
 
 export const profileSchema = z.object({
   name: z.string().trim().min(3, "نام باید حداقل ۳ کاراکتر باشد"),
   email: z.string().trim().toLowerCase().email("فرمت ایمیل صحیح نیست"),
 });
+export type ProfileInput = z.infer<typeof profileSchema>;
 
 export const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1, "رمز عبور فعلی الزامی است"),
-    newPassword: z.string().min(5, "رمز عبور جدید باید حداقل ۵ کاراکتر باشد"),
-    confirmPassword: z.string().min(1, "تکرار رمز عبور الزامی است"),
+    currentPassword: z.string().trim().min(1, "رمز عبور فعلی الزامی است"),
+    newPassword: z
+      .string()
+      .trim()
+      .min(5, "رمز عبور جدید باید حداقل ۵ کاراکتر باشد"),
+    confirmPassword: z.string().trim().min(1, "تکرار رمز عبور الزامی است"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: "رمز عبور جدید و تکرار آن یکسان نیستند",
     path: ["confirmPassword"],
   });
 
+export type PasswordInput = z.infer<typeof passwordSchema>;
+
 export const addressSchema = z.object({
-  title: z.string().min(2, "عنوان آدرس باید حداقل ۲ کاراکتر باشد"),
-  province: z.string().min(2, "استان را وارد کنید"),
-  city: z.string().min(2, "شهر را وارد کنید"),
-  fullAddress: z.string().min(10, "آدرس کامل باید حداقل ۱۰ کاراکتر باشد"),
-  postalCode: z.string().regex(/^\d{10}$/, "کد پستی باید ۱۰ رقم باشد"),
+  title: z.string().trim().min(2, "عنوان آدرس باید حداقل ۲ کاراکتر باشد"),
+  province: z.string().trim().min(2, "استان را وارد کنید"),
+  city: z.string().trim().min(2, "شهر را وارد کنید"),
+  fullAddress: z
+    .string()
+    .trim()
+    .min(10, "آدرس کامل باید حداقل ۱۰ کاراکتر باشد"),
+  postalCode: z
+    .string()
+    .regex(/^\d{10}$/, { error: "کد پستی باید ۱۰ رقم باشد" }),
   phoneNumber: z
     .string()
-    .regex(/^09\d{9}$/, "شماره موبایل را به‌صورت صحیح وارد کنید"),
+    .regex(/^09\d{9}$/, { error: "شماره موبایل را به‌صورت صحیح وارد کنید" }),
 });
+export type AddressInput = z.infer<typeof addressSchema>;
 
 export const shippingMethodSchema = z.object({
   value: z
@@ -168,25 +191,30 @@ export const shippingMethodSchema = z.object({
     .trim()
     .toLowerCase()
     .min(3, "این مقدار باید حداقل ۳ کاراکتر باشد")
-    .regex(/^[a-z0-9_-]+$/, "فقط حروف انگلیسی کوچک، اعداد، - و _ مجاز هستند"),
-  label: z.string().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
+    .regex(/^[a-z0-9_-]+$/, {
+      error: "فقط حروف انگلیسی کوچک، اعداد، - و _ مجاز هستند",
+    }),
+  label: z.string().trim().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
   price: z.coerce.number().min(0, "حداقل مقدار هزینه ۰ میتواند باشد").int(),
-  time: z.string().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
+  time: z.string().trim().min(3, "این مقدار باید حداقل ۳ کاراکتر باشد"),
 });
+
+export type ShippingMethodInput = z.infer<typeof shippingMethodSchema>;
 
 export const walletChargeSchema = z.object({
   amount: z.coerce
-    .number({ invalid_type_error: "مبلغ وارد شده معتبر نیست" })
+    .number({ error: "مبلغ وارد شده معتبر نیست" })
     .min(100000, "حداقل مبلغ شارژ کیف پول ۱۰۰,۰۰۰ تومان است"),
 });
+export type WalletChargeInput = z.infer<typeof walletChargeSchema>;
 
 export const adminWalletSchema = z.object({
   userId: z.string().min(1, "کاربر مورد نظر یافت نشد"),
   action: z.enum(["add", "deduct"], {
-    errorMap: () => ({ message: "نوع عملیات معتبر نیست" }),
+    error: "نوع عملیات نامعتبر است",
   }),
   amount: z.coerce
-    .number({ invalid_type_error: "مبلغ وارد شده معتبر نیست" })
+    .number({ error: "مبلغ وارد شده معتبر نیست" })
     .positive("مبلغ باید عددی مثبت باشد"),
   description: z
     .string()
@@ -194,3 +222,4 @@ export const adminWalletSchema = z.object({
     .optional()
     .nullable(),
 });
+export type AdminWalletInput = z.infer<typeof adminWalletSchema>;

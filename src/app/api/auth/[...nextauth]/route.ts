@@ -1,16 +1,31 @@
-//@ts-nocheck
-
 import CredentialsProvider from "next-auth/providers/credentials";
-import NextAuth from "next-auth";
+import NextAuth, { NextAuthOptions } from "next-auth";
 import User_Shop from "@/models/User";
 import connectDB from "@/utils/connectDB";
 import { comparePassword } from "@/utils/authPassword";
 
-export const authOptions = {
+export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   providers: [
     CredentialsProvider({
+      name: "Credentials",
+
+      credentials: {
+        email: {
+          label: "Email",
+          type: "email",
+        },
+        password: {
+          label: "Password",
+          type: "password",
+        },
+      },
+
       async authorize(credentials) {
+        if (!credentials) {
+          throw new Error("لطفا اطلاعات معتبر وارد کنید");
+        }
+
         const { email, password } = credentials;
 
         try {
@@ -37,7 +52,6 @@ export const authOptions = {
   ],
   callbacks: {
     async jwt({ token, user }) {
-      // هنگام لاگین، role را در token ذخیره کن
       if (user) {
         token.role = user.role;
         token.id = user.id.toString();
@@ -45,7 +59,6 @@ export const authOptions = {
       return token;
     },
     async session({ session, token }) {
-      // role را به session اضافه کن
       if (token) {
         session.user.role = token.role;
         session.user.id = token.id;
