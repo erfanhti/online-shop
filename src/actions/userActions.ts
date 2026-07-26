@@ -1,33 +1,40 @@
-//@ts-nocheck
 "use server";
 
+import z from "zod";
 import User_Shop from "@/models/User";
 import connectDB from "@/utils/connectDB";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { editUserSchema } from "@/lib/validation";
-import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/utils/requireAdminFn";
+import type { IUser } from "@/models/User";
+import { isAuthError } from "@/utils/errorHelpers";
 
-async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session || session?.user?.role !== "ADMIN") {
-    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
-    error.isAuthError = true;
-    throw error;
-  }
+type UserRole = IUser["role"];
+
+type UserFormErrors = z.inferFlattenedErrors<
+  typeof editUserSchema
+>["fieldErrors"];
+
+interface UserActionState {
+  success?: boolean;
+  message?: string;
+  errors?: UserFormErrors;
 }
 
 /////////////////
 //Edit User
 
-export async function editUser(previousState, formData) {
+export async function editUser(
+  previousState: UserActionState,
+  formData: FormData,
+): Promise<UserActionState> {
   try {
     await connectDB();
     await requireAdmin();
 
-    const userId = formData.get("id");
-    const newRole = formData.get("role");
-    const name = formData.get("name");
+    const userId = formData.get("id") as string;
+    const newRole = formData.get("role") as UserRole;
+    const name = formData.get("name") as string;
 
     if (newRole === "USER") {
       const adminsCount = await User_Shop.countDocuments({ role: "ADMIN" });
@@ -69,7 +76,7 @@ export async function editUser(previousState, formData) {
   } catch (error) {
     console.error("Edit User Error:", error);
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -83,7 +90,7 @@ export async function editUser(previousState, formData) {
 //////////////////
 //Delete User
 
-export async function deleteUser(userId) {
+export async function deleteUser(userId: string): Promise<UserActionState> {
   try {
     await connectDB();
     await requireAdmin();
@@ -112,7 +119,7 @@ export async function deleteUser(userId) {
   } catch (error) {
     console.error("Delete User Error:", error);
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",

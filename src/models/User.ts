@@ -50,3 +50,4 @@ const userSchema = new Schema<IUser>({
 const User_Shop = models.User_Shop || model<IUser>("User_Shop", userSchema);
 
 export default User_Shop;
+export type { IUser };

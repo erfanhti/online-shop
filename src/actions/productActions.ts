@@ -1,27 +1,37 @@
-//@ts-nocheck
 "use server";
 
 import connectDB from "@/utils/connectDB";
-import User_Shop from "@/models/User";
 import Product from "@/models/Product";
 import { productSchema } from "@/lib/validation";
 import { randomNumber } from "@/utils/replaceNumbers";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/utils/requireAdminFn";
+import z from "zod";
+import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
 
-async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session || session?.user?.role !== "ADMIN") {
-    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
-    error.isAuthError = true;
-    throw error;
-  }
+// ─────────────────────────────────────────
+type ProductFormErrors = z.inferFlattenedErrors<
+  typeof productSchema
+>["fieldErrors"];
+
+interface ProductActionState {
+  success?: boolean;
+  message?: string;
+  errors?: ProductFormErrors;
+  existProduct?: boolean;
 }
+
+// ─────────────────────────────────────────
+
 //////////////////////
 //Create Product
 
-export async function addProduct(previousState, formData) {
+export async function addProduct(
+  previousState: ProductActionState,
+  formData: FormData,
+): Promise<ProductActionState> {
   try {
     await connectDB();
     await requireAdmin();
@@ -29,39 +39,39 @@ export async function addProduct(previousState, formData) {
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
 
-    const urls = formData.getAll("url");
+    const urls = formData.getAll("url") as string[];
     const images = urls
       .map((url) => ({ url: url.trim() }))
       .filter((i) => i.url !== "");
 
-    const keys = formData.getAll("key");
-    const values = formData.getAll("value");
+    const keys = formData.getAll("key") as string[];
+    const values = formData.getAll("value") as string[];
     const specs = keys
       .map((key, index) => ({
         key: key.trim(),
-        value: values[index]?.trim(),
+        value: values[index]?.trim() ?? "",
       }))
       .filter((i) => i.key !== "");
 
-    const isActive = () => {
+    const isActive = (): boolean | undefined => {
       const activeStatus = formData.get("isActive");
       if (activeStatus === "true") return true;
       if (activeStatus === "false") return false;
     };
 
     const form = {
-      name: formData.get("name"),
-      description: formData.get("description"),
-      price: +formData.get("price"),
-      discount: +formData.get("discount") || 0,
-      category: formData.get("category"),
-      brand: formData.get("brand"),
-      stock: +formData.get("stock"),
+      name: formData.get("name") as string,
+      description: formData.get("description") as string,
+      price: Number(formData.get("price")),
+      discount: Number(formData.get("discount")) || 0,
+      category: formData.get("category") as string,
+      brand: formData.get("brand") as string,
+      stock: Number(formData.get("stock")),
       sku: randomNumber(),
       isActive: isActive(),
       rating: 0,
-      images: images,
-      specs: specs,
+      images,
+      specs,
       userId,
     };
 
@@ -80,7 +90,7 @@ export async function addProduct(previousState, formData) {
 
     return { success: true, message: "محصول با موفقیت ایجاد شد" };
   } catch (error) {
-    if (error.code === 11000) {
+    if (isMongoDuplicateError(error)) {
       return {
         success: false,
         existProduct: true,
@@ -88,7 +98,7 @@ export async function addProduct(previousState, formData) {
       };
     }
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -105,7 +115,7 @@ export async function addProduct(previousState, formData) {
 //////////////////////
 //Delete Product
 
-export async function deleteProduct(id) {
+export async function deleteProduct(id: string): Promise<ProductActionState> {
   try {
     await connectDB();
     await requireAdmin();
@@ -119,7 +129,7 @@ export async function deleteProduct(id) {
     return { success: true, message: "محصول مورد نظر با موفقیت حذف شد" };
   } catch (error) {
     console.error("deleteProduct error:", error);
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -132,44 +142,47 @@ export async function deleteProduct(id) {
 /////////////////
 //Edit Product
 
-export async function editProduct(previousState, formData) {
+export async function editProduct(
+  previousState: ProductActionState,
+  formData: FormData,
+): Promise<ProductActionState> {
   try {
     await connectDB();
     await requireAdmin();
 
-    const urls = formData.getAll("url");
+    const urls = formData.getAll("url") as string[];
     const images = urls
-      .map((url, index) => ({ url: url.trim() }))
+      .map((url) => ({ url: url.trim() }))
       .filter((i) => i.url !== "");
 
-    const keys = formData.getAll("key");
-    const values = formData.getAll("value");
+    const keys = formData.getAll("key") as string[];
+    const values = formData.getAll("value") as string[];
     const specs = keys
       .map((key, index) => ({
         key: key.trim(),
-        value: values[index]?.trim(),
+        value: values[index]?.trim() ?? "",
       }))
       .filter((i) => i.key !== "");
 
-    const isActive = () => {
+    const isActive = (): boolean | undefined => {
       const activeStatus = formData.get("isActive");
       if (activeStatus === "true") return true;
       if (activeStatus === "false") return false;
     };
 
-    const productId = formData.get("id");
+    const productId = formData.get("id") as string;
 
     const form = {
-      name: formData.get("name"),
-      description: formData.get("description"),
-      price: +formData.get("price"),
-      discount: +formData.get("discount") || 0,
-      category: formData.get("category"),
-      brand: formData.get("brand"),
-      stock: +formData.get("stock"),
+      name: formData.get("name") as string,
+      description: formData.get("description") as string,
+      price: Number(formData.get("price")),
+      discount: Number(formData.get("discount")) || 0,
+      category: formData.get("category") as string,
+      brand: formData.get("brand") as string,
+      stock: Number(formData.get("stock")),
       isActive: isActive(),
-      images: images,
-      specs: specs,
+      images,
+      specs,
     };
 
     const validateFields = productSchema.safeParse(form);
@@ -195,7 +208,7 @@ export async function editProduct(previousState, formData) {
     return { success: true, message: "محصول با موفقیت ویرایش شد" };
   } catch (error) {
     console.log("Edit Product Error:", error);
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",

@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use server";
 
 import crypto from "crypto";
@@ -6,36 +5,43 @@ import connectDB from "@/utils/connectDB";
 import User_Shop from "@/models/User";
 import { hashPassword } from "@/utils/authPassword";
 import { sendResetPasswordEmail } from "@/actions/emailActions";
-import { z } from "zod";
+import { forgotPasswordSchema, resetPasswordSchema } from "@/lib/validation";
+import z from "zod";
+
+type ResetPasswordFormErrors = z.inferFlattenedErrors<
+  typeof resetPasswordSchema
+>["fieldErrors"];
+
+type ForgotPasswordFormErrors = z.inferFlattenedErrors<
+  typeof forgotPasswordSchema
+>["fieldErrors"];
+
+interface ForgotPasswordActionState {
+  success?: boolean;
+  message?: string;
+  errors?: ForgotPasswordFormErrors;
+}
+
+interface ResetPasswordActionState {
+  success?: boolean;
+  message?: string;
+  errors?: ResetPasswordFormErrors;
+  expired?: boolean;
+}
 
 const RESET_TOKEN_EXPIRY_MS = 15 * 60 * 1000; // ۱۵ دقیقه
-
-const forgotPasswordSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email("فرمت ایمیل وارد شده صحیح نیست!"),
-});
-
-const resetPasswordSchema = z
-  .object({
-    password: z.string().min(5, "رمز عبور باید حداقل ۵ کاراکتر باشد"),
-    confirmPassword: z.string().min(1, "تکرار رمز عبور الزامی است"),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "رمز عبور و تکرار آن یکسان نیستند",
-    path: ["confirmPassword"],
-  });
 
 // ─────────────────────────────────────────
 // مرحله ۱: درخواست لینک بازیابی
 // ─────────────────────────────────────────
-export async function requestPasswordReset(previousState, formData) {
+export async function requestPasswordReset(
+  previousState: ForgotPasswordActionState,
+  formData: FormData,
+): Promise<ForgotPasswordActionState> {
   try {
     await connectDB();
 
-    const email = formData.get("email");
+    const email = formData.get("email") as string;
 
     const validateFields = forgotPasswordSchema.safeParse({ email });
     if (!validateFields.success) {
@@ -89,7 +95,9 @@ export async function requestPasswordReset(previousState, formData) {
 // ─────────────────────────────────────────
 // مرحله ۲: بررسی اعتبار توکن (برای نمایش/عدم نمایش فرم)
 // ─────────────────────────────────────────
-export async function verifyResetToken(token) {
+export async function verifyResetToken(
+  token: string,
+): Promise<{ valid: boolean }> {
   try {
     await connectDB();
 
@@ -112,7 +120,11 @@ export async function verifyResetToken(token) {
 // ─────────────────────────────────────────
 // مرحله ۳: ثبت رمز عبور جدید
 // ─────────────────────────────────────────
-export async function resetPassword(token, previousState, formData) {
+export async function resetPassword(
+  token: string,
+  previousState: ResetPasswordActionState,
+  formData: FormData,
+): Promise<ResetPasswordActionState> {
   try {
     await connectDB();
 
@@ -121,8 +133,8 @@ export async function resetPassword(token, previousState, formData) {
     }
 
     const form = {
-      password: formData.get("password"),
-      confirmPassword: formData.get("confirmPassword"),
+      password: formData.get("password") as string,
+      confirmPassword: formData.get("confirmPassword") as string,
     };
 
     const validateFields = resetPasswordSchema.safeParse(form);
@@ -154,6 +166,7 @@ export async function resetPassword(token, previousState, formData) {
     user.password = hashedPassword;
     user.resetPasswordToken = null;
     user.resetPasswordExpires = null;
+
     await user.save();
 
     return { success: true, message: "رمز عبور شما با موفقیت تغییر یافت" };

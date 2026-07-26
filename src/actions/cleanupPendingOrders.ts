@@ -1,11 +1,9 @@
-//@ts-nocheck
-
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import Order from "@/models/Order";
 import connectDB from "@/utils/connectDB";
 import { getServerSession } from "next-auth";
 
-export async function cleanupPendingOrders() {
+export async function cleanupPendingOrders(): Promise<void> {
   try {
     await connectDB();
 

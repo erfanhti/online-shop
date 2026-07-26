@@ -1,24 +1,27 @@
-//@ts-nocheck
 "use server";
 
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import z from "zod";
 import { shippingMethodSchema } from "@/lib/validation";
 import ShippingMethod from "@/models/ShippingMethod";
 import connectDB from "@/utils/connectDB";
-import { getServerSession } from "next-auth";
+import { requireAdmin } from "@/utils/requireAdminFn";
 import { revalidatePath } from "next/cache";
+import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
 
-async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session || session?.user?.role !== "ADMIN") {
-    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
-    error.isAuthError = true;
-    throw error;
-  }
+type ShippingMethodFormErrors = z.inferFlattenedErrors<
+  typeof shippingMethodSchema
+>["fieldErrors"];
+interface ShippingMethodActionState {
+  success?: boolean;
+  message?: string;
+  errors?: ShippingMethodFormErrors;
 }
 
 // ---- ادمین: ساخت روش های ارسال ----
-export async function createShippingMethod(previousState, formData) {
+export async function createShippingMethod(
+  previousState: ShippingMethodActionState,
+  formData: FormData,
+): Promise<ShippingMethodActionState> {
   try {
     await connectDB();
     await requireAdmin();
@@ -34,21 +37,21 @@ export async function createShippingMethod(previousState, formData) {
       };
     }
 
-    const shippingMethod = await ShippingMethod.create(form);
+    await ShippingMethod.create(form);
 
     revalidatePath("/panel/shippingMethods");
     return { success: true, message: "روش ارسال جدید با موفقیت ساخته شد" };
   } catch (error) {
     console.error("Shipping Method creation error:", error);
 
-    if (error.code === 11000) {
+    if (isMongoDuplicateError(error)) {
       return {
         success: false,
         message: "این روش ارسال قبلاً ثبت شده است",
       };
     }
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -68,6 +71,7 @@ export async function getMethods() {
     await connectDB();
 
     const methods = await ShippingMethod.find().sort({ createdAt: -1 }).lean();
+
     return JSON.parse(JSON.stringify(methods));
   } catch (error) {
     console.error("Get Methods Error", error);
@@ -79,7 +83,9 @@ export async function getMethods() {
 }
 
 // ---- ادمین: حذف روش ارسال ----
-export async function deleteShippingMethod(id) {
+export async function deleteShippingMethod(
+  id: string,
+): Promise<ShippingMethodActionState> {
   try {
     await connectDB();
     await requireAdmin();
@@ -90,7 +96,7 @@ export async function deleteShippingMethod(id) {
   } catch (error) {
     console.error("Delete Shipping Method Error", error);
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -102,7 +108,10 @@ export async function deleteShippingMethod(id) {
 }
 
 // ---- ادمین: ویرایش روش ارسال ----
-export async function editShippingMethod(previousState, formData) {
+export async function editShippingMethod(
+  previousState: ShippingMethodActionState,
+  formData: FormData,
+): Promise<ShippingMethodActionState> {
   try {
     await connectDB();
     await requireAdmin();
@@ -121,7 +130,7 @@ export async function editShippingMethod(previousState, formData) {
 
     const { value, label, price, time } = validateFields.data;
 
-    const methodId = formData.get("id");
+    const methodId = formData.get("id") as string;
 
     const method = await ShippingMethod.findByIdAndUpdate(
       methodId,
@@ -153,14 +162,14 @@ export async function editShippingMethod(previousState, formData) {
   } catch (error) {
     console.error("Edit Shipping Method Error", error);
 
-    if (error.code === 11000) {
+    if (isMongoDuplicateError(error)) {
       return {
         success: false,
         message: "این روش ارسال قبلاً ثبت شده است",
       };
     }
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",

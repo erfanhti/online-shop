@@ -223,3 +223,25 @@ export const adminWalletSchema = z.object({
     .nullable(),
 });
 export type AdminWalletInput = z.infer<typeof adminWalletSchema>;
+
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("فرمت ایمیل وارد شده صحیح نیست!"),
+});
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+
+export const resetPasswordSchema = z
+  .object({
+    password: z.string().min(5, "رمز عبور باید حداقل ۵ کاراکتر باشد"),
+    confirmPassword: z.string().min(1, "تکرار رمز عبور الزامی است"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "رمز عبور و تکرار آن یکسان نیستند",
+    path: ["confirmPassword"],
+  });
+  export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+

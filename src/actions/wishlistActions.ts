@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use server";
 
 import Wishlist from "@/models/Wishlist";
@@ -7,7 +6,19 @@ import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
-export async function toggleWishlist(productId, userId) {
+// ─────────────────────────────────────────
+interface ProductActionState {
+  success: boolean;
+  message: string;
+  isFavorite?: boolean;
+}
+
+// ─────────────────────────────────────────
+
+export async function toggleWishlist(
+  productId: string,
+  userId: string,
+): Promise<ProductActionState> {
   try {
     await connectDB();
 
@@ -45,6 +56,7 @@ export async function toggleWishlist(productId, userId) {
       wishlist.products = wishlist.products.filter(
         (id) => id.toString() !== productId,
       );
+
       await wishlist.save();
 
       revalidatePath(`/product/${productId}`);

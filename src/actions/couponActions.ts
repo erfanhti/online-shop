@@ -1,33 +1,42 @@
-//@ts-nocheck
-
 "use server";
 
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import z from "zod";
 import { couponSchema } from "@/lib/validation";
 import Coupon from "@/models/Coupon";
 import connectDB from "@/utils/connectDB";
-import { getServerSession } from "next-auth";
+import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
+import { requireAdmin } from "@/utils/requireAdminFn";
 import { revalidatePath } from "next/cache";
 
-// بررسی ادمین بودن
-async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session || session?.user?.role !== "ADMIN") {
-    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
-    error.isAuthError = true;
-    throw error;
-  }
+type CouponFormErrors = z.inferFlattenedErrors<
+  typeof couponSchema
+>["fieldErrors"];
+
+interface CouponActionState {
+  success?: boolean;
+  message?: string;
+  errors?: CouponFormErrors;
+}
+
+interface ValidateCouponResult {
+  valid: boolean;
+  message?: string;
+  percent?: number;
+  code?: string;
 }
 
 // ---- ادمین: ساخت کوپن ----
-export async function createCoupon(previousState, formData) {
+export async function createCoupon(
+  previousState: CouponActionState,
+  formData: FormData,
+): Promise<CouponActionState> {
   try {
     await connectDB();
     await requireAdmin();
 
     const code = formData.get("code")?.toString().toUpperCase().trim();
-    const percent = +formData.get("percent");
-    const expiresAt = formData.get("expiresAt") || null;
+    const percent = Number(formData.get("percent"));
+    const expiresAt = (formData.get("expiresAt") as string) || null;
     const maxUse = formData.get("maxUse")
       ? Number(formData.get("maxUse"))
       : null;
@@ -53,14 +62,14 @@ export async function createCoupon(previousState, formData) {
   } catch (error) {
     console.error("Coupon creation error:", error);
 
-    if (error.code === 11000) {
+    if (isMongoDuplicateError(error)) {
       return {
         success: false,
         message: "این کد تخفیف قبلاً ثبت شده است",
       };
     }
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -75,7 +84,7 @@ export async function createCoupon(previousState, formData) {
 }
 
 // ---- ادمین: حذف کوپن ----
-export async function deleteCoupon(id) {
+export async function deleteCoupon(id: string): Promise<CouponActionState> {
   try {
     await connectDB();
     await requireAdmin();
@@ -86,7 +95,7 @@ export async function deleteCoupon(id) {
   } catch (error) {
     console.log("Delete Coupon Error:", error);
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -107,7 +116,9 @@ export async function getCoupons() {
 }
 
 // ---- کاربر: اعتبارسنجی کوپن ----
-export async function validateCoupon(code) {
+export async function validateCoupon(
+  code: string,
+): Promise<ValidateCouponResult> {
   try {
     await connectDB();
 
@@ -123,7 +134,7 @@ export async function validateCoupon(code) {
   } catch (error) {
     console.log("Validate Coupon Error :", error);
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         valid: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -139,15 +150,18 @@ export async function validateCoupon(code) {
 
 // ---- کاربر: ویرایش کد تخفیف ----
 
-export async function editCoupon(previousState, formData) {
+export async function editCoupon(
+  previousState: CouponActionState,
+  formData: FormData,
+): Promise<CouponActionState> {
   try {
     await connectDB();
     await requireAdmin();
 
     const code = formData.get("code")?.toString().toUpperCase().trim();
-    const percent = +formData.get("percent");
-    const expiresAt = formData.get("expiresAt") || null;
-    const couponId = formData.get("id");
+    const percent = Number(formData.get("percent"));
+    const expiresAt = (formData.get("expiresAt") as string) || null;
+    const couponId = formData.get("id") as string;
     const maxUse = formData.get("maxUse")
       ? Number(formData.get("maxUse"))
       : null;
@@ -196,14 +210,14 @@ export async function editCoupon(previousState, formData) {
   } catch (error) {
     console.error("Edit Coupon Error:", error);
 
-    if (error.code === 11000) {
+    if (isMongoDuplicateError(error)) {
       return {
         success: false,
         message: "این کد تخفیف قبلاً ثبت شده است",
       };
     }
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",

@@ -1,31 +1,36 @@
-//@ts-nocheck
 "use server";
 
 import Category from "@/models/Category";
 import connectDB from "@/utils/connectDB";
 import { categorySchema } from "@/lib/validation";
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
+import z from "zod";
+import { requireAdmin } from "@/utils/requireAdminFn";
 
-async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session || session?.user?.role !== "ADMIN") {
-    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
-    error.isAuthError = true;
-    throw error;
-  }
+type CategoryFormErrors = z.inferFlattenedErrors<
+  typeof categorySchema
+>["fieldErrors"];
+
+interface CategoryActionState {
+  success?: boolean;
+  message?: string;
+  errors?: CategoryFormErrors;
+  existCategory?: boolean;
 }
 
 //////////////////
 //Create Category
 
-export async function addCategory(previousState, formData) {
+export async function addCategory(
+  previousState: CategoryActionState,
+  formData: FormData,
+): Promise<CategoryActionState> {
   try {
     await connectDB();
     await requireAdmin();
 
-    const name = formData.get("name");
+    const name = formData.get("name") as string;
     const slug = name.toString().toLowerCase().replace(/\s+/g, "-");
     const form = { name, slug };
 
@@ -45,7 +50,7 @@ export async function addCategory(previousState, formData) {
   } catch (error) {
     console.error("Add Category Error:", error);
 
-    if (error.code === 11000) {
+    if (isMongoDuplicateError(error)) {
       return {
         success: false,
         existCategory: true,
@@ -53,7 +58,7 @@ export async function addCategory(previousState, formData) {
       };
     }
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -70,7 +75,7 @@ export async function addCategory(previousState, formData) {
 //////////////////
 //Delete Category
 
-export async function deleteCategory(id) {
+export async function deleteCategory(id: string): Promise<CategoryActionState> {
   try {
     await connectDB();
     await requireAdmin();
@@ -81,7 +86,7 @@ export async function deleteCategory(id) {
   } catch (error) {
     console.error("Delete Category Error:", error);
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -95,14 +100,17 @@ export async function deleteCategory(id) {
 //////////////////
 //Edit Category
 
-export async function editCategory(previousState, formData) {
+export async function editCategory(
+  previousState: CategoryActionState,
+  formData: FormData,
+): Promise<CategoryActionState> {
   try {
     await connectDB();
     await requireAdmin();
 
-    const name = formData.get("name");
+    const name = formData.get("name") as string;
     const slug = name.toString().toLowerCase().replace(/\s+/g, "-");
-    const categoryId = formData.get("id");
+    const categoryId = formData.get("id") as string;
 
     const form = { name, slug };
 
@@ -139,14 +147,14 @@ export async function editCategory(previousState, formData) {
   } catch (error) {
     console.error("Edit Category Error:", error);
 
-    if (error.code === 11000) {
+    if (isMongoDuplicateError(error)) {
       return {
         success: false,
         message: "این دسته بندی قبلاً ثبت شده است",
       };
     }
 
-    if (error.isAuthError) {
+    if (isAuthError(error)) {
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
