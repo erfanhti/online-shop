@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use server";
 
 import Cart from "@/models/Cart";
@@ -7,10 +6,16 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 
+// ─────────────────────────────────────────
+interface CartActionResult {
+  success: boolean;
+  message: string;
+}
+
 /////////////////////
 //Add to Cart
 
-export async function addToCart(productId) {
+export async function addToCart(productId: string): Promise<CartActionResult> {
   try {
     await connectDB();
 
@@ -59,7 +64,9 @@ export async function addToCart(productId) {
 ////////////////////
 //Decrease Cart Item
 
-export async function decreaseCartItem(productId) {
+export async function decreaseCartItem(
+  productId: string,
+): Promise<CartActionResult> {
   try {
     await connectDB();
 
@@ -69,7 +76,7 @@ export async function decreaseCartItem(productId) {
       return { success: false, message: "لطفا ابتدا وارد شوید !" };
     }
 
-    const userId = session?.user?.id;
+    const userId = session.user.id;
 
     let userCart = await Cart.findOneAndUpdate(
       {
@@ -113,7 +120,9 @@ export async function decreaseCartItem(productId) {
 ///////////////////////
 //Delete Cart Item
 
-export async function deleteCartItem(productId) {
+export async function deleteCartItem(
+  productId: string,
+): Promise<CartActionResult> {
   try {
     await connectDB();
 
@@ -123,9 +132,9 @@ export async function deleteCartItem(productId) {
       return { success: false, message: "لطفا ابتدا وارد شوید !" };
     }
 
-    const userId = session?.user?.id;
+    const userId = session.user.id;
 
-    const userCart = await Cart.findOneAndUpdate(
+    await Cart.findOneAndUpdate(
       {
         userId,
         "items.productId": productId,

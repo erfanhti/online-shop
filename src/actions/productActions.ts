@@ -29,7 +29,7 @@ interface ProductActionState {
 //Create Product
 
 export async function addProduct(
-  previousState: ProductActionState,
+  _previousState: ProductActionState,
   formData: FormData,
 ): Promise<ProductActionState> {
   try {
@@ -143,7 +143,7 @@ export async function deleteProduct(id: string): Promise<ProductActionState> {
 //Edit Product
 
 export async function editProduct(
-  previousState: ProductActionState,
+  _previousState: ProductActionState,
   formData: FormData,
 ): Promise<ProductActionState> {
   try {

@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { AxiosError, AxiosResponse } from "axios";
 
 const api = axios.create({
   baseURL: "http://localhost:3000/api/",
@@ -8,10 +8,10 @@ const api = axios.create({
 });
 
 api.interceptors.response.use(
-  (response) => {
+  (response: AxiosResponse) => {
     return response.data;
   },
-  (error) => {
+  (error: AxiosError) => {
     return Promise.reject(error.response);
   },
 );

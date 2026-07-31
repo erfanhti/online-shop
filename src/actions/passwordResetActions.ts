@@ -17,14 +17,14 @@ type ForgotPasswordFormErrors = z.inferFlattenedErrors<
 >["fieldErrors"];
 
 interface ForgotPasswordActionState {
-  success?: boolean;
-  message?: string;
+  success: boolean;
+  message: string;
   errors?: ForgotPasswordFormErrors;
 }
 
 interface ResetPasswordActionState {
-  success?: boolean;
-  message?: string;
+  success: boolean;
+  message: string;
   errors?: ResetPasswordFormErrors;
   expired?: boolean;
 }

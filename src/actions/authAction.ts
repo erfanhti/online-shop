@@ -1,17 +1,29 @@
-//@ts-nocheck
 "use server";
 
 import api from "@/lib/api";
 import { signupSchema } from "@/lib/validation";
-import { redirect } from "next/navigation";
+import { z } from "zod";
 
-async function signupHandler(previousState, formData) {
+type AuthFormErrors = z.inferFlattenedErrors<
+  typeof signupSchema
+>["fieldErrors"];
+export interface SignupActionState {
+  success: boolean;
+  message: string;
+  errors?: AuthFormErrors;
+}
+
+async function signupHandler(
+  _previousState: SignupActionState,
+  formData: FormData,
+): Promise<SignupActionState | undefined> {
   const form = Object.fromEntries(formData.entries());
 
   const validateFields = signupSchema.safeParse(form);
 
   if (!validateFields.success) {
     return {
+      success: false,
       errors: validateFields.error.flatten().fieldErrors,
       message: "لطفا خطاهای مشخص شده را اصلاح کنید",
     };

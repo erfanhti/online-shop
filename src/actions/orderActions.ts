@@ -1,8 +1,7 @@
-//@ts-nocheck
 "use server";
 
 import connectDB from "@/utils/connectDB";
-import Order from "@/models/Order";
+import Order, { type OrderStatus } from "@/models/Order";
 import Cart from "@/models/Cart";
 import Coupon from "@/models/Coupon";
 import User_Shop from "@/models/User";
@@ -16,33 +15,35 @@ import { checkoutSchema } from "@/lib/validation";
 import { validateCoupon } from "./couponActions";
 import { decreaseWalletBalance } from "./walletActions";
 import { sendOrderConfirmationEmail } from "./emailActions";
+import { requireAdmin } from "@/utils/requireAdminFn";
+import { isAuthError } from "@/utils/errorHelpers";
+import z from "zod";
+import mongoose from "mongoose";
 
-// ─────────────────────────────────────────
-// helpers
-// ─────────────────────────────────────────
-async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session || session?.user?.role !== "ADMIN") {
-    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
-    error.isAuthError = true;
-    throw error;
-  }
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
+
+interface GetOrdersParams {
+  page?: number;
+  status?: string;
+  search?: string;
 }
-
-const serialize = (data) => JSON.parse(JSON.stringify(data));
 
 // ─────────────────────────────────────────
 // Admin: لیست سفارشات با فیلتر و صفحه‌بندی
 // استفاده: panel/orders/page.tsx
 // ─────────────────────────────────────────
-export async function getOrders({ page = 1, status = "", search = "" } = {}) {
+export async function getOrders({
+  page = 1,
+  status = "",
+  search = "",
+}: GetOrdersParams = {}) {
   try {
     await connectDB();
     await requireAdmin();
 
     const limit = 10;
     const skip = (page - 1) * limit;
-    const query = {};
+    const query: Record<string, unknown> = {};
 
     if (status) query.status = status;
     if (search) {
@@ -70,7 +71,7 @@ export async function getOrders({ page = 1, status = "", search = "" } = {}) {
     };
   } catch (error) {
     console.error("getOrders error:", error);
-    if (error.isAuthError) throw error;
+    if (isAuthError(error)) throw error;
     throw new Error("در فرایند دریافت سفارش ها خطایی رخ داد");
   }
 }
@@ -79,7 +80,7 @@ export async function getOrders({ page = 1, status = "", search = "" } = {}) {
 // Admin: جزئیات یک سفارش
 // استفاده: panel/orders/[orderId]/page.tsx
 // ─────────────────────────────────────────
-export async function getOrderById(id) {
+export async function getOrderById(id: string) {
   try {
     await connectDB();
     await requireAdmin();
@@ -90,7 +91,7 @@ export async function getOrderById(id) {
     return serialize(order);
   } catch (error) {
     console.error("getOrderById error:", error);
-    if (error.isAuthError) throw error;
+    if (isAuthError(error)) throw error;
     throw new Error("در فرایند دریافت سفارش خطایی رخ داد");
   }
 }
@@ -100,7 +101,15 @@ export async function getOrderById(id) {
 // استفاده: OrdersPage.tsx، OrderDetailPage.tsx
 // ─────────────────────────────────────────
 
-export async function updateOrderStatus(id, status) {
+interface UpdateOrderStatusResult {
+  success: boolean;
+  message: string;
+}
+
+export async function updateOrderStatus(
+  id: string,
+  status: OrderStatus,
+): Promise<UpdateOrderStatusResult> {
   const STATUS_ORDER = [
     "pending",
     "confirmed",
@@ -146,7 +155,7 @@ export async function updateOrderStatus(id, status) {
     return { success: true, message: "وضعیت سفارش بروز شد" };
   } catch (error) {
     console.error("updateOrderStatus error:", error);
-    if (error.isAuthError)
+    if (isAuthError(error))
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -163,7 +172,27 @@ export async function updateOrderStatus(id, status) {
 // استفاده: CheckoutPage.tsx
 // ─────────────────────────────────────────
 
-export async function createOrder(selectedAddressId, prev, formData) {
+interface CreateOrderValidationError {
+  success: false;
+  errors?: z.inferFormattedError<typeof checkoutSchema>;
+  message: string;
+}
+
+interface CreateOrderSuccess {
+  success: true;
+  redirect: boolean;
+  paymentUrl?: string;
+  orderId: string;
+  orderNumber: string;
+}
+
+type CreateOrderResult = CreateOrderValidationError | CreateOrderSuccess;
+
+export async function createOrder(
+  selectedAddressId: string,
+  prev: CreateOrderResult | null,
+  formData: FormData,
+): Promise<CreateOrderResult> {
   try {
     await connectDB();
 
@@ -198,8 +227,8 @@ export async function createOrder(selectedAddressId, prev, formData) {
       shippingAddress: address,
       paymentMethod: formData.get("paymentMethod"),
       shippingMethod: formData.get("shippingMethod"),
-      couponCode: formData.get("couponCode") || null,
-      notes: formData.get("notes") || null,
+      couponCode: (formData.get("couponCode") as string) || null,
+      notes: (formData.get("notes") as string) || null,
     };
 
     const validateFields = checkoutSchema.safeParse(form);
@@ -234,12 +263,14 @@ export async function createOrder(selectedAddressId, prev, formData) {
     }
 
     let discountAmount = 0;
-    let appliedCoupon = null;
+    let appliedCoupon: string | null = null;
 
     if (form.couponCode) {
       const couponResult = await validateCoupon(form.couponCode);
       if (couponResult.valid) {
-        discountAmount = Math.round((totalPrice * couponResult.percent) / 100);
+        discountAmount = Math.round(
+          (totalPrice * (couponResult.percent ?? 0)) / 100,
+        );
         appliedCoupon = form.couponCode;
       }
     }
@@ -392,181 +423,19 @@ export async function createOrder(selectedAddressId, prev, formData) {
   }
 }
 
-// export async function createOrder(selectedAddressId, prev, formData) {
-//   try {
-//     await connectDB();
-
-//     console.log({ selectedAddressId, prev, formData });
-
-//     const session = await getServerSession(authOptions);
-//     const userId = session?.user?.id;
-
-//     if (!userId) {
-//       return { success: false, message: "ابتدا وارد شوید" };
-//     }
-
-//     if (!selectedAddressId) {
-//       return { success: false, message: "لطفا یک آدرس معتبر انتخاب کنید" };
-//     }
-
-//     const [cart, allUserAddresses] = await Promise.all([
-//       Cart.findOne({ userId }).populate("items.productId"),
-//       User_Shop.findOne(
-//         { _id: userId, "addresses._id": selectedAddressId },
-//         { "addresses.$": 1 },
-//       ).lean(),
-//     ]);
-
-//     if (!cart || cart.items.length === 0)
-//       return { success: false, message: "سبد خرید شما خالی است" };
-
-//     const address = allUserAddresses?.addresses?.[0];
-
-//     if (!address)
-//       return { success: false, message: "لطفا یک آدرس معتبر وارد کنید" };
-
-//     // آماده‌سازی و اعتبارسنجی فرم
-//     const form = {
-//       shippingAddress: address,
-//       paymentMethod: formData.get("paymentMethod"),
-//       shippingMethod: formData.get("shippingMethod"),
-//       couponCode: formData.get("couponCode") || null,
-//       notes: formData.get("notes") || null,
-//     };
-
-//     const validateFields = checkoutSchema.safeParse(form);
-//     if (!validateFields.success) {
-//       return {
-//         success: false,
-//         errors: validateFields.error.format(),
-//         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
-//       };
-//     }
-
-//     if (form.paymentMethod !== "card") {
-//       return { success: false, message: "روش پرداخت انتخاب شده معتبر نیست" };
-//     }
-
-//     // دریافت روش ارسال
-//     const selectedShippingMethod = await ShippingMethod.findOne({
-//       value: form.shippingMethod,
-//     }).lean();
-
-//     if (!selectedShippingMethod) {
-//       return { success: false, message: "روش ارسال معتبر نیست" };
-//     }
-
-//     const shippingCost = Number(selectedShippingMethod.price || 0);
-
-//     // بررسی موجودی کافی قبل از هرکاری
-//     let totalPrice = 0;
-//     for (const item of cart.items) {
-//       if (item.productId.stock < item.quantity) {
-//         return {
-//           success: false,
-//           message: `موجودی محصول "${item.productId.name}" کافی نیست`,
-//         };
-//       }
-//       totalPrice +=
-//         (item.productId.finalPrice || item.productId.price) * item.quantity;
-//     }
-
-//     // اعتبارسنجی کد تخفیف - هنوز مصرف (used++) نمی‌شود
-//     let discountAmount = 0;
-//     let appliedCoupon = null;
-
-//     if (form.couponCode) {
-//       const couponResult = await validateCoupon(form.couponCode);
-//       if (couponResult.valid) {
-//         discountAmount = Math.round((totalPrice * couponResult.percent) / 100);
-//         appliedCoupon = form.couponCode;
-//       }
-//     }
-
-//     await Order.deleteMany({
-//       userId,
-//       paymentStatus: "pending",
-//       status: "pending",
-//     });
-
-//     const orderNumber = `ORD-${Date.now()}-${Math.random()
-//       .toString(36)
-//       .substr(2, 9)
-//       .toUpperCase()}`;
-
-//     const order = await Order.create({
-//       userId,
-//       products: cart.items.map((item) => ({
-//         productId: item.productId._id,
-//         name: item.productId.name,
-//         quantity: item.quantity,
-//         price: item.productId.finalPrice || item.productId.price,
-//       })),
-//       shippingAddress: form.shippingAddress,
-//       shippingMethod: selectedShippingMethod.value,
-//       shippingCost,
-//       paymentMethod: form.paymentMethod,
-//       couponCode: appliedCoupon,
-//       notes: form.notes || null,
-//       orderNumber,
-//       subtotal: totalPrice,
-//       status: "pending",
-//       paymentStatus: "pending",
-//       discountAmount,
-//       totalPrice: totalPrice + shippingCost - discountAmount,
-//       statusHistory: [{ status: "pending", changedAt: new Date() }],
-//     });
-
-//     // پرداخت آنلاین: فقط سفارش با وضعیت pending ساخته می‌شود.
-//     // کاهش موجودی، مصرف کوپن و خالی‌کردن سبد خرید در callback درگاه (verify) انجام می‌شود.
-//     if (form.paymentMethod === "card") {
-//       try {
-//         const { requestPayment } = await import("@/utils/zarinpal");
-
-//         const paymentResult = await requestPayment(
-//           order.totalPrice,
-//           `پرداخت سفارش ${orderNumber}`,
-//           order._id.toString(),
-//         );
-
-//         if (!paymentResult.success) {
-//           await Order.findByIdAndDelete(order._id);
-//           return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
-//         }
-
-//         return {
-//           success: true,
-//           redirect: true,
-//           paymentUrl: paymentResult.paymentUrl,
-//           orderId: order._id.toString(),
-//           orderNumber: order.orderNumber,
-//         };
-//       } catch (paymentError) {
-//         console.error("requestPayment error:", paymentError);
-//         await Order.findByIdAndDelete(order._id);
-//         return {
-//           success: false,
-//           message:
-//             "خطا در اتصال به درگاه پرداخت. اتصال اینترنت خود را بررسی کنید",
-//         };
-//       }
-//     }
-//   } catch (error) {
-//     console.error("createOrder error:", error);
-//     return {
-//       success: false,
-//       message: "خطا در ایجاد سفارش. لطفاً دوباره تلاش کنید",
-//     };
-//   }
-// }
-
+// ─────────────────────────────────────────
 // کاهش موجودی، ثبت آمار فروش و مصرف کد تخفیف
-// این تابع فقط زمانی صدا زده می‌شود که پرداخت قطعی شده (COD) یا در callback verify پرداخت آنلاین
+// ─────────────────────────────────────────
+
+interface StockUpdateItem {
+  productId: { _id: mongoose.Types.ObjectId } | mongoose.Types.ObjectId;
+  quantity: number;
+}
 
 export async function applyStockAndCoupon(
-  productsInCart,
-  orderId,
-  appliedCoupon,
+  productsInCart: StockUpdateItem[],
+  orderId: string | mongoose.Types.ObjectId,
+  appliedCoupon: string | null,
 ) {
   try {
     const updatePromises = productsInCart.map((item) =>
@@ -600,8 +469,16 @@ export async function applyStockAndCoupon(
 // User: لغو سفارش
 // آماده برای استفاده در UserOrdersPage.tsx
 // ─────────────────────────────────────────
+interface CancelOrderResult {
+  success: boolean;
+  message: string;
+}
 
-export async function cancelOrder(orderId, cancelReason, description) {
+export async function cancelOrder(
+  orderId: string,
+  cancelReason: string,
+  description: string,
+): Promise<CancelOrderResult> {
   try {
     await connectDB();
 
@@ -609,7 +486,7 @@ export async function cancelOrder(orderId, cancelReason, description) {
     const isAdmin = session?.user?.role === "ADMIN";
     const userId = session?.user?.id;
 
-    const cancelledBy = isAdmin
+    const cancelledBy: "ADMIN" | "USER" | null = isAdmin
       ? "ADMIN"
       : session?.user?.role === "USER"
         ? "USER"
@@ -683,7 +560,7 @@ export async function cancelOrder(orderId, cancelReason, description) {
     return { success: true, message: "سفارش با موفقیت لغو شد" };
   } catch (error) {
     console.error("cancelOrder error:", error);
-    if (error.isAuthError)
+    if (isAuthError(error))
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -697,7 +574,21 @@ export async function cancelOrder(orderId, cancelReason, description) {
 // فقط اطلاعات غیر حساس برگردانده می‌شود (بدون آدرس کامل و تلفن)
 // استفاده: app/(home)/tracking
 // ─────────────────────────────────────────
-export async function trackOrder(previousState, formData) {
+
+interface TrackOrderSuccess {
+  success: true;
+  order: ReturnType<typeof serialize>;
+}
+interface TrackOrderError {
+  success: false;
+  message: string;
+}
+type TrackOrderResult = TrackOrderSuccess | TrackOrderError;
+
+export async function trackOrder(
+  previousState: TrackOrderResult | null,
+  formData: FormData,
+): Promise<TrackOrderResult> {
   try {
     await connectDB();
 
