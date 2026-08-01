@@ -25,7 +25,7 @@ interface UserActionState {
 //Edit User
 
 export async function editUser(
-  previousState: UserActionState,
+  _previousState: UserActionState,
   formData: FormData,
 ): Promise<UserActionState> {
   try {

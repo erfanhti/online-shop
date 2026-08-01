@@ -23,7 +23,7 @@ interface CategoryActionState {
 //Create Category
 
 export async function addCategory(
-  previousState: CategoryActionState,
+  _previousState: CategoryActionState,
   formData: FormData,
 ): Promise<CategoryActionState> {
   try {
@@ -101,7 +101,7 @@ export async function deleteCategory(id: string): Promise<CategoryActionState> {
 //Edit Category
 
 export async function editCategory(
-  previousState: CategoryActionState,
+  _previousState: CategoryActionState,
   formData: FormData,
 ): Promise<CategoryActionState> {
   try {

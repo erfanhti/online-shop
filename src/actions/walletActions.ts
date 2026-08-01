@@ -1,31 +1,71 @@
-//@ts-nocheck
 "use server";
 
+import WalletTransaction, {
+  IWalletTransaction,
+} from "@/models/WalletTransaction";
+import Wallet from "@/models/Wallet";
+import connectDB from "@/utils/connectDB";
+import mongoose from "mongoose";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import connectDB from "@/utils/connectDB";
-import Wallet from "@/models/Wallet";
-import WalletTransaction from "@/models/WalletTransaction";
 import { revalidatePath } from "next/cache";
 import { walletChargeSchema, adminWalletSchema } from "@/lib/validation";
+import { isAuthError, isInsufficientBalanceError } from "@/utils/errorHelpers";
+import { requireAdmin } from "@/utils/requireAdminFn";
+import { z } from "zod";
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
-async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session || session?.user?.role !== "ADMIN") {
-    const error = new Error("شما دسترسی لازم برای این عملیات را ندارید");
-    error.isAuthError = true;
-    throw error;
-  }
+// ─────────────────────────────────────────
+type WalletChargeFormErrors = z.inferFlattenedErrors<
+  typeof walletChargeSchema
+>["fieldErrors"];
+type AdminWalletFormErrors = z.inferFlattenedErrors<
+  typeof adminWalletSchema
+>["fieldErrors"];
+
+interface WalletChargeActionState {
+  success: boolean;
+  message?: string;
+  errors?: WalletChargeFormErrors;
+  redirect?: boolean;
+  paymentUrl?: string;
 }
 
-async function getCurrentUserId() {
+interface AdminWalletActionState {
+  success: boolean;
+  message: string;
+  errors?: AdminWalletFormErrors;
+  newBalance?: number;
+}
+
+interface WalletTransactionsResult {
+  success: boolean;
+  message?: string;
+  transactions?: ReturnType<typeof serialize>;
+  totalPages?: number;
+  total?: number;
+}
+
+interface GetUserWalletResult {
+  success: boolean;
+  message?: string;
+  balance?: number;
+}
+
+// این نوع دقیقاً فیلدهای اختیاری‌ای هست که ممکنه به یک تراکنش اضافه شوند
+type TransactionExtra = Partial<
+  Pick<IWalletTransaction, "orderId" | "authority" | "refId" | "adminId">
+>;
+
+// ─────────────────────────────────────────
+
+async function getCurrentUserId(): Promise<string | null> {
   const session = await getServerSession(authOptions);
   return session?.user?.id ?? null;
 }
 
-async function getOrCreateWallet(userId) {
+async function getOrCreateWallet(userId: string) {
   return Wallet.findOneAndUpdate(
     { userId },
     { $setOnInsert: { balance: 0 } },
@@ -37,12 +77,12 @@ async function getOrCreateWallet(userId) {
 // افزایش موجودی (اتمیک) + ثبت تراکنش
 // ─────────────────────────────────────────
 export async function increaseWalletBalance(
-  userId,
-  amount,
-  type,
-  description,
-  extra = {},
-) {
+  userId: string,
+  amount: number,
+  type: IWalletTransaction["type"],
+  description: string,
+  extra: TransactionExtra = {},
+): Promise<number> {
   const wallet = await Wallet.findOneAndUpdate(
     { userId },
     { $inc: { balance: amount } },
@@ -66,12 +106,12 @@ export async function increaseWalletBalance(
 // کاهش موجودی (اتمیک، با بررسی کفایت موجودی) + ثبت تراکنش
 // ─────────────────────────────────────────
 export async function decreaseWalletBalance(
-  userId,
-  amount,
-  type,
-  description,
-  extra = {},
-) {
+  userId: string,
+  amount: number,
+  type: IWalletTransaction["type"],
+  description: string,
+  extra: TransactionExtra = {},
+): Promise<number> {
   const wallet = await Wallet.findOneAndUpdate(
     { userId, balance: { $gte: amount } },
     { $inc: { balance: -amount } },
@@ -103,7 +143,10 @@ export async function decreaseWalletBalance(
 // ─────────────────────────────────────────
 // کاربر: تاریخچه تراکنش‌های کیف پول
 // ─────────────────────────────────────────
-export async function getMyWalletTransactions({ page = 1, limit = 10 } = {}) {
+export async function getMyWalletTransactions({
+  page = 1,
+  limit = 10,
+}: { page?: number; limit?: number } = {}): Promise<WalletTransactionsResult> {
   try {
     await connectDB();
     const userId = await getCurrentUserId();
@@ -135,7 +178,10 @@ export async function getMyWalletTransactions({ page = 1, limit = 10 } = {}) {
 // ─────────────────────────────────────────
 // کاربر: درخواست شارژ کیف پول از طریق زرین‌پال
 // ─────────────────────────────────────────
-export async function requestWalletCharge(previousState, formData) {
+export async function requestWalletCharge(
+  _previousState: WalletChargeActionState,
+  formData: FormData,
+): Promise<WalletChargeActionState> {
   try {
     await connectDB();
     const userId = await getCurrentUserId();
@@ -198,7 +244,9 @@ export async function requestWalletCharge(previousState, formData) {
 // ─────────────────────────────────────────
 // ادمین: مشاهده موجودی کیف پول یک کاربر
 // ─────────────────────────────────────────
-export async function getUserWallet(userId) {
+export async function getUserWallet(
+  userId: string,
+): Promise<GetUserWalletResult> {
   try {
     await connectDB();
     await requireAdmin();
@@ -207,7 +255,7 @@ export async function getUserWallet(userId) {
     return { success: true, balance: wallet.balance };
   } catch (error) {
     console.error("getUserWallet error:", error);
-    if (error.isAuthError)
+    if (isAuthError(error))
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",
@@ -219,7 +267,10 @@ export async function getUserWallet(userId) {
 // ─────────────────────────────────────────
 // ادمین: افزایش/کاهش دستی موجودی کیف پول کاربر
 // ─────────────────────────────────────────
-export async function adminAdjustWallet(previousState, formData) {
+export async function adminAdjustWallet(
+  _previousState: AdminWalletActionState,
+  formData: FormData,
+): Promise<AdminWalletActionState> {
   try {
     await connectDB();
     await requireAdmin();
@@ -228,9 +279,9 @@ export async function adminAdjustWallet(previousState, formData) {
     const adminId = session?.user?.id;
 
     const validateFields = adminWalletSchema.safeParse({
-      userId: formData.get("userId"),
-      action: formData.get("action"),
-      amount: formData.get("amount"),
+      userId: formData.get("userId") as string,
+      action: formData.get("action") as string,
+      amount: formData.get("amount") as string,
       description: formData.get("description") || null,
     });
 
@@ -250,7 +301,7 @@ export async function adminAdjustWallet(previousState, formData) {
         amount,
         "admin_add",
         description || "افزایش موجودی توسط ادمین",
-        { adminId },
+        { adminId: adminId ? new mongoose.Types.ObjectId(adminId) : undefined },
       );
       revalidatePath("/panel/users");
       return {
@@ -266,7 +317,7 @@ export async function adminAdjustWallet(previousState, formData) {
         amount,
         "admin_deduct",
         description || "کاهش موجودی توسط ادمین",
-        { adminId },
+        { adminId: adminId ? new mongoose.Types.ObjectId(adminId) : undefined },
       );
       revalidatePath("/panel/users");
       return {
@@ -274,15 +325,15 @@ export async function adminAdjustWallet(previousState, formData) {
         message: "موجودی کیف پول با موفقیت کاهش یافت",
         newBalance,
       };
-    } catch (err) {
-      if (err.isInsufficientBalance) {
+    } catch (error) {
+      if (isInsufficientBalanceError(error)) {
         return { success: false, message: "موجودی کیف پول کاربر کافی نیست" };
       }
-      throw err;
+      throw error;
     }
   } catch (error) {
     console.error("adminAdjustWallet error:", error);
-    if (error.isAuthError)
+    if (isAuthError(error))
       return {
         success: false,
         message: "شما دسترسی لازم برای این عملیات را ندارید",

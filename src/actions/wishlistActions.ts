@@ -5,6 +5,7 @@ import connectDB from "@/utils/connectDB";
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import mongoose from "mongoose";
 
 // ─────────────────────────────────────────
 interface ProductActionState {
@@ -50,11 +51,13 @@ export async function toggleWishlist(
       };
     }
 
-    const isProductExist = wishlist.products.includes(productId);
+    const isProductExist = wishlist.products.some(
+      (id: mongoose.Types.ObjectId) => id.toString() === productId,
+    );
 
     if (isProductExist) {
       wishlist.products = wishlist.products.filter(
-        (id) => id.toString() !== productId,
+        (id: mongoose.Types.ObjectId) => id.toString() !== productId,
       );
 
       await wishlist.save();
@@ -69,7 +72,7 @@ export async function toggleWishlist(
       };
     }
 
-    wishlist.products.push(productId);
+    wishlist.products.push(new mongoose.Types.ObjectId(productId));
     await wishlist.save();
 
     revalidatePath(`/product/${productId}`);

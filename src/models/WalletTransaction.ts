@@ -1,6 +1,6 @@
 import mongoose, { Schema, model, models } from "mongoose";
 
-interface IWalletTransaction {
+export interface IWalletTransaction {
   userId: mongoose.Types.ObjectId;
   type: "charge" | "payment" | "refund" | "admin_add" | "admin_deduct";
   amount: number;

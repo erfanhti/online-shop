@@ -1,6 +1,6 @@
 import { Schema, model, models } from "mongoose";
 
-interface IAddress {
+export interface IAddress {
   title: string;
   province: string;
   city: string;

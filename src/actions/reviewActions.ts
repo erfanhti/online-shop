@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 "use server";
 import mongoose from "mongoose";
 import Review from "@/models/Review";
@@ -8,8 +6,28 @@ import connectDB from "@/utils/connectDB";
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { isMongoDuplicateError } from "@/utils/errorHelpers";
 
-export async function submitReview(productId, userId, rating, comment) {
+// ─────────────────────────────────────────
+interface SubmitReviewResult {
+  success: boolean;
+  message: string;
+}
+
+interface ReviewStats {
+  _id: mongoose.Types.ObjectId;
+  numReviews: number;
+  avgRating: number;
+}
+
+// ─────────────────────────────────────────
+
+export async function submitReview(
+  productId: string,
+  userId: string,
+  rating: number,
+  comment: string,
+): Promise<SubmitReviewResult> {
   try {
     await connectDB();
 
@@ -17,7 +35,7 @@ export async function submitReview(productId, userId, rating, comment) {
     if (!user || !user?.user?.id)
       return { success: false, message: "لطفا ابتدا وارد شوید" };
 
-    if (userId !== user?.user?.id)
+    if (userId !== user.user.id)
       return {
         success: false,
         message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
@@ -35,13 +53,13 @@ export async function submitReview(productId, userId, rating, comment) {
 
     await Review.create({
       product: productId,
-      user: user?.user?.id,
+      user: user.user.id,
       rating,
       comment,
     });
 
-    // ۲. محاسبه مجدد و سریع میانگین فقط برای همین محصول
-    const stats = await Review.aggregate([
+    // محاسبه مجدد و سریع میانگین فقط برای همین محصول
+    const stats = await Review.aggregate<ReviewStats>([
       { $match: { product: new mongoose.Types.ObjectId(productId) } },
       {
         $group: {
@@ -52,21 +70,19 @@ export async function submitReview(productId, userId, rating, comment) {
       },
     ]);
 
-    // ۳. به‌روزرسانی فیلدهای میانگین و تعداد در محصول
+    //به‌روزرسانی فیلدهای میانگین و تعداد در محصول
     if (stats.length > 0) {
       await Product.findByIdAndUpdate(productId, {
         numReviews: stats[0].numReviews,
-        rating: Math.round(stats[0].avgRating * 10) / 10, // گرد کردن یک رقم اعشار
+        rating: Math.round(stats[0].avgRating * 10) / 10,
       });
     }
 
-    // ۴. رفرش کردن کش صفحه محصول برای نمایش تغییرات
     revalidatePath(`/product/${productId}`);
 
     return { success: true, message: "امتیاز شما با موفقیت ثبت شد." };
   } catch (error) {
-    // خطای ۱۱۰۰۰ مربوط به Unique Index است (جلوگیری از رأی تکراری)
-    if (error.code === 11000) {
+    if (isMongoDuplicateError(error)) {
       return {
         success: false,
         message: "شما قبلاً برای این محصول امتیاز ثبت کرده‌اید.",

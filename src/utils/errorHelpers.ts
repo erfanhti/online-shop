@@ -27,3 +27,19 @@ export function isMongoDuplicateError(
     (error as MongoDuplicateError).code === 11000
   );
 }
+
+// اضافه به src/utils/errorHelpers.ts
+
+interface InsufficientBalanceError extends Error {
+  isInsufficientBalance: true;
+}
+
+export function isInsufficientBalanceError(
+  error: unknown,
+): error is InsufficientBalanceError {
+  return (
+    error instanceof Error &&
+    "isInsufficientBalance" in error &&
+    (error as InsufficientBalanceError).isInsufficientBalance === true
+  );
+}

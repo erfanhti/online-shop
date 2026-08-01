@@ -16,7 +16,7 @@ async function requireAdmin() {
   }
 }
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 // ─── Helper: date range builder ───────────────────────────────────────────────
 function getDateRange(

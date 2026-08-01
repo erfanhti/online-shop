@@ -1,27 +1,68 @@
-// @ts-nocheck
 "use server";
 
 import connectDB from "@/utils/connectDB";
-import User_Shop from "@/models/User";
+import User_Shop, { IAddress } from "@/models/User";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { hashPassword, comparePassword } from "@/utils/authPassword";
 import { revalidatePath } from "next/cache";
 import { passwordSchema, profileSchema, addressSchema } from "@/lib/validation";
+import { z } from "zod";
 
-async function getCurrentUserId() {
+// ─────────────────────────────────────────
+type ProfileFormErrors = z.inferFlattenedErrors<
+  typeof profileSchema
+>["fieldErrors"];
+type PasswordFormErrors = z.inferFlattenedErrors<
+  typeof passwordSchema
+>["fieldErrors"];
+type AddressFormErrors = z.inferFlattenedErrors<
+  typeof addressSchema
+>["fieldErrors"];
+
+interface ProfileActionState {
+  success?: boolean;
+  message?: string;
+  errors?: ProfileFormErrors;
+  updatedName?: string;
+  updatedEmail?: string;
+}
+
+interface PasswordActionState {
+  success?: boolean;
+  message?: string;
+  errors?: PasswordFormErrors;
+}
+
+interface AddressActionState {
+  success?: boolean;
+  message?: string;
+  errors?: AddressFormErrors;
+}
+
+interface SimpleActionResult {
+  success: boolean;
+  message: string;
+}
+
+// ─────────────────────────────────────────
+
+async function getCurrentUserId(): Promise<string | null> {
   const session = await getServerSession(authOptions);
   return session?.user?.id ?? null;
 }
 
-function unauthenticated() {
+function unauthenticated(): SimpleActionResult {
   return {
     success: false,
     message: "ابتدا وارد حساب کاربری خود شوید",
   };
 }
 
-export async function updateProfile(prevState, formData) {
+export async function updateProfile(
+  _previousState: ProfileActionState,
+  formData: FormData,
+): Promise<ProfileActionState> {
   try {
     await connectDB();
 
@@ -30,8 +71,8 @@ export async function updateProfile(prevState, formData) {
     if (!userId) return unauthenticated();
 
     const form = {
-      name: formData.get("name"),
-      email: formData.get("email"),
+      name: formData.get("name") as string,
+      email: formData.get("email") as string,
     };
 
     const validated = profileSchema.safeParse(form);
@@ -53,7 +94,7 @@ export async function updateProfile(prevState, formData) {
       return {
         success: false,
         errors: { email: ["این ایمیل قبلاً توسط کاربر دیگری استفاده شده است"] },
-        message: "ایمیل تکراری است",
+        message: "این ایمیل قبلاً توسط کاربر دیگری استفاده شده است",
       };
     }
 
@@ -77,7 +118,10 @@ export async function updateProfile(prevState, formData) {
   }
 }
 
-export async function updatePassword(prevState, formData) {
+export async function updatePassword(
+  _previousState: PasswordActionState,
+  formData: FormData,
+): Promise<PasswordActionState> {
   try {
     await connectDB();
 
@@ -86,9 +130,9 @@ export async function updatePassword(prevState, formData) {
     if (!userId) return unauthenticated();
 
     const form = {
-      currentPassword: formData.get("currentPassword"),
-      newPassword: formData.get("newPassword"),
-      confirmPassword: formData.get("confirmPassword"),
+      currentPassword: formData.get("currentPassword") as string,
+      newPassword: formData.get("newPassword") as string,
+      confirmPassword: formData.get("confirmPassword") as string,
     };
 
     const validated = passwordSchema.safeParse(form);
@@ -132,11 +176,14 @@ export async function updatePassword(prevState, formData) {
   }
 }
 
-///////////////////////////////////
-///////////////////////////////////
-
+// ─────────────────────────────────────────
 // افزودن آدرس جدید
-export async function addAddress(prevState, formData) {
+// ─────────────────────────────────────────
+
+export async function addAddress(
+  _previousState: AddressActionState,
+  formData: FormData,
+): Promise<AddressActionState> {
   try {
     await connectDB();
 
@@ -145,12 +192,12 @@ export async function addAddress(prevState, formData) {
     if (!userId) return unauthenticated();
 
     const validated = addressSchema.safeParse({
-      title: formData.get("title"),
-      province: formData.get("province"),
-      city: formData.get("city"),
-      fullAddress: formData.get("fullAddress"),
-      postalCode: formData.get("postalCode"),
-      phoneNumber: formData.get("phoneNumber"),
+      title: formData.get("title") as string,
+      province: formData.get("province") as string,
+      city: formData.get("city") as string,
+      fullAddress: formData.get("fullAddress") as string,
+      postalCode: formData.get("postalCode") as string,
+      phoneNumber: formData.get("phoneNumber") as string,
     });
 
     if (!validated.success) {
@@ -168,7 +215,7 @@ export async function addAddress(prevState, formData) {
     user.addresses.push({ ...validated.data, isDefault: isFirstAddress });
 
     await user.save();
-    
+
     revalidatePath("/dashboard/profile");
     revalidatePath("/dashboard/address");
 
@@ -182,24 +229,30 @@ export async function addAddress(prevState, formData) {
   }
 }
 
+// ─────────────────────────────────────────
 // ویرایش آدرس موجود
-export async function updateAddress(prevState, formData) {
+// ─────────────────────────────────────────
+
+export async function updateAddress(
+  _previousState: AddressActionState,
+  formData: FormData,
+): Promise<AddressActionState> {
   try {
     await connectDB();
     const userId = await getCurrentUserId();
 
     if (!userId) return unauthenticated();
 
-    const addressId = formData.get("addressId");
+    const addressId = formData.get("addressId") as string;
     if (!addressId) throw new Error("شناسه آدرس نامعتبر است");
 
     const validated = addressSchema.safeParse({
-      title: formData.get("title"),
-      province: formData.get("province"),
-      city: formData.get("city"),
-      fullAddress: formData.get("fullAddress"),
-      postalCode: formData.get("postalCode"),
-      phoneNumber: formData.get("phoneNumber"),
+      title: formData.get("title") as string,
+      province: formData.get("province") as string,
+      city: formData.get("city") as string,
+      fullAddress: formData.get("fullAddress") as string,
+      postalCode: formData.get("postalCode") as string,
+      phoneNumber: formData.get("phoneNumber") as string,
     });
 
     if (!validated.success) {
@@ -233,7 +286,9 @@ export async function updateAddress(prevState, formData) {
 }
 
 // حذف آدرس
-export async function deleteAddress(addressId) {
+export async function deleteAddress(
+  addressId: string,
+): Promise<AddressActionState> {
   try {
     await connectDB();
     const userId = await getCurrentUserId();
@@ -246,7 +301,7 @@ export async function deleteAddress(addressId) {
     }
 
     const address = user.addresses.find(
-      (ad) => ad._id.toString() === addressId,
+      (ad) => ad._id?.toString() === addressId,
     );
 
     if (!address) throw new Error("آدرس مورد نظر یافت نشد");
@@ -273,8 +328,12 @@ export async function deleteAddress(addressId) {
   }
 }
 
-// تنظیم آدرس به‌عنوان پیش‌فرض (بقیه به‌صورت خودکار غیرفعال می‌شوند)
-export async function setDefaultAddress(addressId) {
+// ─────────────────────────────────────────
+// تنظیم آدرس به‌عنوان پیش‌فرض
+// ─────────────────────────────────────────
+export async function setDefaultAddress(
+  addressId: string,
+): Promise<SimpleActionResult> {
   try {
     await connectDB();
     const userId = await getCurrentUserId();
@@ -285,7 +344,7 @@ export async function setDefaultAddress(addressId) {
     if (!user) throw new Error("کاربر یافت نشد");
 
     user.addresses.forEach((addr) => {
-      addr.isDefault = addr._id.toString() === addressId;
+      addr.isDefault = addr._id?.toString() === addressId;
     });
 
     await user.save();

@@ -27,7 +27,7 @@ interface ValidateCouponResult {
 
 // ---- ادمین: ساخت کوپن ----
 export async function createCoupon(
-  previousState: CouponActionState,
+  _previousState: CouponActionState,
   formData: FormData,
 ): Promise<CouponActionState> {
   try {
@@ -151,7 +151,7 @@ export async function validateCoupon(
 // ---- کاربر: ویرایش کد تخفیف ----
 
 export async function editCoupon(
-  previousState: CouponActionState,
+  _previousState: CouponActionState,
   formData: FormData,
 ): Promise<CouponActionState> {
   try {

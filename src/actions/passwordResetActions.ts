@@ -35,7 +35,7 @@ const RESET_TOKEN_EXPIRY_MS = 15 * 60 * 1000; // ۱۵ دقیقه
 // مرحله ۱: درخواست لینک بازیابی
 // ─────────────────────────────────────────
 export async function requestPasswordReset(
-  previousState: ForgotPasswordActionState,
+  _previousState: ForgotPasswordActionState,
   formData: FormData,
 ): Promise<ForgotPasswordActionState> {
   try {
@@ -122,7 +122,7 @@ export async function verifyResetToken(
 // ─────────────────────────────────────────
 export async function resetPassword(
   token: string,
-  previousState: ResetPasswordActionState,
+  _previousState: ResetPasswordActionState,
   formData: FormData,
 ): Promise<ResetPasswordActionState> {
   try {

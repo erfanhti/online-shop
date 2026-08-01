@@ -1,15 +1,48 @@
-//@ts-nocheck
 "use server";
 
 import resend, { FROM_EMAIL } from "@/utils/resend";
 import OrderConfirmationEmail from "@/emails/OrderConfirmationEmail";
 import ResetPasswordEmail from "@/emails/ResetPasswordEmail";
 
+interface OrderProductInfo {
+  name: string;
+  price: number;
+  quantity: number;
+}
+
+interface ShippingAddressInfo {
+  title: string;
+  province: string;
+  city: string;
+  fullAddress: string;
+  postalCode: string;
+  phoneNumber: string;
+}
+
+interface OrderEmailData {
+  orderNumber: string;
+  products: OrderProductInfo[];
+  subtotal: number;
+  discountAmount: number;
+  shippingCost: number;
+  totalPrice: number;
+  shippingAddress: ShippingAddressInfo;
+  refId?: string;
+}
+
+interface EmailResult {
+  success: boolean;
+  id?: string;
+}
+
 // ─────────────────────────────────────────
 // ارسال ایمیل تایید سفارش
 // نکته: هرگز نباید خطای این تابع باعث fail شدن verify پرداخت بشه
 // ─────────────────────────────────────────
-export async function sendOrderConfirmationEmail(order, userEmail) {
+export async function sendOrderConfirmationEmail(
+  order: OrderEmailData,
+  userEmail: string,
+): Promise<EmailResult> {
   try {
     if (!userEmail) {
       console.warn("sendOrderConfirmationEmail: ایمیل کاربر موجود نیست");
@@ -38,7 +71,11 @@ export async function sendOrderConfirmationEmail(order, userEmail) {
 // ─────────────────────────────────────────
 // ارسال ایمیل بازیابی رمز عبور
 // ─────────────────────────────────────────
-export async function sendResetPasswordEmail(userEmail, userName, token) {
+export async function sendResetPasswordEmail(
+  userEmail: string,
+  userName: string,
+  token: string,
+): Promise<EmailResult> {
   try {
     const resetUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/reset-password/${token}`;
 

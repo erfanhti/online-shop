@@ -19,7 +19,7 @@ interface ShippingMethodActionState {
 
 // ---- ادمین: ساخت روش های ارسال ----
 export async function createShippingMethod(
-  previousState: ShippingMethodActionState,
+  _previousState: ShippingMethodActionState,
   formData: FormData,
 ): Promise<ShippingMethodActionState> {
   try {
@@ -109,7 +109,7 @@ export async function deleteShippingMethod(
 
 // ---- ادمین: ویرایش روش ارسال ----
 export async function editShippingMethod(
-  previousState: ShippingMethodActionState,
+  _previousState: ShippingMethodActionState,
   formData: FormData,
 ): Promise<ShippingMethodActionState> {
   try {
