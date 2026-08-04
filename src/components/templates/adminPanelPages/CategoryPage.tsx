@@ -136,8 +136,7 @@ function CategoryPage({ categoryList, currentPage, totalPages }) {
                       <SquarePen size={22} />
                     </button>
                     <DeleteButton
-                      deleteHandler={deleteCategoryHandler}
-                      item={category}
+                      onClick={() => deleteCategoryHandler(category._id)}
                     />
                   </div>
                 </div>

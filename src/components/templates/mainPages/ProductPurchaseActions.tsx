@@ -6,6 +6,7 @@ import { Loader2, Eye, Trash2 } from "lucide-react";
 import Link from "next/link";
 import AddToCartButton from "@/components/modules/mainPage/AddToCartButton";
 import { deleteCartItem } from "@/actions/cartActions";
+import { e2p } from "@/utils/replaceNumbers";
 
 export default function ProductPurchaseActions({ product, initialInCart }) {
   const [isInCart, setIsInCart] = useState(initialInCart);
@@ -32,7 +33,7 @@ export default function ProductPurchaseActions({ product, initialInCart }) {
         ) : product.stock < 5 ? (
           <span className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-3 py-1.5 rounded-full text-sm font-medium">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-            تنها {product.stock} عدد باقی مانده
+            تنها {e2p(product.stock)} عدد باقی مانده
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-3 py-1.5 rounded-full text-sm font-medium">

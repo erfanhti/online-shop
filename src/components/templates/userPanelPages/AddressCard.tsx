@@ -1,11 +1,9 @@
-//@ts-nocheck
-
 "use client";
 
-import { useState, useTransition } from "react";
-import { MapPin, Star, Pencil, Trash2 } from "lucide-react";
+import { useTransition } from "react";
+import { MapPin, Star, Pencil } from "lucide-react";
 import toast from "react-hot-toast";
-import { deleteAddress, setDefaultAddress } from "@/actions/profileActions";
+import { setDefaultAddress } from "@/actions/profileActions";
 import { e2p } from "@/utils/replaceNumbers";
 import DeleteButton from "@/components/elements/DeleteButton";
 import { usePathname, useRouter } from "next/navigation";
@@ -16,7 +14,7 @@ export default function AddressCard({ address, onEdit }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  function deleteCategoryHandler(id) {
+  function deleteAddressHandler(id: string) {
     const params = new URLSearchParams(window.location.search);
     params.set("deleteId", id);
     router.replace(`${pathname}?${params.toString()}`, {
@@ -65,7 +63,7 @@ export default function AddressCard({ address, onEdit }) {
       </div>
 
       <p className="text-sm text-gray-600 dark:text-gray-400 leading-6">
-        {address.province}، {address.city} - {address.fullAddress}
+        {address.province}، {address.city} - {e2p(address.fullAddress)}
       </p>
       <div className="text-xs text-gray-400 flex gap-4">
         <span>کد پستی: {e2p(address.postalCode)}</span>
@@ -82,9 +80,8 @@ export default function AddressCard({ address, onEdit }) {
           ویرایش
         </button>
         <DeleteButton
-          deleteHandler={() => deleteCategoryHandler(address._id)}
-          item={address._id}
-          size={20}
+          onClick={() => deleteAddressHandler(address._id)}
+          iconSize={20}
         />
       </div>
       {address && <ConfirmModal actionType="address" />}

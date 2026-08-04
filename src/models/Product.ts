@@ -133,3 +133,5 @@ productSchema.virtual("savedAmount").get(function (this: IProduct) {
 const Product = models.Product || model<IProduct>("Product", productSchema);
 
 export default Product;
+
+export type {IProduct}

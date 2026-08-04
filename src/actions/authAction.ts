@@ -7,10 +7,17 @@ import { z } from "zod";
 type AuthFormErrors = z.inferFlattenedErrors<
   typeof signupSchema
 >["fieldErrors"];
+
 export interface SignupActionState {
   success: boolean;
   message: string;
   errors?: AuthFormErrors;
+}
+
+interface SignupApiResponse {
+  success: boolean;
+  message?: string;
+  error?: string;
 }
 
 async function signupHandler(
@@ -30,14 +37,18 @@ async function signupHandler(
   }
 
   try {
-    const res = await api.post("auth/signup", form);
+    const res = await api.post<SignupApiResponse>(
+      "auth/signup",
+      validateFields.data,
+    );
+
     if (res.success === true) {
-      return { success: true, message: res.message };
-    } else if (res.success === false) {
-      return { success: false, message: res.error };
+      return { success: true, message: res.message as string };
+    } else {
+      return { success: false, message: res.error as string };
     }
-  } catch (error) {
-    return { success: false, message: error.data?.error };
+  } catch (error: any) {
+    return { success: false, message: error?.data?.error ?? "خطایی رخ داد" };
   }
 }
 

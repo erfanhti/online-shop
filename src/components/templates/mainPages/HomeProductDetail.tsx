@@ -86,7 +86,7 @@ export default function HomeProductDetail({
         </div>
 
         {/* Right: Product Info */}
-        <div className="lg:col-span-7 flex flex-col justify-between gap-4 lg:gap-0">
+        <div className="lg:col-span-7 flex flex-col space-y-4 justify-between gap-4 lg:gap-0">
           {/* Badges / Tags */}
           <div className="flex flex-wrap gap-2">
             {product.category?.name && (

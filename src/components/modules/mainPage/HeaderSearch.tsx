@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useTransition } from "react";
+import { useParams } from "next/navigation";
 import { Image, Search, X } from "lucide-react";
 import { sp } from "@/utils/replaceNumbers";
 import Link from "next/link";
@@ -12,6 +13,7 @@ export default function HeaderSearch() {
   const [isOpen, setIsOpen] = useState(false);
   const searchRef = useRef(null);
   const timerRef = useRef(null);
+  const params = useParams();
 
   const [isPending, startTransition] = useTransition();
 
@@ -25,6 +27,13 @@ export default function HeaderSearch() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    setResults([]);
+    setIsOpen(false);
+    setSearchValue("");
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, [params]);
 
   const handleSearchChange = (event) => {
     const value = event.target.value.trimStart();

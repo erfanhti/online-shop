@@ -249,7 +249,14 @@ export default function OrderDetailPage({ order }) {
           </InfoCard>
 
           <InfoCard title="جزئیات سفارش">
-            <InfoRow label="روش پرداخت" value="درگاه پرداخت اینترنتی" />
+            <InfoRow
+              label="روش پرداخت"
+              value={
+                order.paymentMethod === "wallet"
+                  ? "کیف پول"
+                  : "درگاه پرداخت اینترنتی"
+              }
+            />
 
             {/* ✨ بخش جدید: وضعیت پرداخت ✨ */}
             <div className="flex justify-between items-center text-sm">

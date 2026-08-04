@@ -13,12 +13,14 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
 import { checkoutSchema } from "@/lib/validation";
 import { validateCoupon } from "./couponActions";
-import { decreaseWalletBalance } from "./walletActions";
+import { decreaseWalletBalance, increaseWalletBalance } from "./walletActions";
 import { sendOrderConfirmationEmail } from "./emailActions";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import { isAuthError } from "@/utils/errorHelpers";
+import mongoose, { type HydratedDocument } from "mongoose";
 import z from "zod";
-import mongoose from "mongoose";
+import type { ICart, ICartItem } from "@/models/Cart";
+import type { IProduct } from "@/models/Product";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -27,6 +29,8 @@ interface GetOrdersParams {
   status?: string;
   search?: string;
 }
+
+type PopulatedCart = ICart<HydratedDocument<IProduct>>;
 
 // ─────────────────────────────────────────
 // Admin: لیست سفارشات با فیلتر و صفحه‌بندی
@@ -190,7 +194,7 @@ type CreateOrderResult = CreateOrderValidationError | CreateOrderSuccess;
 
 export async function createOrder(
   selectedAddressId: string,
-  prev: CreateOrderResult | null,
+  _prev: CreateOrderResult | null,
   formData: FormData,
 ): Promise<CreateOrderResult> {
   try {
@@ -208,7 +212,9 @@ export async function createOrder(
     }
 
     const [cart, allUserAddresses] = await Promise.all([
-      Cart.findOne({ userId }).populate("items.productId"),
+      Cart.findOne({ userId }).populate(
+        "items.productId",
+      ) as unknown as Promise<PopulatedCart | null>,
       User_Shop.findOne(
         { _id: userId, "addresses._id": selectedAddressId },
         { "addresses.$": 1 },
@@ -434,7 +440,7 @@ interface StockUpdateItem {
 
 export async function applyStockAndCoupon(
   productsInCart: StockUpdateItem[],
-  orderId: string | mongoose.Types.ObjectId,
+  orderId: mongoose.Types.ObjectId,
   appliedCoupon: string | null,
 ) {
   try {
@@ -537,6 +543,15 @@ export async function cancelOrder(
           });
         }
       }
+
+      // بازگشت مبلغ سفارش به کیف پول کاربر
+      await increaseWalletBalance(
+        order.userId,
+        order.totalPrice,
+        "refund",
+        `بازگشت وجه سفارش لغو شده ${order.orderNumber}`,
+        { orderId: order._id },
+      );
     }
 
     if (order.paymentStatus === "paid" && order.couponCode) {
@@ -556,6 +571,7 @@ export async function cancelOrder(
 
     revalidatePath("/dashboard/orders");
     revalidatePath("/panel/orders");
+    revalidatePath("/dashboard/wallet");
 
     return { success: true, message: "سفارش با موفقیت لغو شد" };
   } catch (error) {
@@ -586,7 +602,7 @@ interface TrackOrderError {
 type TrackOrderResult = TrackOrderSuccess | TrackOrderError;
 
 export async function trackOrder(
-  previousState: TrackOrderResult | null,
+  _previousState: TrackOrderResult | null,
   formData: FormData,
 ): Promise<TrackOrderResult> {
   try {

@@ -48,7 +48,7 @@ function FilterSection({ categoryList }) {
     "w-full bg-white border border-gray-200 text-gray-600 text-sm rounded-xl p-2 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all cursor-pointer shadow-md hover:border-gray-300 dark:bg-gray-700! dark:border-gray-600 dark:text-gray-300";
 
   return (
-    <div className="bg-gray-100 dark:bg-gray-800 p-5 rounded-xl shadow-md border-r-4  border-r-sky-600">
+    <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-xl shadow-md border-r-4  border-r-sky-600">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 items-end">
         {/* دسته بندی */}
         <div className={selectWrapper}>

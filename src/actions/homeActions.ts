@@ -1,19 +1,17 @@
-//@ts-nocheck
 "use server";
 
 import connectDB from "@/utils/connectDB";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
-import Order from "@/models/Order";
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 // ─────────────────────────────────────────
 // پرفروش‌ترین محصولات (بر اساس مجموع quantity در سفارشات غیر لغو شده)
 // ─────────────────────────────────────────
 //@ts-nocheck
 
-async function getBestSellingProducts(limit = 8) {
+async function getBestSellingProducts(limit: number = 8) {
   const bestSellers = await Product.find({
     isActive: true,
     totalSold: { $gt: 0 },
@@ -38,7 +36,7 @@ async function getBestSellingProducts(limit = 8) {
 // ─────────────────────────────────────────
 // جدیدترین محصولات
 // ─────────────────────────────────────────
-async function getNewestProducts(limit = 8) {
+async function getNewestProducts(limit: number = 8) {
   const products = await Product.find({ isActive: true })
     .sort({ createdAt: -1 })
     .limit(limit)
@@ -50,7 +48,7 @@ async function getNewestProducts(limit = 8) {
 // ─────────────────────────────────────────
 // محصولات دارای تخفیف ویژه
 // ─────────────────────────────────────────
-async function getDiscountedProducts(limit = 8) {
+async function getDiscountedProducts(limit: number = 8) {
   const products = await Product.find({
     isActive: true,
     discount: { $gt: 0 },

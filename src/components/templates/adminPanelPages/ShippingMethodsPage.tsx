@@ -31,7 +31,7 @@ export default function ShippingMethodsPage({
     }
   }, [state]);
 
-  const deleteHandler = (id) => {
+  const deleteShippingMethodHandler = (id) => {
     const params = new URLSearchParams(window.location.search);
     params.set("deleteId", id);
 
@@ -196,7 +196,9 @@ export default function ShippingMethodsPage({
                       <SquarePen size={22} />
                     </button>
 
-                    <DeleteButton item={method} deleteHandler={deleteHandler} />
+                    <DeleteButton
+                      onClick={() => deleteShippingMethodHandler(method._id)}
+                    />
                   </div>
                 </div>
               ))

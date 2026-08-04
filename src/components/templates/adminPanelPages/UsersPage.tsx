@@ -117,10 +117,7 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
                     </button>
                     {/* دکمه حذف */}
 
-                    <DeleteButton
-                      deleteHandler={deleteUserHandler}
-                      item={user}
-                    />
+                    <DeleteButton onClick={() => deleteUserHandler(user._id)} />
                   </div>
                 </td>
               </tr>

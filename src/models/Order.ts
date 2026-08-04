@@ -8,8 +8,8 @@ type OrderStatus =
   | "delivered"
   | "cancelled";
 
-interface IOrderProduct {
-  productId: mongoose.Types.ObjectId;
+interface IOrderProduct<TProduct = mongoose.Types.ObjectId> {
+  productId: TProduct;
   name: string;
   price: number;
   quantity: number;
@@ -30,10 +30,10 @@ interface IStatusHistoryEntry {
   changedAt: Date;
 }
 
-interface IOrder {
+interface IOrder<TProduct = mongoose.Types.ObjectId> {
   userId: mongoose.Types.ObjectId;
   orderNumber: string;
-  products: IOrderProduct[];
+  products: IOrderProduct<TProduct>[];
   subtotal: number;
   discountAmount: number;
   shippingCost: number;

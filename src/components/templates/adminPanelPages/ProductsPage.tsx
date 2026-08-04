@@ -167,8 +167,7 @@ function ProductsPage({
                         </Link>
                         {/* دکمه حذف */}
                         <DeleteButton
-                          deleteHandler={deleteProductHandler}
-                          item={p}
+                          onClick={() => deleteProductHandler(p._id)}
                         />
                       </div>
                     </td>

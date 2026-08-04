@@ -211,8 +211,7 @@ export default function CouponsPage({ coupons: initialCoupons }) {
                       <SquarePen size={22} />
                     </button>
                     <DeleteButton
-                      deleteHandler={deleteCouponHandler}
-                      item={coupon}
+                      onClick={() => deleteCouponHandler(coupon._id)}
                     />
                   </div>
                 </div>
