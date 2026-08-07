@@ -1,22 +1,28 @@
-//@ts-nocheck
 "use client";
 
 import { e2p } from "@/utils/replaceNumbers";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-function Pagination({ currentPage, totalPages }) {
+interface PaginationProps {
+  currentPage: number;
+  totalPages: number;
+}
+
+type TPages = (number | "...")[];
+
+function Pagination({ currentPage, totalPages }: PaginationProps) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
 
-  const changePage = (newPage) => {
+  const changePage = (newPage: number): void => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set("page", newPage);
+    params.set("page", newPage.toString());
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const getVisiblePages = () => {
-    const pages = [];
+  const getVisiblePages = (): TPages => {
+    const pages: TPages = [];
     if (totalPages <= 5) {
       for (let i = 1; i <= totalPages; i++) pages.push(i);
     } else {

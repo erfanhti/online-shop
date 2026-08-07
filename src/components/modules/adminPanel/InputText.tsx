@@ -1,4 +1,20 @@
-//@ts-nocheck
+interface Category {
+  _id: string;
+  name: string;
+}
+
+type InputType = "text" | "textarea" | "number" | "select";
+
+interface InputTextProps {
+  type: InputType;
+  label: string;
+  placeholder?: string;
+  name: string;
+  rows?: number;
+  id: string;
+  categoryList?: Category[];
+  defaultValue?: string | number;
+}
 
 function InputText({
   type,
@@ -9,7 +25,7 @@ function InputText({
   id,
   categoryList,
   defaultValue,
-}) {
+}: InputTextProps) {
   const baseInputStyle =
     "outline-none transition-all p-2 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-1 focus:ring-sky-500 dark:bg-gray-700! dark:text-white";
 
@@ -28,7 +44,7 @@ function InputText({
             <textarea
               id={id}
               name={name}
-              rows={rows || 3}
+              rows={rows ?? 3}
               placeholder={placeholder}
               defaultValue={defaultValue ?? ""}
               className={baseInputStyle}
@@ -49,7 +65,7 @@ function InputText({
       {/* فیلدهای عددی با مدیریت سقف مجاز */}
       {type === "number" &&
         (() => {
-          let maxLimit = undefined;
+          let maxLimit: number | undefined;
           if (name === "discount") maxLimit = 100;
           if (name === "rating") maxLimit = 5;
 

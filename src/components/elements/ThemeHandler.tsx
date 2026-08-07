@@ -1,14 +1,18 @@
-//@ts-nocheck
 "use client";
 
 import { ThemeContext } from "@/context/ThemeContext";
 import { CircleQuestionMark, Moon, Sun } from "lucide-react";
-import { use, useEffect, useState } from "react";
-import { MdLightMode, MdDarkMode } from "react-icons/md";
+import  { use, useEffect, useState } from "react";
 
 function ThemeHandler() {
   const [mount, setMount] = useState(false);
-  const { theme, toggleTheme } = use(ThemeContext);
+  const context = use(ThemeContext);
+
+  if (!context) {
+    throw new Error("ThemeContext is missing.");
+  }
+
+  const { theme, toggleTheme } = context;
 
   useEffect(() => {
     setMount(true);

@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import Link from "next/link";
@@ -9,8 +8,13 @@ import UserPanelButton from "../elements/UserPanelButton";
 import CartIcon from "../elements/CartIcon";
 import ThemeHandler from "../elements/ThemeHandler";
 import CategoryDropDownMenu from "../modules/mainPage/CategoryDropDownMenu";
+import type { Session } from "next-auth";
 
-export default function HeaderClient({ session }) {
+interface HeaderClientProps {
+  session: Session | null;
+}
+
+export default function HeaderClient({ session }: HeaderClientProps) {
   const [isOpenMenu, setIsOpenMenu] = useState(false);
 
   const closeMenu = () => setIsOpenMenu(false);

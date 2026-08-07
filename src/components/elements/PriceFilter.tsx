@@ -1,27 +1,42 @@
-//@ts-nocheck
 "use client";
 
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { sp } from "@/utils/replaceNumbers";
 import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
-import { sp } from "@/utils/replaceNumbers";
 
-const PriceFilter = ({ minLimit = 0, maxLimit = 1000000000 }) => {
+interface PriceFilterProps {
+  minLimit?: number;
+  maxLimit?: number;
+}
+
+type PriceRange = [number, number];
+
+const PriceFilter = ({
+  minLimit = 0,
+  maxLimit = 1000000000,
+}: PriceFilterProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  const currentMin = Number(searchParams.get("minPrice")) || minLimit;
+  const currentMin = Number(searchParams.get("minPrice")) ?? minLimit;
   const currentMax = Number(searchParams.get("maxPrice")) || maxLimit;
 
-  const [range, setRange] = useState([currentMin, currentMax]);
+  const [range, setRange] = useState<PriceRange>([currentMin, currentMax]);
 
   useEffect(() => {
     setRange([currentMin, currentMax]);
   }, [currentMin, currentMax]);
 
-  const handleChangeComplete = (value) => {
+  const handleChange = (value: number | number[]) => {
+    if (!Array.isArray(value)) return;
+
+    setRange([value[0], value[1]]);
+  };
+
+  const handleChangeComplete = (value: number | number[]) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("minPrice", value[0].toString());
     params.set("maxPrice", value[1].toString());
@@ -49,7 +64,7 @@ const PriceFilter = ({ minLimit = 0, maxLimit = 1000000000 }) => {
           max={maxLimit}
           step={1000000}
           value={range}
-          onChange={setRange}
+          onChange={handleChange}
           onChangeComplete={handleChangeComplete}
           trackStyle={[{ backgroundColor: "#0284c7", height: 5 }]}
           railStyle={{ backgroundColor: "#f1f5f9", height: 5 }}

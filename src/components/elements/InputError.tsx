@@ -1,8 +1,10 @@
-//@ts-nocheck
-
 import { e2p } from "@/utils/replaceNumbers";
 
-function InputError({ error }) {
+interface InputErrorProps {
+  error: string;
+}
+
+function InputError({ error }: InputErrorProps) {
   return (
     <>
       {error && (

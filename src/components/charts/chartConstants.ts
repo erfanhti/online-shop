@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { e2p } from "@/utils/replaceNumbers";
 
 export const CHART_COLORS = [

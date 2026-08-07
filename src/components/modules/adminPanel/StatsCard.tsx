@@ -1,7 +1,12 @@
-//@ts-nocheck
-import {  Boxes, DollarSign, Package, PackageX } from "lucide-react";
+import { Boxes, DollarSign, Package, PackageX } from "lucide-react";
 
-function StatsCard({ title, value, icon, name }) {
+interface StatsCardProps {
+  title: string;
+  value: string;
+  name: string;
+}
+
+function StatsCard({ title, value, name }: StatsCardProps) {
   return (
     <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-xl shadow-md border-r-4 flex items-center justify-between  border-r-sky-600">
       <div>
@@ -12,12 +17,8 @@ function StatsCard({ title, value, icon, name }) {
       </div>
       {name === "totalCount" && <Boxes size="1.8rem" color="#0084d1" />}
 
-      {name === "totalStock" && (
-        <Package size="1.8rem" color="#00a63e" />
-      )}
-      {name === "totalValue" && (
-        <DollarSign size="1.8rem" color="#e17100" />
-      )}
+      {name === "totalStock" && <Package size="1.8rem" color="#00a63e" />}
+      {name === "totalValue" && <DollarSign size="1.8rem" color="#e17100" />}
       {name === "outOfStock" && <PackageX size="1.8rem" color="#ec003f" />}
     </div>
   );

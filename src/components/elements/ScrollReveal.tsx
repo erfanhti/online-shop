@@ -1,9 +1,18 @@
-//@ts-nocheck
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
-export default function ScrollReveal({ children, className = "", delay = 0 }) {
+interface ScrollRevealProps {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}
+
+export default function ScrollReveal({
+  children,
+  className = "",
+  delay = 0,
+}: ScrollRevealProps) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
 

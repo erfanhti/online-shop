@@ -1,18 +1,26 @@
-//@ts-nocheck
 "use client";
 
 import Link from "next/link";
 import { ChevronDown, LogOut, User, UserStar } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { signOut } from "next-auth/react";
+import type { Session } from "next-auth";
 
-export default function UserPanelButton({ session }) {
+interface UserPanelButtonProps {
+  session: Session | null;
+}
+
+export default function UserPanelButton({ session }: UserPanelButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        event.target instanceof Node &&
+        !dropdownRef.current.contains(event.target)
+      ) {
         setIsOpen(false);
       }
     };
@@ -67,7 +75,7 @@ export default function UserPanelButton({ session }) {
             className="flex items-center justify-center gap-1 text-sm pb-3 dark:text-gray-300 hover:text-sky-500 transition-colors"
             onClick={() => setIsOpen(false)}
           >
-            <User size={16}/>
+            <User size={16} />
             پنل کاربری
           </Link>
           <button

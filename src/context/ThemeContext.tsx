@@ -1,14 +1,21 @@
-//@ts-nocheck
 "use client";
 
-import { createContext } from "react";
+import { createContext, type ReactNode } from "react";
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 
-export const ThemeContext = createContext(null);
+interface ThemeContextType {
+  theme: string | undefined;
+  toggleTheme: () => void;
+}
 
-// این کامپوننت داخلی، وظیفه متصل کردن هوک next-themes به کانتکست شما را دارد
-function ThemeContextBridge({ children }) {
-  const { theme, setTheme, resolvedTheme } = useTheme();
+interface ThemeProps {
+  children: ReactNode;
+}
+
+export const ThemeContext = createContext<ThemeContextType | null>(null);
+
+function ThemeContextBridge({ children }: ThemeProps) {
+  const { setTheme, resolvedTheme } = useTheme();
 
   const toggleTheme = () => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
@@ -21,7 +28,7 @@ function ThemeContextBridge({ children }) {
   );
 }
 
-export function ThemeProvider({ children }) {
+export function ThemeProvider({ children }: ThemeProps) {
   return (
     <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
       <ThemeContextBridge>{children}</ThemeContextBridge>

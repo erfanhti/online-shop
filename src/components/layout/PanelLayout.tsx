@@ -1,11 +1,11 @@
-//@ts-nocheck
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { usePathname } from "next/navigation";
 import ThemeHandler from "../elements/ThemeHandler";
 import SignOutButton from "../elements/SignOutButton";
+import type { LucideIcon } from "lucide-react";
 import {
   Home,
   PlusCircle,
@@ -20,7 +20,18 @@ import {
   Store,
 } from "lucide-react";
 
-const navItems = [
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  exact?: boolean;
+}
+
+interface PanelAdminLayoutProps {
+  children: ReactNode;
+}
+
+const navItems: NavItem[] = [
   { href: "/panel", label: "داشبورد", icon: Home, exact: true },
   { href: "/panel/products/add", label: "افزودن محصول", icon: PlusCircle },
   { href: "/panel/products", label: "لیست محصولات", icon: Layers },
@@ -35,16 +46,16 @@ const navItems = [
   },
 ];
 
-function PanelAdminLayout({ children }: { children: React.ReactNode }) {
+function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
   const pathname = usePathname();
   const [isOpenMenu, setIsOpenMenu] = useState(false);
 
-  const isActive = (item) => {
+  const isActive = (item: NavItem): boolean => {
     if (item.exact) return pathname === item.href;
     return pathname.endsWith(item.href);
   };
 
-  const activeClass = (item) =>
+  const activeClass = (item: NavItem): string =>
     isActive(item)
       ? "bg-sky-700 dark:bg-sky-700 text-white shadow-md shadow-sky-100 dark:shadow-sky-950"
       : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white";

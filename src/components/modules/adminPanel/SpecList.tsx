@@ -4,20 +4,17 @@ import { randomNumber } from "@/utils/replaceNumbers";
 import { Settings, Trash2 } from "lucide-react";
 
 function SpecList({ specRows, setSpecRows }) {
-  // ۱. مدیریت تغییرات اینپوت‌ها و ثبت مستقیم در استیت (حل باگ عدم ذخیره دیتای تایپ شده)
   const changeHandler = (id, field, value) => {
     setSpecRows((prev) =>
       prev.map((row) => (row.id === id ? { ...row, [field]: value } : row)),
     );
   };
 
-  // ۲. حذف یک ردیف مشخص مشخصات فنی
   const deleteHandler = (id) => {
     if (specRows.length === 1) return;
     setSpecRows((prev) => prev.filter((item) => item.id !== id));
   };
 
-  // ۳. افزودن ردیف جدید خالی
   const addRowHandler = () => {
     if (specRows.length >= 10) return;
     setSpecRows((prev) => [
@@ -26,7 +23,6 @@ function SpecList({ specRows, setSpecRows }) {
     ]);
   };
 
-  // استایل یکدست با کامپوننت قبلی شما
   const inputStyle =
     "w-full p-2.5 bg-white dark:bg-gray-700 rounded-xl text-sm border border-gray-200 dark:border-gray-600 outline-none transition-all focus:ring-1 focus:ring-sky-500 dark:text-white";
 

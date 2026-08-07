@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { X } from "lucide-react";
@@ -12,7 +11,7 @@ function SearchInput() {
   const isFirstRender = useRef(true);
 
   const [searchValue, setSearchValue] = useState(
-    searchParams.get("search") || "",
+    searchParams.get("search") ?? "",
   );
 
   useEffect(() => {

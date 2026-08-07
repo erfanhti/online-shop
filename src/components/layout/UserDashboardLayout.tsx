@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 
 import Link from "next/link";
@@ -6,6 +5,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import ThemeHandler from "../elements/ThemeHandler";
 import SignOutButton from "../elements/SignOutButton";
+import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -18,7 +18,25 @@ import {
   Wallet,
 } from "lucide-react";
 
-const navItems = [
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  exact?: boolean;
+}
+
+interface DashboardUser {
+  name: string;
+  email: string;
+  createdAt: Date;
+}
+
+interface UserDashboardLayoutProps {
+  children: React.ReactNode;
+  user: DashboardUser | null;
+}
+
+const navItems: NavItem[] = [
   { href: "/dashboard", label: "داشبورد", icon: LayoutDashboard, exact: true },
   { href: "/dashboard/orders", label: "سفارشات من", icon: ShoppingBag },
   { href: "/dashboard/wallet", label: "کیف پول", icon: Wallet },
@@ -27,16 +45,19 @@ const navItems = [
   { href: "/dashboard/favorites", label: "علاقه‌مندی‌ها", icon: Heart },
 ];
 
-export default function UserDashboardLayout({ children, user }) {
+export default function UserDashboardLayout({
+  children,
+  user,
+}: UserDashboardLayoutProps) {
   const pathname = usePathname();
   const [isOpenMenu, setIsOpenMenu] = useState(false);
 
-  const isActive = (item) => {
+  const isActive = (item: NavItem): boolean => {
     if (item.exact) return pathname === item.href;
     return pathname.startsWith(item.href);
   };
 
-  const activeClass = (item) =>
+  const activeClass = (item: NavItem): string =>
     isActive(item)
       ? "bg-sky-700 dark:bg-sky-700 text-white shadow-md shadow-sky-100 dark:shadow-sky-950"
       : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white";

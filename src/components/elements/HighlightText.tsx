@@ -1,6 +1,9 @@
-// @ts-nocheck
+interface HighlightTextProps {
+  text: string;
+  highlight: string;
+}
 
-function HighlightText({ text, highlight }) {
+function HighlightText({ text, highlight }: HighlightTextProps) {
   if (!highlight?.trim()) {
     return <span>{text}</span>;
   }
