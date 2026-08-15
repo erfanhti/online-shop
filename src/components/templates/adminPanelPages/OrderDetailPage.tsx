@@ -61,10 +61,10 @@ const PAYMENT_STATUS_MAP = {
 };
 
 export default function OrderDetailPage({ order }) {
+  console.log(order);
+
   const [isPending, startTransition] = useTransition();
   const [showCancelModal, setShowCancelModal] = useState(false);
-
-  console.log(order);
 
   const isCancelled = order.status === "cancelled";
 

@@ -7,13 +7,15 @@ import connectDB from "@/utils/connectDB";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import { revalidatePath } from "next/cache";
 import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
+import { SimpleActionResult } from "@/types/basicTypes";
 
 type ShippingMethodFormErrors = z.inferFlattenedErrors<
   typeof shippingMethodSchema
 >["fieldErrors"];
-interface ShippingMethodActionState {
-  success?: boolean;
-  message?: string;
+
+export interface ShippingMethodActionState {
+  success: boolean;
+  message: string;
   errors?: ShippingMethodFormErrors;
 }
 
@@ -85,7 +87,7 @@ export async function getMethods() {
 // ---- ادمین: حذف روش ارسال ----
 export async function deleteShippingMethod(
   id: string,
-): Promise<ShippingMethodActionState> {
+): Promise<SimpleActionResult> {
   try {
     await connectDB();
     await requireAdmin();

@@ -9,11 +9,14 @@ import Pagination from "@/components/modules/Pagination";
 import DeleteButton from "@/components/elements/DeleteButton";
 import { SquarePen, Wallet as WalletIcon } from "lucide-react";
 import EditUserWalletModal from "@/components/modules/modals/EditUserWalletModal";
+import React from "react";
 
 function UsersPage({ users, currentPage, totalPages, totalUsers }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  const walletUserId = searchParams.get("walletUserId");
 
   const deleteUserHandler = (id) => {
     const params = new URLSearchParams(window.location.search);
@@ -63,64 +66,77 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
             {users?.map((user, index) => (
-              <tr
-                key={user._id}
-                className="hover:bg-blue-50/40 dark:hover:bg-gray-600/30 transition-colors duration-200 [&_td]:px-4 [&_td]:py-4 [&_td]:text-center whitespace-nowrap"
-              >
-                <td>
-                  <div className="font-medium text-gray-800 dark:text-gray-300">
-                    {e2p(index + 1 + (currentPage - 1) * 10)}
-                  </div>
-                </td>
-                <td>
-                  <div className="font-medium text-gray-800 dark:text-gray-300">
-                    {user.name}
-                  </div>
-                </td>
-                <td>
-                  <div className="text-gray-600 dark:text-gray-300 text-sm dir-ltr inline-block">
-                    {user.email}
-                  </div>
-                </td>
-                <td>
-                  <div className="text-gray-600 text-sm dark:text-gray-400">
-                    {new Date(user.createdAt).toLocaleDateString("fa-IR")}
-                  </div>
-                </td>
-                <td>
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      user.role === "ADMIN"
-                        ? "bg-sky-100 text-sky-700 dark:bg-sky-700/60 dark:text-sky-300"
-                        : "bg-emerald-100 text-emerald-700  dark:bg-emerald-700/60 dark:text-emerald-300"
-                    }`}
-                  >
-                    {user.role === "ADMIN" ? "مدیر کل (ادمین)" : "کاربر عادی"}
-                  </span>
-                </td>
-                <td>
-                  <div className="flex items-center justify-center gap-2 [&_button]:cursor-pointer">
-                    <button
-                      onClick={() => editWalletHandler(user._id)}
-                      className="p-1.5 text-emerald-600 dark:hover:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-700/60 rounded-lg transition-colors"
-                      title="مدیریت کیف پول"
+              <React.Fragment key={user._id}>
+                <tr className="hover:bg-blue-50/40 dark:hover:bg-gray-600/30 transition-colors duration-200 [&_td]:px-4 [&_td]:py-4 [&_td]:text-center whitespace-nowrap">
+                  <td>
+                    <div className="font-medium text-gray-800 dark:text-gray-300">
+                      {e2p(index + 1 + (currentPage - 1) * 10)}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="font-medium text-gray-800 dark:text-gray-300">
+                      {user.name}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="text-gray-600 dark:text-gray-300 text-sm dir-ltr inline-block">
+                      {user.email}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="text-gray-600 text-sm dark:text-gray-400">
+                      {new Date(user.createdAt).toLocaleDateString("fa-IR")}
+                    </div>
+                  </td>
+                  <td>
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        user.role === "ADMIN"
+                          ? "bg-sky-100 text-sky-700 dark:bg-sky-700/60 dark:text-sky-300"
+                          : "bg-emerald-100 text-emerald-700  dark:bg-emerald-700/60 dark:text-emerald-300"
+                      }`}
                     >
-                      <WalletIcon size={22} />
-                    </button>
-                    {/* دکمه ویرایش */}
-                    <button
-                      onClick={() => editUserHandler(user._id)}
-                      className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
-                      title="ویرایش"
-                    >
-                      <SquarePen size={22} />
-                    </button>
-                    {/* دکمه حذف */}
+                      {user.role === "ADMIN" ? "مدیر کل (ادمین)" : "کاربر عادی"}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="flex items-center justify-center gap-2 [&_button]:cursor-pointer">
+                      <button
+                        onClick={() => editWalletHandler(user._id)}
+                        className="p-1.5 text-emerald-600 dark:hover:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-700/60 rounded-lg transition-colors"
+                        title="مدیریت کیف پول"
+                      >
+                        <WalletIcon size={22} />
+                      </button>
+                      {/* دکمه ویرایش */}
+                      <button
+                        onClick={() => editUserHandler(user._id)}
+                        className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
+                        title="ویرایش"
+                      >
+                        <SquarePen size={22} />
+                      </button>
+                      {/* دکمه حذف */}
 
-                    <DeleteButton onClick={() => deleteUserHandler(user._id)} />
-                  </div>
-                </td>
-              </tr>
+                      <DeleteButton
+                        onClick={() => deleteUserHandler(user._id)}
+                      />
+                    </div>
+                  </td>
+                </tr>
+
+                {searchParams.get("walletUserId") === user._id && (
+                  <EditUserWalletModal userId={user._id} userName={user.name} />
+                )}
+                {searchParams.get("editUserId") === user._id && (
+                  <EditUserModal
+                    userId={user._id}
+                    name={user.name}
+                    email={user.email}
+                    role={user.role}
+                  />
+                )}
+              </React.Fragment>
             ))}
           </tbody>
         </table>
@@ -132,21 +148,7 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
         )}
       </div>
       <Pagination currentPage={currentPage} totalPages={totalPages} />
-      {users && (
-        <>
-          {searchParams.get("editUserId") && (
-            <EditUserModal users={users} key={searchParams.get("editUserId")} />
-          )}
-
-          <ConfirmModal actionType="user" />
-        </>
-      )}
-      {searchParams.get("walletUserId") && (
-        <EditUserWalletModal
-          users={users}
-          key={searchParams.get("walletUserId")}
-        />
-      )}
+      {users && <ConfirmModal actionType="user" />}
     </div>
   );
 }

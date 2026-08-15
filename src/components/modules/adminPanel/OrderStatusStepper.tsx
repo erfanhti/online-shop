@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { useState, useTransition } from "react";
@@ -15,8 +14,29 @@ import {
 import { updateOrderStatus } from "@/actions/orderActions";
 import { e2p } from "@/utils/replaceNumbers";
 import toast from "react-hot-toast";
+import { type OrderStatus } from "@/models/Order";
 
-const STEPS = [
+interface IStatusHistory {
+  status: string;
+  changedAt?: Date | string;
+}
+
+interface OrderStatusStepperProps {
+  orderId: string;
+  status: string;
+  statusHistory: IStatusHistory[];
+  createdAt: Date | string;
+}
+
+type StepStatus = Exclude<OrderStatus, "cancelled">;
+
+interface StatusStep {
+  key: StepStatus;
+  label: string;
+  icon: typeof Clock;
+}
+
+const STEPS: StatusStep[] = [
   { key: "pending", label: "در انتظار", icon: Clock },
   { key: "confirmed", label: "تایید شده", icon: Check },
   { key: "processing", label: "در حال پردازش", icon: PackageSearch },
@@ -29,27 +49,27 @@ export default function OrderStatusStepper({
   status,
   statusHistory,
   createdAt,
-}) {
+}: OrderStatusStepperProps) {
   const [isPending, startTransition] = useTransition();
-  const [pendingStatus, setPendingStatus] = useState(null); // وضعیتی که منتظر تاییده
+  const [pendingStatus, setPendingStatus] = useState<StepStatus | null>(null);
 
   const isCancelled = status === "cancelled";
   const currentIndex = STEPS.findIndex((s) => s.key === status);
 
   // پیدا کردن تاریخ هر مرحله از statusHistory، در غیر این‌صورت fallback به createdAt برای مرحله اول
-  const getDateForStep = (stepKey, stepIndex) => {
+  const getDateForStep = (stepKey: string, stepIndex: number) => {
     const found = statusHistory?.find((h) => h.status === stepKey);
     if (found) return found.changedAt;
     if (stepIndex === 0) return createdAt;
     return null;
   };
 
-  const handleSelect = (stepKey) => {
+  const handleSelect = (stepKey: StepStatus): void => {
     if (isCancelled || isPending || stepKey === status) return;
     setPendingStatus(stepKey);
   };
 
-  const confirmChange = () => {
+  const confirmChange = (): void => {
     if (!pendingStatus) return;
     const target = pendingStatus;
     setPendingStatus(null);

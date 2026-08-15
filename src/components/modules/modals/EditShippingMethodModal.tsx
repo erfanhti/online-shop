@@ -1,22 +1,41 @@
-//@ts-nocheck
 "use client";
 
-import { editShippingMethod } from "@/actions/ShippingMethodActions";
 import InputError from "@/components/elements/InputError";
+import toast from "react-hot-toast";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import { Loader2, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import toast from "react-hot-toast";
+import {
+  type ShippingMethodActionState,
+  editShippingMethod,
+} from "@/actions/ShippingMethodActions";
 
-function EditShippingMethodModal({ methods }) {
+interface ShippingMethod {
+  _id: string;
+  value: string;
+  label: string;
+  price: number;
+  time: string;
+}
+
+interface EditShippingMethodModalProps {
+  methods: ShippingMethod[];
+}
+
+const initialState: ShippingMethodActionState = { success: false, message: "" };
+
+function EditShippingMethodModal({ methods }: EditShippingMethodModalProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [mounted, setMounted] = useState(false);
-  const [state, formAction, isPending] = useActionState(editShippingMethod, {});
+  const [state, formAction, isPending] = useActionState<
+    ShippingMethodActionState,
+    FormData
+  >(editShippingMethod, initialState);
 
   const methodId = searchParams.get("methodId");
 

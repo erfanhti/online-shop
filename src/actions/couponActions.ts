@@ -7,14 +7,15 @@ import connectDB from "@/utils/connectDB";
 import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import { revalidatePath } from "next/cache";
+import { SimpleActionResult } from "@/types/basicTypes";
 
 type CouponFormErrors = z.inferFlattenedErrors<
   typeof couponSchema
 >["fieldErrors"];
 
-interface CouponActionState {
-  success?: boolean;
-  message?: string;
+export interface CouponActionState {
+  success: boolean;
+  message: string;
   errors?: CouponFormErrors;
 }
 
@@ -84,7 +85,7 @@ export async function createCoupon(
 }
 
 // ---- ادمین: حذف کوپن ----
-export async function deleteCoupon(id: string): Promise<CouponActionState> {
+export async function deleteCoupon(id: string): Promise<SimpleActionResult> {
   try {
     await connectDB();
     await requireAdmin();

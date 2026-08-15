@@ -10,15 +10,16 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import z from "zod";
 import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
+import { SimpleActionResult } from "@/types/basicTypes";
 
 // ─────────────────────────────────────────
 type ProductFormErrors = z.inferFlattenedErrors<
   typeof productSchema
 >["fieldErrors"];
 
-interface ProductActionState {
-  success?: boolean;
-  message?: string;
+export interface ProductActionState {
+  success: boolean;
+  message: string;
   errors?: ProductFormErrors;
   existProduct?: boolean;
 }
@@ -79,6 +80,7 @@ export async function addProduct(
 
     if (!validateFields.success) {
       return {
+        success: false,
         errors: validateFields.error.flatten().fieldErrors,
         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
       };
@@ -115,7 +117,7 @@ export async function addProduct(
 //////////////////////
 //Delete Product
 
-export async function deleteProduct(id: string): Promise<ProductActionState> {
+export async function deleteProduct(id: string): Promise<SimpleActionResult> {
   try {
     await connectDB();
     await requireAdmin();
@@ -189,6 +191,7 @@ export async function editProduct(
 
     if (!validateFields.success) {
       return {
+        success: false,
         errors: validateFields.error.flatten().fieldErrors,
         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
       };

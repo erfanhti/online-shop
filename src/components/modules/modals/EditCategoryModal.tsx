@@ -1,27 +1,42 @@
-//@ts-nocheck
 "use client";
 
-import { editCategory } from "@/actions/categoryActions";
 import InputError from "@/components/elements/InputError";
+import toast from "react-hot-toast";
 import { Loader2, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import toast from "react-hot-toast";
+import {
+  type CategoryActionState,
+  editCategory,
+} from "@/actions/categoryActions";
 
-function EditCategoryModal({ categoryList }) {
+interface Category {
+  _id: string;
+  name: string;
+}
+
+interface EditCategoryModalProps {
+  categoryList: Category[];
+}
+
+const initialState: CategoryActionState = { success: false, message: "" };
+
+function EditCategoryModal({ categoryList }: EditCategoryModalProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [mounted, setMounted] = useState(false);
 
-  const [state, formAction, isPending] = useActionState(editCategory, {});
+  const [state, formAction, isPending] = useActionState<
+    CategoryActionState,
+    FormData
+  >(editCategory, initialState);
 
   const categoryId = searchParams.get("categoryId");
 
   const category = categoryList?.find((i) => i._id === categoryId);
-
 
   useEffect(() => {
     setMounted(true);

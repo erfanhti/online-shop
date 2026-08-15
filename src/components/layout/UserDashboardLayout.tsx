@@ -28,7 +28,7 @@ interface NavItem {
 interface DashboardUser {
   name: string;
   email: string;
-  createdAt: Date;
+  createdAt: string;
 }
 
 interface UserDashboardLayoutProps {

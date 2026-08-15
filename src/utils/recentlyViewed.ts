@@ -1,16 +1,34 @@
-//@ts-nocheck
 "use client";
+
+import type { IProduct } from "@/models/Product";
+
+export type RecentlyViewedProduct = Pick<
+  IProduct,
+  | "_id"
+  | "name"
+  | "images"
+  | "price"
+  | "finalPrice"
+  | "discount"
+  | "stock"
+  | "rating"
+  | "numReviews"
+> & {
+  viewedAt: number;
+};
 
 const STORAGE_KEY = "recently_viewed_products";
 const MAX_ITEMS = 10;
 
 // ثبت یک محصول در لیست بازدیدشده‌ها (فراخوانی از صفحه جزئیات محصول)
-export function addRecentlyViewed(product) {
+export function addRecentlyViewed(
+  product: Omit<RecentlyViewedProduct, "viewedAt">,
+) {
   if (typeof window === "undefined" || !product?._id) return;
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    const list = raw ? JSON.parse(raw) : [];
+    const list: RecentlyViewedProduct[] = raw ? JSON.parse(raw) : [];
 
     const filtered = list.filter((p) => p._id !== product._id);
 
@@ -35,12 +53,12 @@ export function addRecentlyViewed(product) {
 }
 
 // خواندن لیست محصولات بازدیدشده
-export function getRecentlyViewed(excludeId = null) {
+export function getRecentlyViewed(excludeId?: string): RecentlyViewedProduct[] {
   if (typeof window === "undefined") return [];
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    const list = raw ? JSON.parse(raw) : [];
+    const list: RecentlyViewedProduct[] = raw ? JSON.parse(raw) : [];
     return excludeId ? list.filter((p) => p._id !== excludeId) : list;
   } catch (error) {
     console.error("خطا در خواندن محصولات بازدیدشده:", error);

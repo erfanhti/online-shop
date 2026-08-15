@@ -1,14 +1,17 @@
-//@ts-nocheck
-import ShopLayout from "@/components/layout/ShopLayout";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { getCartCount } from "@/utils/getCartCount";
 import { CartProvider } from "@/context/CartContext";
 import ErrorPage from "@/components/templates/ErrorPage";
+import type { ReactNode } from "react";
+
+interface HomeLayoutProps {
+  children: ReactNode;
+}
 
 export const dynamic = "force-dynamic";
 
-async function HomeLayout({ children }) {
+async function HomeLayout({ children }: HomeLayoutProps) {
   const cartInfo = await getCartCount();
 
   if (cartInfo.success === false) {

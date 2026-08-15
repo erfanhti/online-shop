@@ -1,14 +1,18 @@
-//@ts-nocheck
 "use client";
 
 import Link from "next/link";
 import { ChevronDown, Menu } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+interface Category {
+  _id: string;
+  name: string;
+}
+
 function CategoryDropDownMenu() {
   const [isOpen, setIsOpen] = useState(false);
-  const [categoryList, setCategoryList] = useState([]);
-  const dropdownRef = useRef(null);
+  const [categoryList, setCategoryList] = useState<Category[]>([]);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const getData = async () => {
@@ -24,8 +28,11 @@ function CategoryDropDownMenu() {
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -36,6 +43,7 @@ function CategoryDropDownMenu() {
   return (
     <div className="relative z-50 flex justify-center" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => {
           if (!categoryList.length) return;
           setIsOpen((prev) => !prev);

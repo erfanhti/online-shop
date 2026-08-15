@@ -32,7 +32,7 @@ interface WalletChargeActionState {
   paymentUrl?: string;
 }
 
-interface AdminWalletActionState {
+export interface AdminWalletActionState {
   success: boolean;
   message: string;
   errors?: AdminWalletFormErrors;
@@ -47,7 +47,7 @@ interface WalletTransactionsResult {
   total?: number;
 }
 
-interface GetUserWalletResult {
+export interface GetUserWalletResult {
   success: boolean;
   message?: string;
   balance?: number;

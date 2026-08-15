@@ -16,6 +16,7 @@ interface ISalesHistory {
 }
 
 interface IProduct {
+  _id: string;
   name: string;
   description: string;
   price: number;
@@ -134,4 +135,4 @@ const Product = models.Product || model<IProduct>("Product", productSchema);
 
 export default Product;
 
-export type {IProduct}
+export type { IProduct };

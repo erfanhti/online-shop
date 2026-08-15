@@ -1,13 +1,22 @@
-//@ts-nocheck
 "use client";
 
 import toast from "react-hot-toast";
-import { use, useTransition } from "react";
+import React, { use, useTransition } from "react";
 import { addToCart } from "@/actions/cartActions";
 import { CartContext } from "@/context/CartContext";
 import { Loader2, ShoppingCart } from "lucide-react";
 
-function AddToCartButton({ productId, setIsInCart, stock }) {
+interface AddToCartButtonProps {
+  productId: string;
+  stock: number;
+  setIsInCart: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+function AddToCartButton({
+  productId,
+  stock,
+  setIsInCart,
+}: AddToCartButtonProps) {
   const [isPending, startTransition] = useTransition();
   const { addOptimisticCount, setCartCount, isLoggedIn } = use(CartContext);
 

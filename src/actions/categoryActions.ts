@@ -7,14 +7,15 @@ import { revalidatePath } from "next/cache";
 import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
 import z from "zod";
 import { requireAdmin } from "@/utils/requireAdminFn";
+import { SimpleActionResult } from "@/types/basicTypes";
 
 type CategoryFormErrors = z.inferFlattenedErrors<
   typeof categorySchema
 >["fieldErrors"];
 
-interface CategoryActionState {
+export interface CategoryActionState {
   success?: boolean;
-  message?: string;
+  message: string;
   errors?: CategoryFormErrors;
   existCategory?: boolean;
 }
@@ -75,7 +76,7 @@ export async function addCategory(
 //////////////////
 //Delete Category
 
-export async function deleteCategory(id: string): Promise<CategoryActionState> {
+export async function deleteCategory(id: string): Promise<SimpleActionResult> {
   try {
     await connectDB();
     await requireAdmin();

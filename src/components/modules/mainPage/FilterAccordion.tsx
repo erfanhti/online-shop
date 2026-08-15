@@ -1,15 +1,20 @@
-//@ts-nocheck
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+
+interface FilterAccordionProps {
+  title: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+}
 
 export default function FilterAccordion({
   title,
   children,
   defaultOpen = true,
-}) {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
+}: FilterAccordionProps) {
+  const [isOpen, setIsOpen] = useState<boolean>(defaultOpen);
 
   return (
     <div className="border-b border-gray-100 dark:border-gray-700 last:border-0 pb-4 last:pb-0">
@@ -21,6 +26,7 @@ export default function FilterAccordion({
         <span className="text-xs font-bold text-gray-500 dark:text-gray-300 uppercase tracking-wider group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
           {title}
         </span>
+
         <ChevronDown
           size={16}
           className={`text-gray-400 transition-transform duration-300 ${

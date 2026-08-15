@@ -1,6 +1,14 @@
-//@ts-nocheck
 import Link from "next/link";
 import { Grid3x3 } from "lucide-react";
+
+interface Category {
+  name: string;
+  _id: string;
+}
+
+interface QuickCategoriesProps {
+  categories: Category[];
+}
 
 // رنگ‌های چرخشی برای آیکون دسته‌بندی‌ها
 const COLORS = [
@@ -14,7 +22,7 @@ const COLORS = [
   "bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400",
 ];
 
-function QuickCategories({ categories }) {
+function QuickCategories({ categories }: QuickCategoriesProps) {
   if (!categories || categories.length === 0) return null;
 
   return (

@@ -1,4 +1,4 @@
-import { getServerSession, Session } from "next-auth";
+import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { cache } from "react";
 import Cart from "@/models/Cart";

@@ -1,4 +1,3 @@
-//@ts-nocheck
 import {
   Check,
   X,
@@ -8,8 +7,29 @@ import {
   PackageSearch,
 } from "lucide-react";
 import { e2p } from "@/utils/replaceNumbers";
+import type { LucideIcon } from "lucide-react";
+import type { OrderStatus } from "@/models/Order";
 
-const STEPS = [
+interface IStatusHistory {
+  status: OrderStatus;
+  changedAt?: Date | string;
+}
+
+interface OrderTimelineProps {
+  status: OrderStatus;
+  statusHistory: IStatusHistory[];
+  createdAt: Date | string;
+}
+
+type StepStatus = Exclude<OrderStatus, "cancelled">;
+
+interface StatusStep {
+  key: StepStatus;
+  label: string;
+  icon: LucideIcon;
+}
+
+const STEPS: StatusStep[] = [
   { key: "pending", label: "در انتظار تایید", icon: Clock },
   { key: "confirmed", label: "تایید شده", icon: Check },
   { key: "processing", label: "در حال پردازش", icon: PackageSearch },
@@ -17,8 +37,13 @@ const STEPS = [
   { key: "delivered", label: "تحویل داده شده", icon: PackageCheck },
 ];
 
-export default function OrderTimeline({ status, statusHistory, createdAt }) {
+export default function OrderTimeline({
+  status,
+  statusHistory,
+  createdAt,
+}: OrderTimelineProps) {
   const isCancelled = status === "cancelled";
+  const cancelledStatus = statusHistory.find((h) => h.status === "cancelled");
 
   // آخرین مرحله‌ای که قبل از لغو طی شده (اگر لغو شده باشد)
   const lastActiveIndexBeforeCancel = isCancelled
@@ -35,7 +60,7 @@ export default function OrderTimeline({ status, statusHistory, createdAt }) {
     : STEPS.findIndex((s) => s.key === status);
 
   // پیدا کردن تاریخ هر مرحله از statusHistory، در غیر این‌صورت fallback به createdAt برای مرحله اول
-  const getDateForStep = (stepKey, stepIndex) => {
+  const getDateForStep = (stepKey: string, stepIndex: number) => {
     const found = statusHistory?.find((h) => h.status === stepKey);
     if (found) return found.changedAt;
     if (stepIndex === 0) return createdAt; // فقط برای سفارشات قدیمی بدون تاریخچه
@@ -121,14 +146,12 @@ export default function OrderTimeline({ status, statusHistory, createdAt }) {
                 <p className="text-xs font-bold text-red-600 dark:text-red-400 whitespace-nowrap">
                   لغو شده
                 </p>
-                {statusHistory?.find((h) => h.status === "cancelled")
-                  ?.changedAt && (
+                {cancelledStatus?.changedAt && (
                   <p className="text-[10px] text-gray-400 mt-0.5 whitespace-nowrap">
                     {e2p(
-                      new Date(
-                        statusHistory.find((h) => h.status === "cancelled")
-                          .changedAt,
-                      ).toLocaleDateString("fa-IR"),
+                      new Date(cancelledStatus.changedAt).toLocaleDateString(
+                        "fa-IR",
+                      ),
                     )}
                   </p>
                 )}

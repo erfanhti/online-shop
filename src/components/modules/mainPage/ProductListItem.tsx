@@ -1,7 +1,4 @@
-//@ts-nocheck
-
 import {
-  DollarSign,
   ImageIcon,
   Star,
   TrendingUp,
@@ -12,8 +9,13 @@ import {
 import { sp, e2p } from "@/utils/replaceNumbers";
 import Link from "next/link";
 import Image from "next/image";
+import type { IProduct } from "@/models/Product";
 
-function ProductListItem({ product }) {
+interface ProductListItemProps {
+  product: IProduct;
+}
+
+function ProductListItem({ product }: ProductListItemProps) {
   const oneWeekAgo = new Date();
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 

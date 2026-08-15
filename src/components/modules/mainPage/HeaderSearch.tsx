@@ -1,26 +1,44 @@
-//@ts-nocheck
 "use client";
 
+import type { ChangeEvent } from "react";
 import { useEffect, useState, useRef, useTransition } from "react";
 import { useParams } from "next/navigation";
 import { Image, Search, X } from "lucide-react";
 import { sp } from "@/utils/replaceNumbers";
 import Link from "next/link";
 
+interface SearchProduct {
+  _id: string;
+  name: string;
+  price: number;
+  finalPrice?: number;
+  discount: number;
+  stock: number;
+}
+
+interface SearchResponse {
+  products?: SearchProduct[];
+}
+
 export default function HeaderSearch() {
-  const [searchValue, setSearchValue] = useState("");
-  const [results, setResults] = useState([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const searchRef = useRef(null);
-  const timerRef = useRef(null);
+  const [searchValue, setSearchValue] = useState<string>("");
+  const [results, setResults] = useState<SearchProduct[]>([]);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+
+  const searchRef = useRef<HTMLDivElement | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const params = useParams();
 
   const [isPending, startTransition] = useTransition();
 
   // ۱. بستن مودال سرچ در صورت کلیک بیرون از باکس
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (searchRef.current && !searchRef.current.contains(event.target)) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -35,7 +53,7 @@ export default function HeaderSearch() {
     if (timerRef.current) clearTimeout(timerRef.current);
   }, [params]);
 
-  const handleSearchChange = (event) => {
+  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value.trimStart();
     setSearchValue(value);
 
@@ -60,7 +78,7 @@ export default function HeaderSearch() {
             `/api/search?search=${encodeURIComponent(value)}`,
           );
           if (response.ok) {
-            const data = await response.json();
+            const data: SearchResponse = await response.json();
             setResults(data?.products || []);
           }
         } catch (error) {
@@ -130,13 +148,6 @@ export default function HeaderSearch() {
                 className="flex items-center gap-3 p-3 hover:bg-gray-100 dark:hover:bg-gray-900 rounded-xl transition-colors duration-200"
               >
                 <div className="grid place-content-center w-10 h-10 bg-gray-200 dark:bg-gray-800 rounded-lg overflow-hidden shrink-0">
-                  {/* {product.image && (
-                    <img
-                      src={product.image}
-                      alt={product.title}
-                      className="w-full h-full object-cover"
-                    />
-                  )} */}
                   <Image size={20} className="dark:text-gray-300" />
                 </div>
                 {product.stock < 1 ? (
@@ -155,7 +166,7 @@ export default function HeaderSearch() {
                       className="text-xs text-emerald-600 dark:text-emerald-400 mt-1"
                       dir="ltr"
                     >
-                      {sp(product.finalPrice || product.price)} تومان
+                      {sp(product.finalPrice ?? product.price)} تومان
                     </span>
                     {product.discount > 0 && (
                       <div className="flex items-center gap-2">

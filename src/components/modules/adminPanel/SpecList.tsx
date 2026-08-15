@@ -1,26 +1,37 @@
-//@ts-nocheck
-
-import { randomNumber } from "@/utils/replaceNumbers";
+import React from "react";
 import { Settings, Trash2 } from "lucide-react";
+import { v4 as uuidv4 } from "uuid";
 
-function SpecList({ specRows, setSpecRows }) {
-  const changeHandler = (id, field, value) => {
+interface SpecRow {
+  id: string;
+  key: string;
+  value: string;
+}
+
+interface SpecListProps {
+  specRows: SpecRow[];
+  setSpecRows: React.Dispatch<React.SetStateAction<SpecRow[]>>;
+}
+
+function SpecList({ specRows, setSpecRows }: SpecListProps) {
+  const changeHandler = (
+    id: string,
+    field: keyof Pick<SpecRow, "key" | "value">,
+    value: string,
+  ) => {
     setSpecRows((prev) =>
       prev.map((row) => (row.id === id ? { ...row, [field]: value } : row)),
     );
   };
 
-  const deleteHandler = (id) => {
+  const deleteHandler = (id: string) => {
     if (specRows.length === 1) return;
     setSpecRows((prev) => prev.filter((item) => item.id !== id));
   };
 
   const addRowHandler = () => {
     if (specRows.length >= 10) return;
-    setSpecRows((prev) => [
-      ...prev,
-      { id: randomNumber(), key: "", value: "" },
-    ]);
+    setSpecRows((prev) => [...prev, { id: uuidv4(), key: "", value: "" }]);
   };
 
   const inputStyle =

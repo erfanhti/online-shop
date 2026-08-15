@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { useCallback } from "react";
@@ -6,7 +5,11 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { ArrowUpDown } from "lucide-react";
 import { sp } from "@/utils/replaceNumbers";
 
-function TopFilterSection({ totalCount }) {
+interface TopFilterSectionProps {
+  totalCount: number;
+}
+
+function TopFilterSection({ totalCount }: TopFilterSectionProps) {
   const router = useRouter();
   const pathName = usePathname();
   const searchParams = useSearchParams();
@@ -14,7 +17,7 @@ function TopFilterSection({ totalCount }) {
   const currentSort = searchParams.get("sort") || "newest";
 
   const createQueryString = useCallback(
-    (name, value) => {
+    (name: string, value: string) => {
       const params = new URLSearchParams(searchParams.toString());
       if (value) {
         params.set(name, value);
@@ -27,12 +30,20 @@ function TopFilterSection({ totalCount }) {
     [searchParams],
   );
 
-  const sortChangeHandler = (sortValue) => {
+  const sortChangeHandler = (sortValue: string) => {
     const queryString = createQueryString("sort", sortValue);
     router.replace(`${pathName}?${queryString}`, { scroll: false });
   };
 
-  const sortOptions = [
+  type SortId =
+    "newest" | "price_desc" | "price_asc" | "discount_desc" | "sales_desc";
+
+  interface SortOptions {
+    id: SortId;
+    label: string;
+  }
+
+  const sortOptions: SortOptions[] = [
     { id: "newest", label: "جدیدترین" },
     { id: "price_desc", label: "بالاترین قیمت" },
     { id: "price_asc", label: "کمترین قیمت" },

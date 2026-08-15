@@ -17,9 +17,9 @@ import { decreaseWalletBalance, increaseWalletBalance } from "./walletActions";
 import { sendOrderConfirmationEmail } from "./emailActions";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import { isAuthError } from "@/utils/errorHelpers";
-import mongoose, { type HydratedDocument } from "mongoose";
+import mongoose, { Types, type HydratedDocument } from "mongoose";
 import z from "zod";
-import type { ICart, ICartItem } from "@/models/Cart";
+import type { ICart } from "@/models/Cart";
 import type { IProduct } from "@/models/Product";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
@@ -346,10 +346,12 @@ export async function createOrder(
         };
       }
 
-      const productsForStockUpdate = cart.items.map((item) => ({
-        productId: item.productId._id,
-        quantity: item.quantity,
-      }));
+      const productsForStockUpdate: StockUpdateItem[] = cart.items.map(
+        (item) => ({
+          productId: new Types.ObjectId(item.productId._id),
+          quantity: item.quantity,
+        }),
+      );
 
       await applyStockAndCoupon(
         productsForStockUpdate,
@@ -434,18 +436,18 @@ export async function createOrder(
 // ─────────────────────────────────────────
 
 interface StockUpdateItem {
-  productId: { _id: mongoose.Types.ObjectId } | mongoose.Types.ObjectId;
+  productId: Types.ObjectId;
   quantity: number;
 }
 
 export async function applyStockAndCoupon(
   productsInCart: StockUpdateItem[],
-  orderId: mongoose.Types.ObjectId,
+  orderId: Types.ObjectId,
   appliedCoupon: string | null,
 ) {
   try {
     const updatePromises = productsInCart.map((item) =>
-      Product.findByIdAndUpdate(item.productId._id, {
+      Product.findByIdAndUpdate(item.productId, {
         $inc: { stock: -item.quantity, totalSold: item.quantity },
         $push: {
           salesHistory: {

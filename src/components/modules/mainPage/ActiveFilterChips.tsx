@@ -1,12 +1,24 @@
-//@ts-nocheck
 "use client";
 
 import { X } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { sp } from "@/utils/replaceNumbers";
 
+interface Category {
+  name: string;
+  _id: string;
+}
+
+interface ActiveFilterChipsProps {
+  categoryList: Category[];
+}
+
+type FilterLabelFunction = (value: string, categoryList: Category[]) => string;
+
+type FilterKey = "category" | "hasDiscount" | "stock" | "minPrice" | "maxPrice";
+
 // نگاشت پارامترهای URL به برچسب‌های خوانا برای نمایش در چیپ‌ها
-const FILTER_LABELS = {
+const FILTER_LABELS: Partial<Record<FilterKey, FilterLabelFunction>> = {
   category: (value, categoryList) =>
     categoryList?.find((c) => c._id === value)?.name || "دسته‌بندی",
   hasDiscount: (value) => (value === "true" ? "دارای تخفیف" : "بدون تخفیف"),
@@ -17,18 +29,21 @@ const FILTER_LABELS = {
 
 const IGNORED_KEYS = ["page", "sort", "view", "search"];
 
-export default function ActiveFilterChips({ categoryList }) {
+export default function ActiveFilterChips({
+  categoryList,
+}: ActiveFilterChipsProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const activeEntries = Array.from(searchParams.entries()).filter(
-    ([key, value]) => !IGNORED_KEYS.includes(key) && value,
+    ([key, value]) =>
+      !IGNORED_KEYS.includes(key as (typeof IGNORED_KEYS)[number]) && value,
   );
 
   if (activeEntries.length === 0) return null;
 
-  const removeFilter = (key) => {
+  const removeFilter = (key: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete(key);
     params.set("page", "1");

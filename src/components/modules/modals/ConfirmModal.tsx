@@ -1,18 +1,16 @@
-//@ts-nocheck
 "use client";
 
+import toast from "react-hot-toast";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useTransition } from "react";
-import { deleteProduct } from "@/actions/productActions";
-import { deleteUser } from "@/actions/userActions";
-import { deleteCategory } from "@/actions/categoryActions";
-import toast from "react-hot-toast";
-import { deleteCoupon } from "@/actions/couponActions";
-import { deleteAddress } from "@/actions/profileActions";
-import { deleteShippingMethod } from "@/actions/ShippingMethodActions";
+import { actionConfig, type ActionType } from "@/configs/confirmActions";
 
-const ConfirmModal = ({ actionType }) => {
+interface ConfirmModalProps {
+  actionType: ActionType;
+}
+
+const ConfirmModal = ({ actionType }: ConfirmModalProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -23,6 +21,8 @@ const ConfirmModal = ({ actionType }) => {
   // اگر آیدی در URL نبود، مودال رندر نشود
   if (!deleteId) return null;
 
+  const config = actionConfig[actionType];
+
   const closeModal = () => {
     const params = new URLSearchParams(searchParams);
     params.delete("deleteId");
@@ -31,70 +31,18 @@ const ConfirmModal = ({ actionType }) => {
 
   const handleConfirm = () => {
     startTransition(async () => {
-      if (actionType === "product") {
-        const result = await deleteProduct(deleteId);
+      const result = await config.deleteAction(deleteId);
 
-        if (result.success) {
-          toast.success(result.message, { duration: 2000 });
-          closeModal();
-        } else {
-          toast.error(result.message, { duration: 3000 });
-        }
-      }
+      if (result.success) {
+        toast.success(result.message, {
+          duration: 2000,
+        });
 
-      if (actionType === "user") {
-        const result = await deleteUser(deleteId);
-
-        if (result.success) {
-          toast.success(result.message, { duration: 2000 });
-          closeModal();
-        } else {
-          toast.error(result.message, { duration: 3000 });
-        }
-      }
-
-      if (actionType === "category") {
-        const result = await deleteCategory(deleteId);
-
-        if (result.success) {
-          toast.success(result.message, { duration: 2000 });
-          closeModal();
-        } else {
-          toast.error(result.message, { duration: 3000 });
-        }
-      }
-
-      if (actionType === "coupon") {
-        const result = await deleteCoupon(deleteId);
-
-        if (result.success) {
-          toast.success(result.message, { duration: 2000 });
-          closeModal();
-        } else {
-          toast.error(result.message, { duration: 3000 });
-        }
-      }
-
-      if (actionType === "address") {
-        const result = await deleteAddress(deleteId);
-
-        if (result.success) {
-          toast.success(result.message, { duration: 2000 });
-          closeModal();
-        } else {
-          toast.error(result.message, { duration: 3000 });
-        }
-      }
-
-      if (actionType === "shippingMethod") {
-        const result = await deleteShippingMethod(deleteId);
-
-        if (result.success) {
-          toast.success(result.message, { duration: 2000 });
-          closeModal();
-        } else {
-          toast.error(result.message, { duration: 3000 });
-        }
+        closeModal();
+      } else {
+        toast.error(result.message, {
+          duration: 3000,
+        });
       }
     });
   };
@@ -107,23 +55,10 @@ const ConfirmModal = ({ actionType }) => {
       ></div>
       <div className="relative bg-white dark:bg-gray-700 rounded-2xl p-6 w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-200">
         <h3 className="text-xl font-bold text-gray-800 dark:text-gray-300 mb-2">
-          {actionType === "product" && "آیا این محصول حذف شود؟"}
-          {actionType === "category" && "آیا این دسته بندی حذف شود؟"}
-          {actionType === "user" && "آیا این کاربر حذف شود؟"}
+          {config.title}
         </h3>
         <p className="text-gray-500 dark:text-gray-300 mb-6">
-          {actionType === "product" &&
-            "آیا از حذف این محصول اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
-          {actionType === "category" &&
-            "آیا از حذف این دسته بندی اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
-          {actionType === "user" &&
-            "آیا از حذف این کاربر اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
-          {actionType === "coupon" &&
-            "آیا از حذف این کد تخفیف اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
-          {actionType === "address" &&
-            "آیا از حذف این آدرس اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
-          {actionType === "shippingMethod" &&
-            "آیا از حذف این روش ارسال اطمینان دارید؟ این عملیات غیر قابل بازگشت است"}
+          {config.message}
         </p>
 
         <div className="flex gap-3">

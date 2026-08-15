@@ -1,17 +1,17 @@
-//@ts-nocheck
 "use client";
 
 import { useEffect, useState } from "react";
 import { History } from "lucide-react";
+import SectionHeader from "./SectionHeader";
 import Link from "next/link";
 import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 import { sp, e2p } from "@/utils/replaceNumbers";
 import { getRecentlyViewed } from "@/utils/recentlyViewed";
-import SectionHeader from "./SectionHeader";
+import type { RecentlyViewedProduct } from "@/utils/recentlyViewed";
 
 export default function RecentlyViewedSection() {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<RecentlyViewedProduct[]>([]);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

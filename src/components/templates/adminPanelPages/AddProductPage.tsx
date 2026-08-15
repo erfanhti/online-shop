@@ -1,34 +1,60 @@
-//@ts-nocheck
 "use client";
 
-import { addProduct } from "@/actions/productActions";
-import { useActionState, useEffect, useState } from "react";
-import { e2p, randomNumber } from "@/utils/replaceNumbers";
-import InputList from "../../modules/adminPanel/InputList";
-import InputText from "../../modules/adminPanel/InputText";
-import SpecList from "../../modules/adminPanel/SpecList";
-import InputError from "../../elements/InputError";
+import InputList from "@/components/modules/adminPanel/InputList";
+import InputText from "@/components/modules/adminPanel/InputText";
+import SpecList from "@/components/modules/adminPanel/SpecList";
+import InputError from "@/components/elements/InputError";
 import toast from "react-hot-toast";
+import { addProduct, type ProductActionState } from "@/actions/productActions";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { v4 as uuidv4 } from "uuid";
 
-function AddProductPage({ categoryList }) {
-  const [state, formAction, isPending] = useActionState(addProduct, {});
+interface Category {
+  _id: string;
+  name: string;
+}
+interface AddProductPageProps {
+  categoryList: Category[];
+}
+interface SpecRow {
+  id: string;
+  key: string;
+  value: string;
+}
+interface ImageLink {
+  id: string;
+  url: string;
+}
+
+const initialState: ProductActionState = {
+  success: false,
+  message: "",
+  errors: {},
+};
+
+function AddProductPage({ categoryList }: AddProductPageProps) {
+  const [state, formAction, isPending] = useActionState<
+    ProductActionState,
+    FormData
+  >(addProduct, initialState);
   const router = useRouter();
-  const [specRows, setSpecRows] = useState([
-    { id: randomNumber(), key: "", value: "" },
+  const [specRows, setSpecRows] = useState<SpecRow[]>([
+    { id: uuidv4(), key: "", value: "" },
   ]);
-  const [imageLinks, setImageLinks] = useState([
-    { id: randomNumber(), url: "" },
+  const [imageLinks, setImageLinks] = useState<ImageLink[]>([
+    { id: uuidv4(), url: "" },
   ]);
 
   useEffect(() => {
-    if (state.success === true) {
+    if (state.success && state.message) {
       toast.success(state.message, { duration: 1500 });
       const timer = setTimeout(() => router.push("/panel/products"), 1600);
       return () => clearTimeout(timer);
-    } else if (state.success === false || state.errors)
+    } else if (!state.success && state.message)
       toast.error(state.message, { duration: 2000 });
-  }, [state]);
+  }, [state, router]);
+
   return (
     <div className="max-w-5xl mx-auto bg-gray-50 dark:bg-gray-700 min-h-screen">
       <div className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden">

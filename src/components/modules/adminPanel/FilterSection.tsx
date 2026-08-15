@@ -1,17 +1,25 @@
-//@ts-nocheck
 "use client";
 
 import { useCallback } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import PriceFilter from "@/components/elements/PriceFilter";
 
-function FilterSection({ categoryList }) {
+interface Category {
+  name: string;
+  _id: string;
+}
+
+interface FilterSectionProps {
+  categoryList: Category[];
+}
+
+function FilterSection({ categoryList }: FilterSectionProps) {
   const router = useRouter();
   const pathName = usePathname();
   const searchParams = useSearchParams();
 
   const createQueryString = useCallback(
-    (name, value) => {
+    (name: string, value: string) => {
       const params = new URLSearchParams(searchParams.toString());
       if (value) params.set(name, value);
       else params.delete(name);
@@ -21,7 +29,7 @@ function FilterSection({ categoryList }) {
     [searchParams],
   );
 
-  const filterChangeHandler = (name, value) => {
+  const filterChangeHandler = (name: string, value: string) => {
     const queryString = createQueryString(name, value);
     router.replace(`${pathName}?${queryString}`, { scroll: false });
   };
@@ -58,7 +66,7 @@ function FilterSection({ categoryList }) {
           <div className="relative">
             <select
               className={selectTagStyle}
-              value={searchParams?.get("category") || ""}
+              value={searchParams.get("category") ?? ""}
               onChange={(e) => filterChangeHandler("category", e.target.value)}
             >
               <option value="">همه محصولات</option>
@@ -79,7 +87,7 @@ function FilterSection({ categoryList }) {
             </label>
             <select
               className={selectTagStyle}
-              value={searchParams?.get("isActive") || ""}
+              value={searchParams.get("isActive") ?? ""}
               onChange={(e) => filterChangeHandler("isActive", e.target.value)}
             >
               <option value="">همه</option>
@@ -93,7 +101,7 @@ function FilterSection({ categoryList }) {
             </label>
             <select
               className={selectTagStyle}
-              value={searchParams?.get("stock") || ""}
+              value={searchParams.get("stock") ?? ""}
               onChange={(e) => filterChangeHandler("stock", e.target.value)}
             >
               <option value="">همه</option>

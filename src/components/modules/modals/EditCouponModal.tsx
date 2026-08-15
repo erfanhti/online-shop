@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 "use client";
 
 import InputError from "@/components/elements/InputError";
@@ -13,10 +11,24 @@ import persian from "react-date-object/calendars/persian";
 import gregorian from "react-date-object/calendars/gregorian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import transition from "react-element-popper/animations/transition";
-import { editCoupon } from "@/actions/couponActions";
 import { Loader2, X } from "lucide-react";
+import { type CouponActionState, editCoupon } from "@/actions/couponActions";
 
-function EditShippingMethodModal({ coupons }) {
+interface Coupon {
+  _id: string;
+  name: string;
+  code: string;
+  percent: number;
+  maxUse: number | null;
+}
+
+interface EditCouponModalProps {
+  coupons: Coupon[];
+}
+
+const initialState: CouponActionState = { success: false, message: "" };
+
+function EditCouponModal({ coupons }: EditCouponModalProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -24,7 +36,10 @@ function EditShippingMethodModal({ coupons }) {
   const [mounted, setMounted] = useState(false);
   const [date, setDate] = useState("");
 
-  const [state, formAction, isPending] = useActionState(editCoupon, {});
+  const [state, formAction, isPending] = useActionState<
+    CouponActionState,
+    FormData
+  >(editCoupon, initialState);
 
   const couponId = searchParams.get("couponId");
 
@@ -110,7 +125,7 @@ function EditShippingMethodModal({ coupons }) {
             <input
               type="number"
               name="maxUse"
-              defaultValue={coupon?.maxUse}
+              defaultValue={coupon?.maxUse ?? undefined}
               min="1"
               placeholder="بدون محدودیت"
               className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
@@ -130,7 +145,9 @@ function EditShippingMethodModal({ coupons }) {
               containerClassName="w-full"
               animations={[transition()]}
               onChange={(date) => {
-                setDate(p2e(date?.convert(gregorian).format("MM/DD/YYYY")));
+                setDate(
+                  p2e(date?.convert(gregorian).format("MM/DD/YYYY")) ?? "",
+                );
               }}
             />
             <input type="hidden" name="expiresAt" value={date} />
@@ -168,4 +185,4 @@ function EditShippingMethodModal({ coupons }) {
   );
 }
 
-export default EditShippingMethodModal;
+export default EditCouponModal;

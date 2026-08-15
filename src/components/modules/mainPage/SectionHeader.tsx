@@ -1,14 +1,26 @@
-//@ts-nocheck
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-function SectionHeader({ icon: Icon, title, subtitle, href, iconColor }) {
+interface SectionHeaderProps {
+  icon: LucideIcon;
+  title: string;
+  subtitle?: string;
+  href?: string;
+  iconColor: string;
+}
+
+function SectionHeader({
+  icon: Icon,
+  title,
+  subtitle,
+  href,
+  iconColor,
+}: SectionHeaderProps) {
   return (
     <div className="flex items-center justify-between mb-6">
       <div className="flex items-center gap-3">
-        <div
-          className={`p-2.5 rounded-xl ${iconColor} shrink-0`}
-        >
+        <div className={`p-2.5 rounded-xl ${iconColor} shrink-0`}>
           <Icon className="w-5 h-5 text-white" strokeWidth={2} />
         </div>
         <div>

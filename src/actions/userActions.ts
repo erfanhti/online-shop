@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import type { IUser } from "@/models/User";
 import { isAuthError } from "@/utils/errorHelpers";
+import { SimpleActionResult } from "@/types/basicTypes";
 
 type UserRole = IUser["role"];
 
@@ -15,9 +16,9 @@ type UserFormErrors = z.inferFlattenedErrors<
   typeof editUserSchema
 >["fieldErrors"];
 
-interface UserActionState {
-  success?: boolean;
-  message?: string;
+export interface UserActionState {
+  success: boolean;
+  message: string;
   errors?: UserFormErrors;
 }
 
@@ -56,6 +57,7 @@ export async function editUser(
 
     if (!validateFields.success) {
       return {
+        success: false,
         errors: validateFields.error.flatten().fieldErrors,
         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
       };
@@ -90,7 +92,7 @@ export async function editUser(
 //////////////////
 //Delete User
 
-export async function deleteUser(userId: string): Promise<UserActionState> {
+export async function deleteUser(userId: string): Promise<SimpleActionResult> {
   try {
     await connectDB();
     await requireAdmin();

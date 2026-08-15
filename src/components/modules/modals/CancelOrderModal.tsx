@@ -1,18 +1,29 @@
-//@ts-nocheck
-
 import { cancelOrder } from "@/actions/orderActions";
 import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import toast from "react-hot-toast";
 
-const adminReasons = [
+interface CancelOrderModalProps {
+  orderId: string;
+  orderNumber: string;
+  onClose: () => void;
+  onSuccess: () => void;
+  accessLevel: "ADMIN" | "USER";
+}
+
+interface CancelReason {
+  value: string;
+  label: string;
+}
+
+const adminReasons: CancelReason[] = [
   { value: "customer_request", label: "درخواست مشتری" },
   { value: "out_of_stock", label: "عدم موجودی کالا" },
   { value: "payment_issue", label: "مشکل در پرداخت" },
   { value: "shipping_issue", label: "مشکل در ارسال" },
   { value: "other", label: "سایر" },
 ];
-const customerReasons = [
+const customerReasons: CancelReason[] = [
   { value: "price_too_high", label: "قیمت بالا" },
   { value: "delivery_too_long", label: "مدت زیاد ارسال" },
   { value: "no_longer_needed", label: "عدم احتیاج به محصول" },
@@ -26,9 +37,9 @@ export default function CancelOrderModal({
   onClose,
   onSuccess,
   accessLevel,
-}) {
-  const [cancelReason, setCancelReason] = useState("");
-  const [description, setDescription] = useState("");
+}: CancelOrderModalProps) {
+  const [cancelReason, setCancelReason] = useState<string>("");
+  const [description, setDescription] = useState<string>("");
   const [isPending, startTransition] = useTransition();
 
   const handleConfirm = () => {
@@ -95,7 +106,9 @@ export default function CancelOrderModal({
         <div className="space-y-6">
           <fieldset>
             <legend className="mb-3 text-sm font-medium">
-              دلیل لغو سفارش <span className="text-red-500">*</span>
+              دلیل لغو سفارش {cancelReason !== "other" && (
+                <span className="text-red-500"> *</span>
+              )}
             </legend>
 
             <div className="flex flex-col gap-2">

@@ -1,11 +1,14 @@
-//@ts-nocheck
-
+import Image from "next/image";
+import Link from "next/link";
 import { DollarSign, Image as ImageIcon, Star, TrendingUp } from "lucide-react";
 import { sp, e2p } from "@/utils/replaceNumbers";
-import Link from "next/link";
-import Image from "next/image";
+import type { IProduct } from "@/models/Product";
 
-function ProductCard({ product }) {
+interface ProductCardProps {
+  product: IProduct;
+}
+
+function ProductCard({ product }: ProductCardProps) {
   const oneWeekAgo = new Date();
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 

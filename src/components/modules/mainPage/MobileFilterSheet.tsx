@@ -1,19 +1,35 @@
-//@ts-nocheck
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import {
+  useRef,
+  useState,
+  useEffect,
+  type ReactNode,
+  type TouchEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import { X, Filter } from "lucide-react";
 
+interface MobileFilterSheetProps {
+  isOpen: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}
+
 const CLOSE_THRESHOLD = 120; // پیکسل جابجایی برای بستن خودکار شیت
 
-export default function MobileFilterSheet({ isOpen, onClose, children }) {
+export default function MobileFilterSheet({
+  isOpen,
+  onClose,
+  children,
+}: MobileFilterSheetProps) {
   const [mounted, setMounted] = useState(false);
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const startYRef = useRef(0);
-  const sheetRef = useRef(null);
+
+  const startYRef = useRef<number>(0);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => setMounted(true), []);
 
@@ -39,12 +55,12 @@ export default function MobileFilterSheet({ isOpen, onClose, children }) {
   };
 
   // ─── منطق درگ (لمسی) ───
-  const handleTouchStart = (e) => {
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
     startYRef.current = e.touches[0].clientY;
     setIsDragging(true);
   };
 
-  const handleTouchMove = (e) => {
+  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
     if (!isDragging) return;
     const currentY = e.touches[0].clientY;
     const delta = currentY - startYRef.current;

@@ -1,11 +1,20 @@
-//@ts-nocheck
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { Users, Package, Truck, ThumbsUp } from "lucide-react";
-import { e2p, sp } from "@/utils/replaceNumbers";
+import { e2p } from "@/utils/replaceNumbers";
+import type { LucideIcon } from "lucide-react";
 
-const STATS = [
+interface Stat {
+  icon: LucideIcon;
+  value: number;
+  suffix: string;
+  label: string;
+  color: string;
+  bg: string;
+}
+
+const STATS: Stat[] = [
   {
     icon: Users,
     value: 10000,
@@ -42,16 +51,16 @@ const STATS = [
 
 const DURATION = 1500;
 
-function useCountUp(target, start) {
+function useCountUp(target: number, start: boolean): number {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
     if (!start) return;
 
-    let startTime = null;
-    let frameId;
+    let startTime: number | null = null;
+    let frameId: number;
 
-    const step = (timestamp) => {
+    const step = (timestamp: number) => {
       if (!startTime) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / DURATION, 1);
       // easeOutQuad برای حس نرم‌تر در انتهای انیمیشن
@@ -69,7 +78,12 @@ function useCountUp(target, start) {
   return value;
 }
 
-function StatItem({ stat, start }) {
+interface StatItemProps {
+  stat: Stat;
+  start: boolean;
+}
+
+function StatItem({ stat, start }: StatItemProps) {
   const count = useCountUp(stat.value, start);
   const Icon = stat.icon;
 
@@ -92,7 +106,7 @@ function StatItem({ stat, start }) {
 }
 
 export default function StatsCounterSection() {
-  const ref = useRef(null);
+  const ref = useRef<HTMLElement | null>(null);
   const [start, setStart] = useState(false);
 
   useEffect(() => {
@@ -120,7 +134,7 @@ export default function StatsCounterSection() {
     >
       <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-gray-100 dark:divide-gray-700">
         {STATS.map((stat, i) => (
-          <StatItem key={i} stat={stat} start={start} />
+          <StatItem key={stat.label} stat={stat} start={start} />
         ))}
       </div>
     </section>

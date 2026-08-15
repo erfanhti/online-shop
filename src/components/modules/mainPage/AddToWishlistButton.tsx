@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { useState, useTransition } from "react";
@@ -6,30 +5,48 @@ import { Heart } from "lucide-react";
 import { toggleWishlist } from "@/actions/wishlistActions";
 import toast from "react-hot-toast";
 
+interface AddToWishlistButtonProps {
+  productId: string;
+  userId?: string;
+  initialIsFavorite: boolean;
+}
+
 export default function AddToWishlistButton({
   productId,
   userId,
   initialIsFavorite,
-}) {
+}: AddToWishlistButtonProps) {
   const [isFavorite, setIsFavorite] = useState(initialIsFavorite);
   const [isPending, startTransition] = useTransition();
 
   const handleToggle = () => {
     if (!userId) {
-      return toast.error("لطفا ابتدا وارد شوید");
+      toast.error("لطفا ابتدا وارد شوید");
+      return;
     }
 
-    setIsFavorite((prev) => !prev);
+    const previousValue = isFavorite;
+
+    // تغییر فوری ظاهر دکمه
+    setIsFavorite(!previousValue);
 
     startTransition(async () => {
-      const result = await toggleWishlist(productId, userId);
+      try {
+        const result = await toggleWishlist(productId, userId);
 
-      if (result.success) {
-        setIsFavorite(result.isFavorite);
-        toast.success(result.message);
-      } else {
-        setIsFavorite((prev) => !prev);
+        // اگر عملیات موفق بود
+        if (result.success) {
+          setIsFavorite(result.isFavorite ?? false);
+          toast.success(result.message);
+          return;
+        }
+
+        // اگر عملیات ناموفق بود، برگردان به حالت قبل
+        setIsFavorite(previousValue);
         toast.error(result.message);
+      } catch {
+        setIsFavorite(previousValue);
+        toast.error("خطا در تغییر وضعیت علاقه مندی");
       }
     });
   };

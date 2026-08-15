@@ -288,7 +288,7 @@ export async function updateAddress(
 // حذف آدرس
 export async function deleteAddress(
   addressId: string,
-): Promise<AddressActionState> {
+): Promise<SimpleActionResult> {
   try {
     await connectDB();
     const userId = await getCurrentUserId();

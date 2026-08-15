@@ -1,23 +1,31 @@
-//@ts-nocheck
 "use client";
 
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
-import { editUser } from "@/actions/userActions";
-import toast from "react-hot-toast";
+import { editUser, type UserActionState } from "@/actions/userActions";
 import { X } from "lucide-react";
+import toast from "react-hot-toast";
 
-const EditUserModal = ({ users }) => {
+interface EditUserModalProps {
+  userId: string;
+  name: string;
+  email: string;
+  role: "USER" | "ADMIN";
+}
+
+const initialState: UserActionState = { success: false, message: "" };
+
+const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [mounted, setMounted] = useState(false);
 
-  const [state, formAction, isPending] = useActionState(editUser, {});
-
-  const editUserId = searchParams.get("editUserId");
-  const user = users?.find((i) => i._id === editUserId);
+  const [state, formAction, isPending] = useActionState<
+    UserActionState,
+    FormData
+  >(editUser, initialState);
 
   useEffect(() => {
     setMounted(true);
@@ -27,7 +35,7 @@ const EditUserModal = ({ users }) => {
     if (state?.success === true) {
       toast.success(state.message, { duration: 1500 });
       closeModal();
-    } else if (state?.success === false || state?.errors) {
+    } else if (state?.success === false && state?.message && state?.errors) {
       toast.error(state.message, { duration: 2000 });
     }
   }, [state]);
@@ -38,7 +46,7 @@ const EditUserModal = ({ users }) => {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  if (!editUserId || !mounted) return null;
+  if (!userId || !mounted) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
@@ -63,7 +71,7 @@ const EditUserModal = ({ users }) => {
         </div>
 
         <form action={formAction} className="space-y-5">
-          <input type="hidden" name="id" value={user?._id} />
+          <input type="hidden" name="id" value={userId} />
 
           <div className="space-y-2">
             <label
@@ -76,7 +84,7 @@ const EditUserModal = ({ users }) => {
               name="name"
               id="name"
               type="text"
-              defaultValue={user?.name}
+              defaultValue={name}
               className="w-full px-4 py-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:text-gray-300 dark:bg-gray-700!"
               placeholder="نام کاربر را وارد کنید..."
             />
@@ -89,7 +97,7 @@ const EditUserModal = ({ users }) => {
             <input
               name="email"
               type="email"
-              value={user?.email}
+              value={email}
               readOnly
               className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 dark:text-gray-300 cursor-not-allowed outline-none dark:bg-gray-700! "
             />
@@ -101,7 +109,7 @@ const EditUserModal = ({ users }) => {
             </label>
             <select
               name="role"
-              defaultValue={user?.role}
+              defaultValue={role}
               className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-sky-500 outline-none transition-all dark:bg-gray-700! dark:text-gray-300"
             >
               <option value="USER">کاربر عادی</option>

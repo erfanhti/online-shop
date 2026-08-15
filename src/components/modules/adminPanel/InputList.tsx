@@ -1,19 +1,34 @@
-//@ts-nocheck
 "use client";
 
-import { useState } from "react";
-import { e2p, randomNumber } from "@/utils/replaceNumbers";
+import React, { useState } from "react";
+import { e2p } from "@/utils/replaceNumbers";
 import { Upload, Trash2, Image, X } from "lucide-react";
+import { v4 as uuidv4 } from "uuid";
 
-function InputList({ imageLinks, setImageLinks }) {
-  const [uploading, setUploading] = useState({});
+interface ImageLink {
+  id: string;
+  url: string;
+}
 
-  const deleteHandler = (id) => {
+interface InputListProps {
+  imageLinks: ImageLink[];
+  setImageLinks: React.Dispatch<React.SetStateAction<ImageLink[]>>;
+}
+
+type UploadingState = Record<string, boolean>;
+
+function InputList({ imageLinks, setImageLinks }: InputListProps) {
+  const [uploading, setUploading] = useState<UploadingState>({});
+
+  const deleteHandler = (id: string): void => {
     if (imageLinks.length === 1) return;
     setImageLinks((prev) => prev.filter((i) => i.id != id));
   };
 
-  const uploadHandler = async (id, file) => {
+  const uploadHandler = async (
+    id: string,
+    file: File | undefined,
+  ): Promise<void> => {
     if (!file) return;
 
     setUploading((prev) => ({ ...prev, [id]: true }));
@@ -22,7 +37,7 @@ function InputList({ imageLinks, setImageLinks }) {
     formData.append("file", file);
     formData.append(
       "upload_preset",
-      process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET,
+      process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET ?? "",
     );
 
     try {
@@ -134,7 +149,7 @@ function InputList({ imageLinks, setImageLinks }) {
       <button
         type="button"
         onClick={() =>
-          setImageLinks((prev) => [...prev, { id: randomNumber(), url: "" }])
+          setImageLinks((prev) => [...prev, { id: uuidv4(), url: "" }])
         }
         disabled={imageLinks.length >= 6}
         className="mt-2 py-2 px-4 border-2 border-dashed border-sky-200 dark:border-sky-500 dark:text-sky-500 text-sky-600 rounded-xl dark:bg-gray-800 hover:bg-sky-50 dark:hover:bg-gray-800/70 transition-all text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"

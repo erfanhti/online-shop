@@ -1,47 +1,69 @@
-//@ts-nocheck
 "use client";
 
-import { adminAdjustWallet, getUserWallet } from "@/actions/walletActions";
+import toast from "react-hot-toast";
 import InputError from "@/components/elements/InputError";
 import { sp } from "@/utils/replaceNumbers";
 import { Loader2, Wallet as WalletIcon, X, Plus, Minus } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import toast from "react-hot-toast";
+import {
+  type AdminWalletActionState,
+  adminAdjustWallet,
+  getUserWallet,
+} from "@/actions/walletActions";
 
-function EditUserWalletModal({ users }) {
+interface EditUserWalletModalProps {
+  userId: string;
+  userName: string;
+}
+
+type WalletActionType = "add" | "deduct";
+
+const initialState: AdminWalletActionState = { success: false, message: "" };
+
+function EditUserWalletModal({
+  userId,
+  userName,
+}: EditUserWalletModalProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [mounted, setMounted] = useState(false);
-  const [balance, setBalance] = useState(null);
+  const [balance, setBalance] = useState<number | null>(null);
   const [isBalancePending, startTransition] = useTransition();
-  const [actionType, setActionType] = useState("add");
+  const [actionType, setActionType] = useState<WalletActionType>("add");
 
-  const [state, formAction, isPending] = useActionState(adminAdjustWallet, {});
-
-  const walletUserId = searchParams.get("walletUserId");
-  const user = users?.find((i) => i._id === walletUserId);
+  const [state, formAction, isPending] = useActionState<
+    AdminWalletActionState,
+    FormData
+  >(adminAdjustWallet, initialState);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (!walletUserId) return;
+    if (!userId) {
+      setBalance(null);
+      return;
+    }
+
+    setBalance(null);
+
     startTransition(async () => {
-      const res = await getUserWallet(walletUserId);
-      if (res.success) setBalance(res.balance);
+      const res = await getUserWallet(userId);
+      if (res.success && typeof res.balance === "number")
+        setBalance(res.balance);
     });
-  }, [walletUserId]);
+  }, [userId]);
 
   useEffect(() => {
     if (state?.success === true) {
       toast.success(state.message, { duration: 1500 });
       if (typeof state.newBalance === "number") setBalance(state.newBalance);
-    } else if (state?.success === false) {
+    } else if (state?.success === false && state?.message) {
       toast.error(state.message, { duration: 2500 });
     }
   }, [state]);
@@ -52,7 +74,7 @@ function EditUserWalletModal({ users }) {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  if (!walletUserId || !mounted) return null;
+  if (!userId || !mounted) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
@@ -77,7 +99,7 @@ function EditUserWalletModal({ users }) {
           </h3>
         </div>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-          {user?.name}
+          {userName ? `کاربر: ${userName}` : "کاربر ناشناس"}
         </p>
 
         <div className="flex items-center gap-3 p-4 bg-sky-50 dark:bg-sky-900/20 rounded-xl mb-6">
@@ -89,13 +111,13 @@ function EditUserWalletModal({ users }) {
               موجودی فعلی
             </p>
             <p className="text-lg font-black text-sky-700 dark:text-sky-400">
-              {balance === null ? "..." : `${sp(balance)} تومان`}
+              {isBalancePending ? "در حال دریافت ..." : `${sp(balance)} تومان`}
             </p>
           </div>
         </div>
 
         <form action={formAction} className="flex flex-col gap-4">
-          <input type="hidden" name="userId" value={walletUserId} />
+          <input type="hidden" name="userId" value={userId} />
           <input type="hidden" name="action" value={actionType} />
 
           <div className="grid grid-cols-2 gap-3">
