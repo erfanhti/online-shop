@@ -7,6 +7,7 @@ import { trackOrder } from "@/actions/orderActions";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import OrderTimeline from "@/components/modules/mainPage/OrderTimeline";
 import Link from "next/link";
+import PaymentStatusBadge from "@/components/modules/mainPage/PaymentStatusBadge";
 
 export default function TrackingPage() {
   const [state, formAction, isPending] = useActionState(trackOrder, null);
@@ -141,6 +142,12 @@ function OrderResult({ order }) {
           statusHistory={order.statusHistory}
           createdAt={order.createdAt}
         />
+        <div className="mt-5">
+          <PaymentStatusBadge
+            status={order.paymentStatus}
+            paymentMethod={order.paymentMethod}
+          />
+        </div>
       </div>
 
       {/* محصولات */}

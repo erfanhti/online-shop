@@ -44,8 +44,16 @@ interface IOrder<TProduct = mongoose.Types.ObjectId> {
   statusHistory: IStatusHistoryEntry[];
   paymentMethod: "card" | "wallet";
   shippingMethod: string;
-  paymentStatus: "pending" | "paid" | "failed";
+  paymentStatus:
+    | "pending"
+    | "verifying"
+    | "paid"
+    | "failed"
+    | "refunded"
+    | "needs_review";
   refId?: string | null;
+  authority?: string | null;
+  paymentExpiresAt?: Date | null;
   couponCode?: string;
   notes?: string;
   cancelReason?: string;
@@ -82,12 +90,12 @@ const orderSchema = new Schema<IOrder>(
           type: Number,
           required: true,
         },
-        quantity: {
+          quantity: {
           type: Number,
           required: true,
           min: 1,
-        },
-        image: String,
+          },
+          image: String,
       },
     ],
     subtotal: {
@@ -185,12 +193,29 @@ const orderSchema = new Schema<IOrder>(
     },
     paymentStatus: {
       type: String,
-      enum: ["pending", "paid", "failed"],
+      enum: [
+        "pending",
+        "verifying",
+        "paid",
+        "failed",
+        "refunded",
+        "needs_review",
+      ],
       default: "pending",
     },
     refId: {
       type: String,
       default: null,
+    },
+    authority: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    paymentExpiresAt: {
+      type: Date,
+      default: null,
+      index: true,
     },
     couponCode: String,
     notes: String,

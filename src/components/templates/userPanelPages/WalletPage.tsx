@@ -83,6 +83,12 @@ export default function WalletPage({
     else if (status === "failed")
       toast.error("شارژ کیف پول ناموفق بود", { duration: 4000 });
 
+    else if (status === "review")
+      toast.error(
+        "پرداخت ثبت شده اما تأیید شارژ کیف پول کامل نشد؛ موجودی پس از بررسی به‌روزرسانی می‌شود",
+        { duration: 6000 },
+      );
+
     const params = new URLSearchParams(searchParams);
     params.delete("status");
     router.replace(

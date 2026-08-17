@@ -123,7 +123,8 @@ export async function validateCoupon(
   try {
     await connectDB();
 
-    const coupon = await Coupon.findOne({ code: code.toUpperCase().trim() });
+    const normalizedCode = code.trim().toUpperCase();
+    const coupon = await Coupon.findOne({ code: normalizedCode });
     if (!coupon || !coupon.isActive)
       return { valid: false, message: "کد تخفیف نامعتبر است" };
     if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date())

@@ -11,6 +11,7 @@ export interface IWalletTransaction {
   authority: string | null;
   refId: string | null;
   adminId: mongoose.Types.ObjectId | null;
+  expiresAt?: Date | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -71,6 +72,11 @@ const walletTransactionSchema = new Schema<IWalletTransaction>(
       type: Schema.Types.ObjectId,
       ref: "User_Shop",
       default: null,
+    },
+    expiresAt: {
+      type: Date,
+      default: null,
+      index: true,
     },
   },
   { timestamps: true },

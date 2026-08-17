@@ -12,7 +12,7 @@ import { ChevronDown, FileSearchCorner } from "lucide-react";
 
 const STATUS_MAP = {
   pending: {
-    label: "در انتظار",
+    label: "در انتظار تایید",
     color:
       "bg-yellow-100! text-yellow-700! dark:bg-yellow-900/80! dark:text-yellow-200!",
   },
@@ -47,6 +47,10 @@ const PAYMENT_STATUS_MAP = {
     color:
       "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300",
   },
+  verifying: {
+    label: "ط¯ط± ط­ط§ظ„ ط¨ط±ط±ط³غŒ ظ¾ط±ط¯ط§ط®طھ",
+    color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  },
   paid: {
     label: "پرداخت شده",
     color:
@@ -55,6 +59,15 @@ const PAYMENT_STATUS_MAP = {
   failed: {
     label: "ناموفق",
     color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  },
+  refunded: {
+    label: "عودت به کیف پول کاربر",
+    color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
+  },
+  needs_review: {
+    label: "ظ†غŒط§ط²ظ…ظ†ط¯ ط¨ط±ط±ط³غŒ",
+    color:
+      "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
   },
 };
 

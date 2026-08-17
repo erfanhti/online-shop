@@ -4,7 +4,8 @@ import Link from "next/link";
 import { XCircle } from "lucide-react";
 
 async function PaymentFailed({ searchParams }) {
-  const { orderId } = await searchParams;
+  const { orderId, status } = await searchParams;
+  const needsReview = status === "review";
 
   return (
     <div className="min-h-full flex items-center justify-center px-4 my-20 max-lg:my-8">
@@ -24,6 +25,11 @@ async function PaymentFailed({ searchParams }) {
         {/* کارت */}
         <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-md border border-gray-100 dark:border-gray-800 overflow-hidden">
           <div className="p-8 text-center">
+            {needsReview && (
+              <div className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+                پرداخت ثبت شده اما نهایی‌سازی سفارش کامل نشده است؛ وضعیت سفارش نیازمند بررسی است.
+              </div>
+            )}
             <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-2">
               پرداخت ناموفق بود
             </h1>

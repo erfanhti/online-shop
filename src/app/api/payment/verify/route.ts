@@ -1,188 +1,175 @@
-//@ts-nocheck
-
+import mongoose from "mongoose";
+import connectDB from "@/utils/connectDB";
+import Order from "@/models/Order";
+import Cart from "@/models/Cart";
+import User_Shop from "@/models/User";
 import { NextResponse } from "next/server";
 import { verifyPayment } from "@/utils/zarinpal";
 import { applyStockAndCoupon } from "@/actions/orderActions";
 import { sendOrderConfirmationEmail } from "@/actions/emailActions";
-import Order from "@/models/Order";
-import Cart from "@/models/Cart";
-import User_Shop from "@/models/User";
-import connectDB from "@/utils/connectDB";
+import { runTransaction } from "@/utils/dbTransaction";
+
+const redirect = (path: string) =>
+  NextResponse.redirect(`${process.env.NEXT_PUBLIC_BASE_URL}${path}`);
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const authority = searchParams.get("Authority");
   const status = searchParams.get("Status");
   const orderId = searchParams.get("orderId");
-
-  if (status !== "OK") {
-    await connectDB();
-    if (orderId) {
-      await Order.findOneAndDelete({ _id: orderId, paymentStatus: "pending" });
-    }
-    return NextResponse.redirect(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/payment/failed`,
-    );
-  }
+  if (!orderId || !mongoose.isValidObjectId(orderId) || !authority)
+    return redirect("/payment/failed");
 
   try {
     await connectDB();
-
-    const order = await Order.findById(orderId).populate("products.productId");
-
-    if (!order) {
-      return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/payment/failed`,
-      );
-    }
-
-    // جلوگیری از پردازش تکراری در صورت فراخوانی دوباره callback
-    if (order.paymentStatus === "paid") {
-      return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/order/${orderId}?orderNum=${order.refId}`,
-      );
-    }
-
-    const result = await verifyPayment(authority!, order.totalPrice);
-
-    if (!result.success) {
-      return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/payment/failed?orderId=${orderId}`,
-      );
-    }
-
-    // پرداخت تایید شد: وضعیت سفارش، موجودی محصولات، مصرف کد تخفیف و خالی‌کردن سبد خرید
-    await Order.findByIdAndUpdate(orderId, {
-      paymentStatus: "paid",
-      refId: result.refId,
+    const now = new Date();
+    const pendingOrder = await Order.findOne({
+      _id: orderId,
+      paymentStatus: "pending",
+      status: "pending",
+      paymentExpiresAt: { $gt: now },
     });
+    if (!pendingOrder) {
+      const existing = await Order.findById(orderId)
+        .select("status paymentStatus refId totalPrice authority")
+        .lean();
+      if (existing?.paymentStatus === "paid") {
+        return redirect(`/order/${orderId}?orderNum=${existing.refId ?? ""}`);
+      }
+      if (
+        existing?.paymentStatus === "verifying" ||
+        existing?.paymentStatus === "needs_review"
+      ) {
+        return redirect(`/payment/failed?orderId=${orderId}&status=review`);
+      }
+      if (
+        status === "OK" &&
+        existing?.status === "cancelled" &&
+        existing.paymentStatus === "pending"
+      ) {
+        if (existing.authority && existing.authority !== authority) {
+          return redirect("/payment/failed");
+        }
+        const cancelledOrderPayment = await verifyPayment(
+          authority,
+          existing.totalPrice,
+        );
+        if (cancelledOrderPayment.success) {
+          await Order.updateOne(
+            {
+              _id: orderId,
+              status: "cancelled",
+              paymentStatus: "pending",
+            },
+            {
+              $set: {
+                paymentStatus: "needs_review",
+                refId: cancelledOrderPayment.refId,
+                authority,
+              },
+            },
+          );
+          return redirect(`/payment/failed?orderId=${orderId}&status=review`);
+        }
+      }
+      return redirect(`/payment/failed?orderId=${orderId}`);
+    }
+    if (status !== "OK") {
+      return redirect(`/payment/failed?orderId=${orderId}`);
+    }
+    if (pendingOrder.authority && pendingOrder.authority !== authority)
+      return redirect("/payment/failed");
+    const result = await verifyPayment(authority, pendingOrder.totalPrice);
+    if (!result.success) {
+      return redirect(`/payment/failed?orderId=${orderId}`);
+    }
+    const claimed = await runTransaction(async (session) => {
+      return Order.findOneAndUpdate(
+        { _id: orderId, paymentStatus: "pending", status: "pending" },
+        {
+          $set: {
+            paymentStatus: "verifying",
+            refId: result.refId,
+            authority,
+          },
+        },
+        { new: true, session },
+      );
+    });
+    if (!claimed) {
+      await Order.updateOne(
+        {
+          _id: orderId,
+          status: "cancelled",
+          paymentStatus: "pending",
+        },
+        {
+          $set: {
+            paymentStatus: "needs_review",
+            refId: result.refId,
+            authority,
+          },
+        },
+      );
+      return redirect(`/payment/failed?orderId=${orderId}&status=review`);
+    }
 
-    const productsForStockUpdate = order.products.map((p) => ({
-      productId: p.productId,
-      quantity: p.quantity,
-    }));
-
-    await applyStockAndCoupon(
-      productsForStockUpdate,
-      order._id,
-      order.couponCode,
-    );
-    await Cart.deleteOne({ userId: order.userId });
-
-    // ── ارسال ایمیل تایید سفارش ──
-    // این بخش عمداً بدون throw است تا در صورت خطا، فرآیند پرداخت مختل نشود
     try {
-      const user = await User_Shop.findById(order.userId).select("email name");
-      if (user?.email) {
+      await runTransaction(async (session) => {
+        const finalizing = await Order.findOneAndUpdate(
+          { _id: orderId, paymentStatus: "verifying", status: "pending" },
+          { $set: { paymentStatus: "paid" } },
+          { new: true, session },
+        );
+        if (!finalizing) {
+          throw new Error("Order is no longer available for finalization");
+        }
+
+        await applyStockAndCoupon(
+          finalizing.products.map((p) => ({
+            productId: p.productId,
+            quantity: p.quantity,
+          })),
+          finalizing._id,
+          finalizing.couponCode ?? null,
+          session,
+        );
+        await Cart.deleteOne({ userId: finalizing.userId }, { session });
+      });
+    } catch (fulfillmentError) {
+      console.error("Order fulfillment after payment failed:", fulfillmentError);
+      await Order.updateOne(
+        { _id: orderId, paymentStatus: "verifying" },
+        { $set: { paymentStatus: "needs_review" } },
+      );
+      return redirect(`/payment/failed?orderId=${orderId}&status=review`);
+    }
+    try {
+      const user = await User_Shop.findById(pendingOrder.userId)
+        .select("email")
+        .lean();
+      if (user?.email)
         await sendOrderConfirmationEmail(
           {
-            orderNumber: order.orderNumber,
-            products: order.products.map((p) => ({
-              name: p.name,
-              price: p.price,
-              quantity: p.quantity,
-            })),
-            subtotal: order.subtotal,
-            discountAmount: order.discountAmount,
-            shippingCost: order.shippingCost,
-            totalPrice: order.totalPrice,
-            shippingAddress: order.shippingAddress,
+            orderNumber: pendingOrder.orderNumber,
+            products: pendingOrder.products,
+            subtotal: pendingOrder.subtotal,
+            discountAmount: pendingOrder.discountAmount,
+            shippingCost: pendingOrder.shippingCost,
+            totalPrice: pendingOrder.totalPrice,
+            shippingAddress: pendingOrder.shippingAddress,
             refId: result.refId,
           },
           user.email,
         );
-      }
-    } catch (emailError) {
-      console.error("Order confirmation email failed silently:", emailError);
+    } catch (error) {
+      console.error("Order confirmation email failed:", error);
     }
-
-    return NextResponse.redirect(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/order/${orderId}?orderNum=${result.refId}&orderNumber=${order.orderNumber}`,
+    return redirect(
+      `/order/${orderId}?orderNum=${result.refId}&orderNumber=${pendingOrder.orderNumber}`,
     );
   } catch (error) {
     console.error("Payment verify error:", error);
-    return NextResponse.redirect(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/payment/failed`,
-    );
+    return redirect("/payment/failed");
   }
 }
-
-// //@ts-nocheck
-
-// import { NextResponse } from "next/server";
-// import { verifyPayment } from "@/utils/zarinpal";
-// import { applyStockAndCoupon } from "@/actions/orderActions";
-// import Order from "@/models/Order";
-// import Cart from "@/models/Cart";
-// import connectDB from "@/utils/connectDB";
-
-// export async function GET(req: Request) {
-//   const { searchParams } = new URL(req.url);
-//   const authority = searchParams.get("Authority");
-//   const status = searchParams.get("Status");
-//   const orderId = searchParams.get("orderId");
-
-//   if (status !== "OK") {
-//     await connectDB();
-//     if (orderId) {
-//       await Order.findOneAndDelete({ _id: orderId, paymentStatus: "pending" });
-//     }
-//     return NextResponse.redirect(
-//       `${process.env.NEXT_PUBLIC_BASE_URL}/payment/failed`,
-//     );
-//   }
-
-//   try {
-//     await connectDB();
-
-//     const order = await Order.findById(orderId).populate("products.productId");
-
-//     if (!order) {
-//       return NextResponse.redirect(
-//         `${process.env.NEXT_PUBLIC_BASE_URL}/payment/failed`,
-//       );
-//     }
-
-//     // جلوگیری از پردازش تکراری در صورت فراخوانی دوباره callback
-//     if (order.paymentStatus === "paid") {
-//       return NextResponse.redirect(
-//         `${process.env.NEXT_PUBLIC_BASE_URL}/order/${orderId}?orderNum=${order.refId}`,
-//       );
-//     }
-
-//     const result = await verifyPayment(authority!, order.totalPrice);
-
-//     if (!result.success) {
-//       return NextResponse.redirect(
-//         `${process.env.NEXT_PUBLIC_BASE_URL}/payment/failed?orderId=${orderId}`,
-//       );
-//     }
-
-//     // پرداخت تایید شد: وضعیت سفارش، موجودی محصولات، مصرف کد تخفیف و خالی‌کردن سبد خرید
-//     await Order.findByIdAndUpdate(orderId, {
-//       paymentStatus: "paid",
-//       refId: result.refId,
-//     });
-
-//     const productsForStockUpdate = order.products.map((p) => ({
-//       productId: p.productId,
-//       quantity: p.quantity,
-//     }));
-
-//     await applyStockAndCoupon(
-//       productsForStockUpdate,
-//       order._id,
-//       order.couponCode,
-//     );
-//     await Cart.deleteOne({ userId: order.userId });
-
-//     return NextResponse.redirect(
-//       `${process.env.NEXT_PUBLIC_BASE_URL}/order/${orderId}?orderNum=${result.refId}&orderNumber=${order.orderNumber}`,
-//     );
-//   } catch (error) {
-//     console.error("Payment verify error:", error);
-//     return NextResponse.redirect(
-//       `${process.env.NEXT_PUBLIC_BASE_URL}/payment/failed`,
-//     );
-//   }
-// }

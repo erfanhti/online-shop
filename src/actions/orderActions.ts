@@ -1,10 +1,12 @@
 "use server";
 
+import mongoose, { Types, type HydratedDocument } from "mongoose";
 import connectDB from "@/utils/connectDB";
 import Order, { type OrderStatus } from "@/models/Order";
 import Cart from "@/models/Cart";
 import Coupon from "@/models/Coupon";
 import User_Shop from "@/models/User";
+import z from "zod";
 import Wallet from "@/models/Wallet";
 import Product from "@/models/Product";
 import ShippingMethod from "@/models/ShippingMethod";
@@ -16,11 +18,12 @@ import { validateCoupon } from "./couponActions";
 import { decreaseWalletBalance, increaseWalletBalance } from "./walletActions";
 import { sendOrderConfirmationEmail } from "./emailActions";
 import { requireAdmin } from "@/utils/requireAdminFn";
-import { isAuthError } from "@/utils/errorHelpers";
-import mongoose, { Types, type HydratedDocument } from "mongoose";
-import z from "zod";
+import { isAuthError, isInsufficientBalanceError } from "@/utils/errorHelpers";
 import type { ICart } from "@/models/Cart";
 import type { IProduct } from "@/models/Product";
+import { runTransaction } from "@/utils/dbTransaction";
+import type { ClientSession } from "mongoose";
+import { escapeRegex } from "@/utils/sanitizeRegex";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -52,9 +55,19 @@ export async function getOrders({
     if (status) query.status = status;
     if (search) {
       query.$or = [
-        { orderNumber: { $regex: search, $options: "i" } },
-        { "shippingAddress.title": { $regex: search, $options: "i" } },
-        { "shippingAddress.phoneNumber": { $regex: search, $options: "i" } },
+        { orderNumber: { $regex: escapeRegex(search), $options: "i" } },
+        {
+          "shippingAddress.title": {
+            $regex: escapeRegex(search),
+            $options: "i",
+          },
+        },
+        {
+          "shippingAddress.phoneNumber": {
+            $regex: escapeRegex(search),
+            $options: "i",
+          },
+        },
       ];
     }
 
@@ -89,6 +102,7 @@ export async function getOrderById(id: string) {
     await connectDB();
     await requireAdmin();
 
+    if (!mongoose.isValidObjectId(id)) return null;
     const order = await Order.findById(id)
       .populate("userId", "name _id email")
       .lean();
@@ -125,6 +139,10 @@ export async function updateOrderStatus(
   try {
     await connectDB();
     await requireAdmin();
+
+    if (!mongoose.isValidObjectId(id) || status === "cancelled") {
+      return { success: false, message: "وضعیت یا شناسه سفارش نامعتبر است" };
+    }
 
     const order = await Order.findById(id);
     if (!order) {
@@ -233,8 +251,8 @@ export async function createOrder(
       shippingAddress: address,
       paymentMethod: formData.get("paymentMethod"),
       shippingMethod: formData.get("shippingMethod"),
-      couponCode: (formData.get("couponCode") as string) || null,
-      notes: (formData.get("notes") as string) || null,
+      couponCode: (formData.get("couponCode") as string) ?? null,
+      notes: (formData.get("notes") as string) ?? null,
     };
 
     const validateFields = checkoutSchema.safeParse(form);
@@ -254,7 +272,7 @@ export async function createOrder(
       return { success: false, message: "روش ارسال معتبر نیست" };
     }
 
-    const shippingCost = Number(selectedShippingMethod.price || 0);
+    const shippingCost = Number(selectedShippingMethod.price ?? 0);
 
     let totalPrice = 0;
     for (const item of cart.items) {
@@ -294,12 +312,6 @@ export async function createOrder(
       }
     }
 
-    await Order.deleteMany({
-      userId,
-      paymentStatus: "pending",
-      status: "pending",
-    });
-
     const orderNumber = `ORD-${Date.now()}-${Math.random()
       .toString(36)
       .substr(2, 9)
@@ -312,6 +324,7 @@ export async function createOrder(
         name: item.productId.name,
         quantity: item.quantity,
         price: item.productId.finalPrice || item.productId.price,
+        image: item.productId.images?.[0]?.url,
       })),
       shippingAddress: form.shippingAddress,
       shippingMethod: selectedShippingMethod.value,
@@ -322,7 +335,8 @@ export async function createOrder(
       orderNumber,
       subtotal: totalPrice,
       status: "pending",
-      paymentStatus: form.paymentMethod === "wallet" ? "paid" : "pending",
+      paymentStatus: "pending",
+      paymentExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
       discountAmount,
       totalPrice: orderTotalAmount,
       statusHistory: [{ status: "pending", changedAt: new Date() }],
@@ -330,35 +344,36 @@ export async function createOrder(
 
     // ─── پرداخت از کیف پول: کسر آنی موجودی و نهایی‌سازی سفارش ───
     if (form.paymentMethod === "wallet") {
-      try {
+      await runTransaction(async (session) => {
         await decreaseWalletBalance(
           userId,
           order.totalPrice,
           "payment",
           `پرداخت سفارش ${order.orderNumber}`,
           { orderId: order._id },
+          { session },
         );
-      } catch (walletError) {
-        await Order.findByIdAndDelete(order._id);
-        return {
-          success: false,
-          message: "موجودی کیف پول شما برای پرداخت این سفارش کافی نیست",
-        };
-      }
 
-      const productsForStockUpdate: StockUpdateItem[] = cart.items.map(
-        (item) => ({
-          productId: new Types.ObjectId(item.productId._id),
-          quantity: item.quantity,
-        }),
-      );
+        const productsForStockUpdate: StockUpdateItem[] = cart.items.map(
+          (item) => ({
+            productId: new Types.ObjectId(item.productId._id),
+            quantity: item.quantity,
+          }),
+        );
 
-      await applyStockAndCoupon(
-        productsForStockUpdate,
-        order._id,
-        appliedCoupon,
-      );
-      await Cart.deleteOne({ userId });
+        await Order.updateOne(
+          { _id: order._id, paymentStatus: "pending", status: "pending" },
+          { $set: { paymentStatus: "paid" } },
+          { session },
+        );
+        await applyStockAndCoupon(
+          productsForStockUpdate,
+          order._id,
+          appliedCoupon,
+          session,
+        );
+        await Cart.deleteOne({ userId }, { session });
+      });
 
       try {
         const userInfo = await User_Shop.findById(userId).select("email name");
@@ -401,9 +416,17 @@ export async function createOrder(
         order._id.toString(),
       );
 
-      if (!paymentResult.success) {
+      if (!paymentResult.success || !paymentResult.authority) {
         await Order.findByIdAndDelete(order._id);
         return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
+      }
+
+      const authorityUpdate = await Order.updateOne(
+        { _id: order._id, paymentStatus: "pending", status: "pending" },
+        { $set: { authority: paymentResult.authority } },
+      );
+      if (authorityUpdate.matchedCount !== 1) {
+        throw new Error("Payment authority could not be attached to order");
       }
 
       return {
@@ -424,6 +447,33 @@ export async function createOrder(
     }
   } catch (error) {
     console.error("createOrder error:", error);
+    if (isInsufficientBalanceError(error)) {
+      return {
+        success: false,
+        message:
+          "موجودی کیف پول برای پرداخت سفارش کافی نیست. لطفاً کیف پول را شارژ کنید یا روش پرداخت دیگری انتخاب کنید",
+      };
+    }
+    if (
+      error instanceof Error &&
+      error.message === "Insufficient product stock"
+    ) {
+      return {
+        success: false,
+        message:
+          "موجودی یکی از محصولات هنگام ثبت سفارش تغییر کرده است. لطفاً سبد خرید را بررسی کنید",
+      };
+    }
+    if (
+      error instanceof Error &&
+      error.message === "Discount coupon is no longer available"
+    ) {
+      return {
+        success: false,
+        message:
+          "کد تخفیف هنگام نهایی‌سازی سفارش دیگر قابل استفاده نیست. لطفاً کد تخفیف را حذف و دوباره تلاش کنید",
+      };
+    }
     return {
       success: false,
       message: "خطا در ایجاد سفارش. لطفاً دوباره تلاش کنید",
@@ -435,6 +485,68 @@ export async function createOrder(
 // کاهش موجودی، ثبت آمار فروش و مصرف کد تخفیف
 // ─────────────────────────────────────────
 
+interface RetryPaymentResult {
+  success: boolean;
+  paymentUrl?: string;
+  message: string;
+}
+
+export async function retryOrderPayment(
+  orderId: string,
+): Promise<RetryPaymentResult> {
+  try {
+    await connectDB();
+    const session = await getServerSession(authOptions);
+    const userId = session?.user?.id;
+    if (!userId)
+      return { success: false, message: "ابتدا وارد حساب کاربری شوید" };
+    if (!mongoose.isValidObjectId(orderId))
+      return { success: false, message: "شناسه سفارش نامعتبر است" };
+
+    const order = await Order.findOne({
+      _id: orderId,
+      userId,
+      paymentMethod: "card",
+      paymentStatus: "pending",
+      status: "pending",
+    });
+    if (!order)
+      return { success: false, message: "این سفارش قابل پرداخت مجدد نیست" };
+    if (
+      !order.paymentExpiresAt ||
+      order.paymentExpiresAt.getTime() <= Date.now()
+    ) {
+      await Order.deleteOne({
+        _id: order._id,
+        userId,
+        paymentStatus: "pending",
+      });
+      return {
+        success: false,
+        message: "مهلت پرداخت این سفارش به پایان رسیده است",
+      };
+    }
+
+    const { requestPayment } = await import("@/utils/zarinpal");
+    const paymentResult = await requestPayment(
+      order.totalPrice,
+      `پرداخت مجدد سفارش ${order.orderNumber}`,
+      order._id.toString(),
+    );
+    if (!paymentResult.success)
+      return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
+
+    await Order.updateOne(
+      { _id: order._id, userId, paymentStatus: "pending", status: "pending" },
+      { $set: { authority: paymentResult.authority } },
+    );
+    return { success: true, paymentUrl: paymentResult.paymentUrl, message: "" };
+  } catch (error) {
+    console.error("retryOrderPayment error:", error);
+    return { success: false, message: "خطا در پرداخت مجدد سفارش" };
+  }
+}
+
 interface StockUpdateItem {
   productId: Types.ObjectId;
   quantity: number;
@@ -444,10 +556,12 @@ export async function applyStockAndCoupon(
   productsInCart: StockUpdateItem[],
   orderId: Types.ObjectId,
   appliedCoupon: string | null,
+  session?: ClientSession,
 ) {
-  try {
-    const updatePromises = productsInCart.map((item) =>
-      Product.findByIdAndUpdate(item.productId, {
+  for (const item of productsInCart) {
+    const updated = await Product.findOneAndUpdate(
+      { _id: item.productId, stock: { $gte: item.quantity } },
+      {
         $inc: { stock: -item.quantity, totalSold: item.quantity },
         $push: {
           salesHistory: {
@@ -456,27 +570,79 @@ export async function applyStockAndCoupon(
             soldAt: new Date(),
           },
         },
-      }),
+      },
+      { new: true, session },
     );
-
-    // اگر کوپن وجود داشت، پرامیس آن را هم به لیست اضافه می‌کنیم
-    if (appliedCoupon) {
-      updatePromises.push(
-        Coupon.findOneAndUpdate({ code: appliedCoupon }, { $inc: { used: 1 } }),
-      );
-    }
-
-    // تمام آپدیت‌ها به صورت موازی (Parallel) انجام می‌شوند
-    await Promise.all(updatePromises);
-  } catch (error) {
-    console.error("Error in applyStockAndCoupon:", error);
+    if (!updated) throw new Error("Insufficient product stock");
   }
+
+  if (appliedCoupon) {
+    const updated = await Coupon.findOneAndUpdate(
+      {
+        code: appliedCoupon.trim().toUpperCase(),
+        isActive: true,
+        $or: [{ maxUse: null }, { $expr: { $lt: ["$used", "$maxUse"] } }],
+      },
+      { $inc: { used: 1 } },
+      { new: true, session },
+    );
+    if (!updated) throw new Error("Discount coupon is no longer available");
+  }
+}
+
+/* async function applyStockAndCouponLegacy(
+  productsInCart: StockUpdateItem[],
+  orderId: Types.ObjectId,
+  appliedCoupon: string | null,
+  session?: ClientSession,
+) {
+  const updatePromises = productsInCart.map(async (item) => {
+    const updated = await Product.findOneAndUpdate(
+      { _id: item.productId, stock: { $gte: item.quantity } },
+      {
+        $inc: { stock: -item.quantity, totalSold: item.quantity },
+        $push: {
+          salesHistory: {
+            orderId,
+            quantity: item.quantity,
+            soldAt: new Date(),
+          },
+        },
+      },
+      { new: true, session },
+    );
+    if (!updated) throw new Error("موجودی یکی از محصولات کافی نیست");
+  });
+
+  // اگر کوپن وجود داشت، پرامیس آن را هم به لیست اضافه می‌کنیم
+  if (appliedCoupon) {
+    updatePromises.push(
+      (async () => {
+        const updated = await Coupon.findOneAndUpdate(
+          {
+            code: appliedCoupon.trim().toUpperCase(),
+            isActive: true,
+            $or: [{ maxUse: null }, { $expr: { $lt: ["$used", "$maxUse"] } }],
+          },
+          { $inc: { used: 1 } },
+          { new: true, session },
+        );
+        if (!updated)
+          throw new Error("ظرفیت استفاده از کد تخفیف تکمیل شده است");
+      })(),
+    );
+  }
+
+  // تمام آپدیت‌ها به صورت موازی (Parallel) انجام می‌شوند
+  await Promise.all(updatePromises);
 }
 
 // ─────────────────────────────────────────
 // User: لغو سفارش
 // آماده برای استفاده در UserOrdersPage.tsx
 // ─────────────────────────────────────────
+*/
+
 interface CancelOrderResult {
   success: boolean;
   message: string;
@@ -504,6 +670,9 @@ export async function cancelOrder(
       return { success: false, message: "ابتدا وارد شوید" };
     }
 
+    if (!mongoose.isValidObjectId(orderId)) {
+      return { success: false, message: "شناسه سفارش نامعتبر است" };
+    }
     const order = await Order.findById(orderId);
     if (!order) {
       return { success: false, message: "سفارش یافت نشد" };
@@ -513,11 +682,22 @@ export async function cancelOrder(
       return { success: false, message: "دسترسی رد شد" };
     }
 
-    if (!["pending", "confirmed"].includes(order.status)) {
+    const cancellableStatuses = isAdmin
+      ? ["pending", "confirmed", "processing"]
+      : ["pending"];
+
+    if (!cancellableStatuses.includes(order.status)) {
       return {
         success: false,
         message:
           "وضعیت سفارش شما تغییر کرده است صفحه را دوباره بارگزاری کنید. فقط سفارشات در انتظار یا تایید شده قابل لغو هستند",
+      };
+    }
+
+    if (order.paymentStatus !== "pending" && order.paymentStatus !== "paid") {
+      return {
+        success: false,
+        message: "وضعیت پرداخت این سفارش اجازه لغو آن را نمی‌دهد",
       };
     }
 
@@ -527,49 +707,58 @@ export async function cancelOrder(
         message: "لطفا یک دلیل برای لغو سفارش مشخص کنید",
       };
 
-    // بازگرداندن موجودی محصولات
-    if (order.paymentStatus === "paid") {
-      for (const product of order.products) {
-        const p = await Product.findById(product.productId);
+    await runTransaction(async (session) => {
+      const claimed = await Order.findOneAndUpdate(
+        {
+          _id: order._id,
+          status: { $in: cancellableStatuses },
+          paymentStatus: order.paymentStatus,
+        },
+        {
+          $set: {
+            status: "cancelled",
+            paymentStatus:
+              order.paymentStatus === "paid" ? "refunded" : order.paymentStatus,
+            cancelReason,
+            cancelDescription: description,
+            whoCancelled: cancelledBy,
+          },
+          $push: {
+            statusHistory: { status: "cancelled", changedAt: new Date() },
+          },
+        },
+        { new: true, session },
+      );
+      if (!claimed) throw new Error("این سفارش قبلاً لغو شده یا قابل لغو نیست");
 
-        if (p) {
-          const newTotalSold = Math.max(
-            0,
-            (p.totalSold || 0) - product.quantity,
+      if (order.paymentStatus === "paid") {
+        for (const product of order.products) {
+          await Product.updateOne(
+            { _id: product.productId },
+            {
+              $inc: { stock: product.quantity, totalSold: -product.quantity },
+              $pull: { salesHistory: { orderId: order._id } },
+            },
+            { session },
           );
-
-          await Product.findByIdAndUpdate(product.productId, {
-            $inc: { stock: product.quantity },
-            $set: { totalSold: newTotalSold },
-            $pull: { salesHistory: { orderId: order._id } },
-          });
+        }
+        await increaseWalletBalance(
+          order.userId.toString(),
+          order.totalPrice,
+          "refund",
+          `بازگشت وجه سفارش لغو شده ${order.orderNumber}`,
+          { orderId: order._id },
+          { session },
+        );
+        if (order.couponCode) {
+          await Coupon.updateOne(
+            { code: order.couponCode, used: { $gt: 0 } },
+            { $inc: { used: -1 } },
+            { session },
+          );
         }
       }
-
-      // بازگشت مبلغ سفارش به کیف پول کاربر
-      await increaseWalletBalance(
-        order.userId,
-        order.totalPrice,
-        "refund",
-        `بازگشت وجه سفارش لغو شده ${order.orderNumber}`,
-        { orderId: order._id },
-      );
-    }
-
-    if (order.paymentStatus === "paid" && order.couponCode) {
-      await Coupon.findOneAndUpdate(
-        { code: order.couponCode, used: { $gt: 0 } },
-        { $inc: { used: -1 } },
-      );
-    }
-
-    order.status = "cancelled";
-    order.cancelReason = cancelReason;
-    order.cancelDescription = description;
-    order.whoCancelled = cancelledBy;
-    order.statusHistory.push({ status: "cancelled", changedAt: new Date() });
-
-    await order.save();
+    });
 
     revalidatePath("/dashboard/orders");
     revalidatePath("/panel/orders");
@@ -618,7 +807,7 @@ export async function trackOrder(
 
     const order = await Order.findOne({ orderNumber })
       .select(
-        "orderNumber status statusHistory createdAt products totalPrice subtotal shippingCost discountAmount paymentStatus",
+        "orderNumber status statusHistory createdAt products totalPrice subtotal shippingCost discountAmount paymentStatus paymentMethod",
       )
       .lean();
 

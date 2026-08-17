@@ -14,7 +14,7 @@ import { mapValueToLabel } from "@/utils/mapValueToLabel";
 
 const STATUS_MAP = {
   pending: {
-    label: "در انتظار",
+    label: "در انتظار تایید",
     color:
       "bg-yellow-100! text-yellow-700! dark:bg-yellow-900/80! dark:text-yellow-200!",
   },
@@ -49,6 +49,11 @@ const PAYMENT_STATUS_MAP = {
     color:
       "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300",
   },
+  verifying: {
+    label: "ط¯ط± ط­ط§ظ„ ط¨ط±ط±ط³غŒ ظ¾ط±ط¯ط§ط®طھ",
+    color:
+      "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  },
   paid: {
     label: "پرداخت شده",
     color:
@@ -57,6 +62,15 @@ const PAYMENT_STATUS_MAP = {
   failed: {
     label: "ناموفق",
     color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  },
+  refunded: {
+    label: "عودت به کیف پول کاربر",
+    color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
+  },
+  needs_review: {
+    label: "ظ†غŒط§ط²ظ…ظ†ط¯ ط¨ط±ط±ط³غŒ",
+    color:
+      "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
   },
 };
 
@@ -108,7 +122,9 @@ export default function OrderDetailPage({ order }) {
               onClick={() => setShowCancelModal(true)}
               disabled={
                 isCancelled ||
-                (order.status !== "pending" && order.status !== "confirmed")
+                (order.status !== "pending" &&
+                  order.status !== "confirmed" &&
+                  order.status !== "processing")
               }
               className="text-sm px-4 py-3 rounded-2xl transition active:scale-95 font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 enabled:hover:bg-red-600 enabled:hover:text-white dark:enabled:hover:bg-red-700 shadow-md disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >

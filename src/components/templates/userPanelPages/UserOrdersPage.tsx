@@ -1,9 +1,15 @@
 // @ts-nocheck
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import toast from "react-hot-toast";
 import { sp, e2p } from "@/utils/replaceNumbers";
 import OrderTimeline from "@/components/modules/mainPage/OrderTimeline";
+import Link from "next/link";
+import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
+import { mapValueToLabel } from "@/utils/mapValueToLabel";
+import { retryOrderPayment } from "@/actions/orderActions";
+import PaymentStatusBadge from "@/components/modules/mainPage/PaymentStatusBadge";
 import {
   ShoppingBag,
   ChevronDown,
@@ -12,9 +18,6 @@ import {
   MapPin,
   Calendar,
 } from "lucide-react";
-import Link from "next/link";
-import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
-import { mapValueToLabel } from "@/utils/mapValueToLabel";
 
 const STATUS_MAP = {
   pending: {
@@ -48,10 +51,10 @@ const STATUS_MAP = {
 
 const FILTER_OPTIONS = [
   { value: "", label: "همه سفارشات" },
-  { value: "pending", label: "در انتظار" },
-  { value: "processing", label: "در پردازش" },
+  { value: "pending", label: "در انتظار تایید" },
+  { value: "processing", label: "در حال پردازش" },
   { value: "shipped", label: "ارسال شده" },
-  { value: "delivered", label: "تحویل شده" },
+  { value: "delivered", label: "تحویل داده شده" },
   { value: "cancelled", label: "لغو شده" },
 ];
 
@@ -160,6 +163,10 @@ export default function UserOrdersPage({ orders }) {
               </button>
 
               {/* وضعیت موبایل */}
+              <div className="px-5 py-3 flex justify-end">
+                <RetryPaymentButton order={order} />
+              </div>
+
               <div className="sm:hidden px-5 pb-3">
                 <span
                   className={`text-xs px-3 py-1.5 rounded-full font-medium ${STATUS_MAP[order.status]?.color}`}
@@ -215,6 +222,11 @@ export default function UserOrdersPage({ orders }) {
                       />
                     </div>
                   </div>
+
+                  <PaymentStatusBadge
+                    status={order.paymentStatus}
+                    paymentMethod={order.paymentMethod}
+                  />
 
                   {order.cancelReason && order.status === "cancelled" && (
                     <div className=" p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-xl">
@@ -286,16 +298,18 @@ export default function UserOrdersPage({ orders }) {
                       <span>{sp(order.totalPrice)} تومان</span>
                     </div>
                     {order.status !== "cancelled" &&
-                      (order.status === "pending" ||
-                        order.status === "confirmed") && (
-                        <div className="flex justify-between font-bold text-gray-800 dark:text-gray-200 border-t border-gray-100 dark:border-gray-700 pt-4 mt-2">
+                      order.status === "pending" && (
+                        <div className="flex justify-between items-center font-bold text-gray-800 dark:text-gray-200 border-t border-gray-100 dark:border-gray-700 pt-4 mt-2">
                           <span>عملیات</span>
-                          <button
-                            onClick={() => setShowCancelModal(true)}
-                            className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-600 hover:text-white dark:hover:bg-red-700 shadow-md dark:shadow-none font-medium"
-                          >
-                            لغو سفارش
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <RetryPaymentButton order={order} />
+                            <button
+                              onClick={() => setShowCancelModal(true)}
+                              className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-600 hover:text-white dark:hover:bg-red-700 shadow-md dark:shadow-none font-medium"
+                            >
+                              لغو سفارش
+                            </button>
+                          </div>
                         </div>
                       )}
                   </div>
@@ -328,5 +342,59 @@ export default function UserOrdersPage({ orders }) {
         </div>
       )}
     </div>
+  );
+}
+
+function RetryPaymentButton({ order }) {
+  const [isPending, startTransition] = useTransition();
+  const [expired, setExpired] = useState(false);
+  const expiresAt = order.paymentExpiresAt
+    ? new Date(order.paymentExpiresAt).getTime()
+    : 0;
+
+  useEffect(() => {
+    const remaining = expiresAt - Date.now();
+    if (remaining <= 0) {
+      setExpired(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setExpired(true), remaining);
+    return () => window.clearTimeout(timer);
+  }, [expiresAt]);
+
+  const canRetry =
+    order.paymentMethod === "card" &&
+    order.paymentStatus === "pending" &&
+    order.status === "pending" &&
+    order.paymentExpiresAt &&
+    expiresAt > Date.now() &&
+    !expired;
+
+  if (!canRetry) return null;
+
+  const handleRetry = (event) => {
+    event.stopPropagation();
+
+    startTransition(async () => {
+      const result = await retryOrderPayment(order._id);
+
+      if (result.success && result.paymentUrl) {
+        window.location.assign(result.paymentUrl);
+        return;
+      }
+
+      toast.error(result.message, { duration: 3500 });
+    });
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleRetry}
+      disabled={isPending}
+      className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-600 hover:text-white dark:hover:bg-amber-700 shadow-md dark:shadow-none font-medium"
+    >
+      {isPending ? "در حال اتصال..." : "پرداخت مجدد"}
+    </button>
   );
 }
