@@ -2,7 +2,7 @@ import { Boxes, DollarSign, Package, PackageX } from "lucide-react";
 
 interface StatsCardProps {
   title: string;
-  value: string;
+  value?: string | number;
   name: string;
 }
 

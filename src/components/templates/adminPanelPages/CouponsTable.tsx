@@ -1,9 +1,7 @@
-// @ts-nocheck
 "use client";
 
 import { useState, useTransition, useCallback } from "react";
 import {
-  Search,
   ChevronUp,
   ChevronDown,
   ChevronsUpDown,
@@ -13,15 +11,16 @@ import {
 } from "lucide-react";
 import { getCouponsForDashboard } from "@/actions/dashboardActions";
 import { e2p } from "@/utils/replaceNumbers";
+import type { ICoupon } from "@/models/Coupon";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
-function isExpired(c) {
+function isExpired(c: ICoupon) {
   return c.expiresAt && new Date(c.expiresAt) < new Date();
 }
-function isExhausted(c) {
+function isExhausted(c: ICoupon) {
   return c.maxUse && c.used >= c.maxUse;
 }
-function getStatus(c) {
+function getStatus(c: ICoupon) {
   if (!c.isActive)
     return {
       label: "غیرفعال",
@@ -44,7 +43,14 @@ function getStatus(c) {
 }
 
 // ─── SortIcon ────────────────────────────────────────────────────────────────
-function SortIcon({ col, sortBy, sortDir }) {
+
+interface SortIconProps {
+  col: string;
+  sortBy: string;
+  sortDir: string;
+}
+
+function SortIcon({ col, sortBy, sortDir }: SortIconProps) {
   if (sortBy !== col)
     return <ChevronsUpDown size={13} className="opacity-40" />;
   return sortDir === "desc" ? (
@@ -55,7 +61,13 @@ function SortIcon({ col, sortBy, sortDir }) {
 }
 
 // ─── UsageBar ────────────────────────────────────────────────────────────────
-function UsageBar({ used, maxUse }) {
+
+interface UsageBarProps {
+  used: number;
+  maxUse?: number | null;
+}
+
+function UsageBar({ used, maxUse }: UsageBarProps) {
   if (!maxUse) return null;
   const pct = Math.round((used / maxUse) * 100);
   return (

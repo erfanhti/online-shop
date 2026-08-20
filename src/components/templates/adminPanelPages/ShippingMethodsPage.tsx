@@ -1,37 +1,53 @@
-//@ts-nocheck
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { createShippingMethod } from "@/actions/ShippingMethodActions";
+import EditShippingMethodModal from "@/components/modules/modals/EditShippingMethodModal";
 import toast from "react-hot-toast";
 import InputError from "@/components/elements/InputError";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import DeleteButton from "@/components/elements/DeleteButton";
 import ConfirmModal from "@/components/modules/modals/ConfirmModal";
+import DeleteButton from "@/components/elements/DeleteButton";
+import { useActionState, useEffect } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import { SquarePen } from "lucide-react";
-import EditShippingMethodModal from "@/components/modules/modals/EditShippingMethodModal";
+import {
+  createShippingMethod,
+  type ShippingMethodActionState,
+} from "@/actions/ShippingMethodActions";
+import type { IShippingMethod } from "@/models/ShippingMethod";
+
+interface ShippingMethodsPageProps {
+  shippingMethods: IShippingMethod[];
+}
+
+const initialState: ShippingMethodActionState = {
+  message: "",
+  success: false,
+  errors: {},
+};
 
 export default function ShippingMethodsPage({
   shippingMethods: initialShippingMethods,
-}) {
+}: ShippingMethodsPageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [state, formAction, isPending] = useActionState(
-    createShippingMethod,
-    {},
-  );
+
+  const [state, formAction, isPending] = useActionState<
+    ShippingMethodActionState,
+    FormData
+  >(createShippingMethod, initialState);
+
+  const methodId = searchParams.get("methodId");
 
   useEffect(() => {
-    if (state.success) {
+    if (state.success === true && state.message) {
       toast.success(state.message, { duration: 2000 });
-    } else if (state.success === false) {
+    } else if (state.success === false && state.message) {
       toast.error(state.message, { duration: 2000 });
     }
   }, [state]);
 
-  const deleteShippingMethodHandler = (id) => {
+  const deleteShippingMethodHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("deleteId", id);
 
@@ -40,7 +56,7 @@ export default function ShippingMethodsPage({
     });
   };
 
-  const editMethodHandler = (id) => {
+  const editMethodHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("methodId", id);
     router.replace(`${pathname}?${params.toString()}`, {
@@ -146,7 +162,7 @@ export default function ShippingMethodsPage({
           </div>
 
           <div className="divide-y divide-gray-100 dark:divide-gray-700">
-            {initialShippingMethods?.length < 1 ? (
+            {initialShippingMethods?.length === 0 ? (
               <div className="p-10 text-center">
                 <p className="text-gray-400 dark:text-gray-300 italic">
                   هنوز هیچ روش ارسالی ثبت نشده است!
@@ -207,8 +223,9 @@ export default function ShippingMethodsPage({
         </div>
       </div>
 
-      {initialShippingMethods && <ConfirmModal actionType="shippingMethod" />}
-      {initialShippingMethods && searchParams.get("methodId") && (
+      <ConfirmModal actionType="shippingMethod" />
+
+      {methodId && (
         <EditShippingMethodModal
           methods={initialShippingMethods}
           key={searchParams.get("methodId")}

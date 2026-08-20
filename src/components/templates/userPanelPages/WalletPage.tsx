@@ -1,9 +1,16 @@
-// @ts-nocheck
 "use client";
 
 import { useEffect, useState, useTransition, useActionState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { sp, e2p } from "@/utils/replaceNumbers";
+import InputError from "@/components/elements/InputError";
 import toast from "react-hot-toast";
+import type { IWalletTransaction } from "@/models/WalletTransaction";
+import {
+  requestWalletCharge,
+  getMyWalletTransactions,
+  type WalletChargeActionState,
+} from "@/actions/walletActions";
 import {
   Wallet as WalletIcon,
   ArrowDownCircle,
@@ -13,16 +20,18 @@ import {
   ChevronLeft,
   History,
 } from "lucide-react";
-import {
-  requestWalletCharge,
-  getMyWalletTransactions,
-} from "@/actions/walletActions";
-import { sp, e2p } from "@/utils/replaceNumbers";
-import InputError from "@/components/elements/InputError";
 
-const QUICK_AMOUNTS = [100000, 200000, 500000, 1000000, 5000000];
+interface WalletPageProps {
+  initialBalance: number;
+  initialTransactions: IWalletTransaction[];
+  totalPages: number;
+  total: number;
+}
 
-const TYPE_MAP = {
+const TYPE_MAP: Record<
+  IWalletTransaction["type"],
+  { label: string; color: string; sign: "+" | "-" }
+> = {
   charge: {
     label: "شارژ کیف پول",
     color: "text-green-600 dark:text-green-400",
@@ -50,21 +59,31 @@ const TYPE_MAP = {
   },
 };
 
+const initialState: WalletChargeActionState = {
+  success: false,
+  message: "",
+  errors: {},
+  redirect: false,
+  paymentUrl: "",
+};
+
+const QUICK_AMOUNTS = [100000, 200000, 500000, 1000000, 5000000];
+
 export default function WalletPage({
   initialBalance,
   initialTransactions,
   totalPages: initialTotalPages,
   total: initialTotal,
-}) {
+}: WalletPageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [amount, setAmount] = useState("");
-  const [state, formAction, isPending] = useActionState(
-    requestWalletCharge,
-    {},
-  );
+  const [state, formAction, isPending] = useActionState<
+    WalletChargeActionState,
+    FormData
+  >(requestWalletCharge, initialState);
 
   const [transactionsData, setTransactionsData] = useState({
     transactions: initialTransactions,
@@ -82,7 +101,6 @@ export default function WalletPage({
       toast.success("کیف پول شما با موفقیت شارژ شد", { duration: 3000 });
     else if (status === "failed")
       toast.error("شارژ کیف پول ناموفق بود", { duration: 4000 });
-
     else if (status === "review")
       toast.error(
         "پرداخت ثبت شده اما تأیید شارژ کیف پول کامل نشد؛ موجودی پس از بررسی به‌روزرسانی می‌شود",
@@ -98,21 +116,21 @@ export default function WalletPage({
   }, []);
 
   useEffect(() => {
-    if (state?.success === true && state.redirect && state.paymentUrl) {
+    if (state.success === true && state.redirect && state.paymentUrl) {
       window.location.href = state.paymentUrl;
-    } else if (state?.success === false) {
+    } else if (state.success === false && state.message) {
       toast.error(state.message, { duration: 2500 });
     }
   }, [state]);
 
-  const fetchPage = (newPage) => {
+  const fetchPage = (newPage: number) => {
     setPage(newPage);
     startTransition(async () => {
       const result = await getMyWalletTransactions({
         page: newPage,
         limit: 10,
       });
-      if (result.success) {
+      if (result.success && result.totalPages && result.total) {
         setTransactionsData({
           transactions: result.transactions,
           totalPages: result.totalPages,
@@ -255,7 +273,10 @@ export default function WalletPage({
                         </p>
                       )}
                       <p className="text-xs text-gray-400 mt-0.5">
-                        {e2p(new Date(t.createdAt).toLocaleDateString("fa-IR"))}
+                        {t.createdAt &&
+                          e2p(
+                            new Date(t.createdAt).toLocaleDateString("fa-IR"),
+                          )}
                       </p>
                     </div>
                   </div>

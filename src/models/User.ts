@@ -1,6 +1,7 @@
 import { Schema, model, models } from "mongoose";
 
 export interface IAddress {
+  _id: string;
   title: string;
   province: string;
   city: string;
@@ -11,6 +12,7 @@ export interface IAddress {
 }
 
 interface IUser {
+  _id: string;
   name: string;
   email: string;
   password: string;

@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { useState } from "react";
@@ -11,6 +10,24 @@ import SidebarFiltersSection from "@/components/modules/mainPage/SidebarFiltersS
 import TopFilterSection from "@/components/modules/mainPage/TopFilterSection";
 import ActiveFilterChips from "@/components/modules/mainPage/ActiveFilterChips";
 import MobileFilterSheet from "@/components/modules/mainPage/MobileFilterSheet";
+import type { IProduct } from "@/models/Product";
+import type { ICategory } from "@/models/Category";
+
+interface FilterCounts {
+  category: Record<string, number>;
+  discount: Record<string, number>;
+  stock: Record<string, number>;
+}
+
+interface FilteredProductsPageProps {
+  productList: IProduct[];
+  categoryList: ICategory[];
+  totalPages: number;
+  currentPage: number;
+  totalCount: number;
+  currentView: "grid" | "list";
+  filterCounts: FilterCounts;
+}
 
 function FilteredProductsPage({
   productList,
@@ -20,13 +37,14 @@ function FilteredProductsPage({
   totalCount,
   currentView,
   filterCounts,
-}) {
-  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+}: FilteredProductsPageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const changeViewHandler = (view) => {
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+
+  const changeViewHandler = (view: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("view", view);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
@@ -176,4 +194,3 @@ function FilteredProductsPage({
 }
 
 export default FilteredProductsPage;
-

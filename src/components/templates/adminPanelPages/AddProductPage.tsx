@@ -9,14 +9,12 @@ import { addProduct, type ProductActionState } from "@/actions/productActions";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
+import type { ICategory } from "@/models/Category";
 
-interface Category {
-  _id: string;
-  name: string;
-}
 interface AddProductPageProps {
-  categoryList: Category[];
+  categoryList: ICategory[];
 }
+
 interface SpecRow {
   id: string;
   key: string;

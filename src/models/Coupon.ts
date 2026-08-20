@@ -1,6 +1,7 @@
 import { model, models, Schema } from "mongoose";
 
 export interface ICoupon {
+  _id: string;
   code: string;
   percent: number;
   maxUse: number | null;

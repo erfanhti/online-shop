@@ -1,4 +1,4 @@
-//@ts-nocheck
+import type { LucideIcon } from "lucide-react";
 import {
   RotateCcw,
   Truck,
@@ -7,7 +7,16 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-const badges = [
+
+interface TrustBadge {
+  icon: LucideIcon;
+  title: string;
+  desc: string;
+  color: string;
+  bg: string;
+}
+
+const badges: TrustBadge[] = [
   {
     icon: ShieldCheck,
     title: "پرداخت امن",

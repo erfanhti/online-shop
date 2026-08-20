@@ -6,13 +6,11 @@ import { useActionState, useEffect, useState } from "react";
 import { editUser, type UserActionState } from "@/actions/userActions";
 import { X } from "lucide-react";
 import toast from "react-hot-toast";
+import type { IUser } from "@/models/User";
 
-interface EditUserModalProps {
+type EditUserModalProps = Pick<IUser, "name" | "email" | "role"> & {
   userId: string;
-  name: string;
-  email: string;
-  role: "USER" | "ADMIN";
-}
+};
 
 const initialState: UserActionState = { success: false, message: "" };
 

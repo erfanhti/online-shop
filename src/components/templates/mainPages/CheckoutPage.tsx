@@ -1,10 +1,9 @@
-//@ts-nocheck
 "use client";
 
 import { useState, useEffect, useActionState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { e2p, sp } from "@/utils/replaceNumbers";
-import { createOrder } from "@/actions/orderActions";
+import { createOrder, type CreateOrderResult } from "@/actions/orderActions";
 import { validateCoupon } from "@/actions/couponActions";
 import toast from "react-hot-toast";
 import {
@@ -16,33 +15,72 @@ import {
   Plus,
   Wallet as WalletIcon,
 } from "lucide-react";
+import type { IShippingMethod } from "@/models/ShippingMethod";
+import type { IShippingAddress } from "@/models/Order";
+import type { IProduct } from "@/models/Product";
+
+interface CheckoutCartItem {
+  _id: string;
+  productId: IProduct;
+  quantity: number;
+}
+
+interface CheckoutCart {
+  _id: string;
+  userId: string;
+  items: CheckoutCartItem[];
+}
+
+interface CheckoutUser {
+  addresses: IShippingAddress[];
+}
+
+interface Discount {
+  percent: number;
+  code: string;
+}
+
+type PaymentMethod = "card" | "wallet";
+
+interface CheckoutPageProps {
+  cartData: CheckoutCart;
+  userData: CheckoutUser | null;
+  shippingMethods: IShippingMethod[];
+  walletBalance: number;
+}
+
+const initialState: CreateOrderResult = {
+  message: "",
+  success: false,
+  errors: undefined,
+};
 
 export default function CheckoutPage({
   cartData,
   userData,
   shippingMethods: initialShippingMethods,
   walletBalance,
-}) {
+}: CheckoutPageProps) {
   const router = useRouter();
-  const items = cartData?.items || [];
-  const initialValue = initialShippingMethods?.[0]?.value || "";
+  const items = cartData.items ?? [];
+  const initialValue = initialShippingMethods?.[0].value ?? "";
 
   // States
   const [shippingMethod, setShippingMethod] = useState(initialValue);
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [couponCode, setCouponCode] = useState("");
-  const [discount, setDiscount] = useState(null);
-  const [paymentMethod, setPaymentMethod] = useState("card");
+  const [discount, setDiscount] = useState<Discount | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   const [isDiscountPending, startTransition] = useTransition();
 
   // Actions
   const createOrderWithData = createOrder.bind(null, selectedAddressId);
-  const [state, formAction, isPending] = useActionState(
-    createOrderWithData,
-    null,
-  );
+  const [state, formAction, isPending] = useActionState<
+    CreateOrderResult,
+    FormData
+  >(createOrderWithData, initialState);
 
   // Derived States (محاسبات)
   const selectedShippingOption = initialShippingMethods?.find(
@@ -54,7 +92,7 @@ export default function CheckoutPage({
   const totalProductsPrice = items.reduce(
     (total, item) =>
       total +
-      (item.productId.finalPrice || item.productId.price) * item.quantity,
+      (item.productId.finalPrice ?? item.productId.price) * item.quantity,
     0,
   );
 
@@ -77,7 +115,7 @@ export default function CheckoutPage({
   }, [userData?.addresses, selectedAddressId]);
 
   useEffect(() => {
-    if (state?.success) {
+    if (state.success === true) {
       setIsRedirecting(true);
 
       if (state.redirect && state.paymentUrl) {
@@ -85,7 +123,7 @@ export default function CheckoutPage({
       } else {
         router.push(`/order/${state.orderId}?orderNum=${state.orderNumber}`); // پرداخت درب منزل
       }
-    } else if (state?.success === false) {
+    } else if (state.success === false && state.message) {
       toast.error(state.message || "خطایی رخ داد");
     }
   }, [state, router]);
@@ -95,10 +133,10 @@ export default function CheckoutPage({
     startTransition(async () => {
       if (!couponCode.trim()) return;
       const result = await validateCoupon(couponCode);
-      if (result.valid) {
+      if (result.valid === true && result.percent && result.code) {
         setDiscount({ percent: result.percent, code: result.code });
         toast.success(`کد تخفیف ${e2p(result.percent)}٪ اعمال شد`);
-      } else {
+      } else if (result.valid === false && result.message) {
         toast.error(result.message);
         setDiscount(null);
       }
@@ -119,7 +157,6 @@ export default function CheckoutPage({
             id="checkout_form"
             className="lg:col-span-2"
           >
-
             <fieldset
               disabled={isSubmitting}
               className={`${isSubmitting ? "opacity-60 pointer-events-none" : ""} lg:col-span-2 space-y-6`}

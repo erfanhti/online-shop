@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { sp, e2p } from "@/utils/replaceNumbers";
 import Link from "next/link";
 import {
@@ -11,7 +10,42 @@ import {
   Package,
 } from "lucide-react";
 
-const STATUS_MAP = {
+interface DashboardUser {
+  _id: string;
+  name: string;
+  email: string;
+  createdAt: string;
+}
+
+type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
+
+interface DashboardOrder {
+  _id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  totalPrice: number;
+  createdAt: string;
+}
+
+interface UserDashboardPageProps {
+  user: DashboardUser;
+  orders: DashboardOrder[];
+  favoritesCount: number;
+}
+
+const STATUS_MAP: Record<
+  OrderStatus,
+  {
+    label: string;
+    color: string;
+  }
+> = {
   pending: {
     label: "در انتظار",
     color:
@@ -41,7 +75,11 @@ const STATUS_MAP = {
   },
 };
 
-export default function UserDashboardPage({ user, orders, favoritesCount }) {
+export default function UserDashboardPage({
+  user,
+  orders,
+  favoritesCount,
+}: UserDashboardPageProps) {
   const totalOrders = orders.length;
   const deliveredOrders = orders.filter((o) => o.status === "delivered").length;
   const pendingOrders = orders.filter(
@@ -51,7 +89,7 @@ export default function UserDashboardPage({ user, orders, favoritesCount }) {
       o.status === "confirmed" ||
       o.status === "shipped",
   ).length;
-  const cancelledOrders = orders.filter((o) => o.status === "cancelled").length;
+  // const cancelledOrders = orders.filter((o) => o.status === "cancelled").length;
   const totalSpent = orders
     .filter((o) => o.status !== "cancelled")
     .reduce((sum, o) => sum + o.totalPrice, 0);
@@ -202,7 +240,15 @@ export default function UserDashboardPage({ user, orders, favoritesCount }) {
   );
 }
 
-function StatCard({ title, value, icon, bg, href }) {
+interface StatCardProps {
+  title: string;
+  value?: string;
+  icon: React.ReactNode;
+  bg: string;
+  href?: string;
+}
+
+function StatCard({ title, value, icon, bg, href }: StatCardProps) {
   const content = (
     <div
       className={`${bg} rounded-2xl p-5 flex items-center gap-4 border border-transparent hover:border-gray-200 dark:hover:border-gray-600 transition`}

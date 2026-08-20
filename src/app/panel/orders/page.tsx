@@ -10,7 +10,7 @@ export default async function Orders({ searchParams }) {
     const status = (await searchParams)?.status || "";
     const search = (await searchParams)?.search || "";
 
-    const { orders, totalPages, total } = await getOrders({
+    const { orders, totalPages, totalOrders } = await getOrders({
       page,
       status,
       search,
@@ -20,7 +20,7 @@ export default async function Orders({ searchParams }) {
       <OrdersPage
         orders={orders}
         totalPages={totalPages}
-        total={total}
+        totalOrders={totalOrders}
         currentPage={page}
         currentStatus={status}
         currentSearch={search}

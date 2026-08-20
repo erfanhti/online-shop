@@ -28,7 +28,7 @@ export default async function Wallet_Page() {
 
     return (
       <WalletPage
-        initialBalance={wallet?.balance || 0}
+        initialBalance={wallet?.balance ?? 0}
         initialTransactions={serialize(transactions)}
         totalPages={Math.ceil(total / 10)}
         total={total}

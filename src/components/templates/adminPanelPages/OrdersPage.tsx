@@ -1,14 +1,48 @@
-//@ts-nocheck
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition, useRef } from "react";
-import { updateOrderStatus } from "@/actions/orderActions";
-import { e2p, sp } from "@/utils/replaceNumbers";
-import toast from "react-hot-toast";
-import Pagination from "@/components/modules/Pagination";
+import { useRef } from "react";
 import Link from "next/link";
-import { ChevronDown, FileSearchCorner } from "lucide-react";
+import { FileSearchCorner } from "lucide-react";
+
+import { e2p, sp, p2e } from "@/utils/replaceNumbers";
+import Pagination from "@/components/modules/Pagination";
+import type { IOrder, OrderStatus } from "@/models/Order";
+
+// ─────────────────────────────────────────────
+// Types
+// ─────────────────────────────────────────────
+
+interface PopulatedUser {
+  _id: string;
+  name: string;
+  email: string;
+}
+
+type OrderListItem = Omit<IOrder, "userId"> & {
+  _id: string;
+  userId: PopulatedUser;
+};
+
+interface OrderPageProps {
+  orders: OrderListItem[];
+  totalPages: number;
+  totalOrders?: number;
+  currentPage?: number;
+  currentStatus?: OrderStatus | "";
+  currentSearch?: string;
+}
+
+interface StatusConfig {
+  label: string;
+  color: string;
+}
+
+type PaymentStatus = IOrder["paymentStatus"];
+
+// ─────────────────────────────────────────────
+// Maps
+// ─────────────────────────────────────────────
 
 const STATUS_MAP = {
   pending: {
@@ -16,30 +50,35 @@ const STATUS_MAP = {
     color:
       "bg-yellow-100! text-yellow-700! dark:bg-yellow-900/80! dark:text-yellow-200!",
   },
+
   confirmed: {
     label: "تایید شده",
     color:
       "bg-blue-100! text-blue-700! dark:bg-blue-900/80! dark:text-blue-200!",
   },
+
   processing: {
     label: "در حال پردازش",
     color:
       "bg-purple-100! text-purple-700! dark:bg-purple-900/80! dark:text-purple-200!",
   },
+
   shipped: {
     label: "ارسال شده",
     color: "bg-sky-100! text-sky-700! dark:bg-sky-900/80! dark:text-sky-200!",
   },
+
   delivered: {
     label: "تحویل داده شده",
     color:
       "bg-green-100! text-green-700! dark:bg-green-900/80! dark:text-green-200!",
   },
+
   cancelled: {
     label: "لغو شده",
     color: "bg-red-100! text-red-700! dark:bg-red-900/80! dark:text-red-200!",
   },
-};
+} satisfies Record<OrderStatus, StatusConfig>;
 
 const PAYMENT_STATUS_MAP = {
   pending: {
@@ -47,124 +86,184 @@ const PAYMENT_STATUS_MAP = {
     color:
       "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300",
   },
+
   verifying: {
-    label: "ط¯ط± ط­ط§ظ„ ط¨ط±ط±ط³غŒ ظ¾ط±ط¯ط§ط®طھ",
+    label: "در حال بررسی پرداخت",
     color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
   },
+
   paid: {
     label: "پرداخت شده",
     color:
       "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
   },
+
   failed: {
     label: "ناموفق",
     color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
   },
+
   refunded: {
     label: "عودت به کیف پول کاربر",
     color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
   },
+
   needs_review: {
-    label: "ظ†غŒط§ط²ظ…ظ†ط¯ ط¨ط±ط±ط³غŒ",
+    label: "نیازمند بررسی",
     color:
       "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
   },
-};
+} satisfies Record<PaymentStatus, StatusConfig>;
+
+// ─────────────────────────────────────────────
+// Component
+// ─────────────────────────────────────────────
 
 export default function OrdersPage({
   orders,
   totalPages,
-  total,
-  currentPage,
-  currentStatus,
-  currentSearch,
-}) {
+  totalOrders = 0,
+  currentPage = 1,
+  currentStatus = "",
+  currentSearch = "",
+}: OrderPageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-  const searchRef = useRef(null);
 
-  const updateParam = (key, value) => {
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // ─────────────────────────────────────────
+  // URL Params
+  // ─────────────────────────────────────────
+
+  const updateParam = (key: string, value: string | undefined): void => {
     const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set(key, value);
-    else params.delete(key);
+
+    if (value?.trim()) {
+      params.set(key, value.trim());
+    } else {
+      params.delete(key);
+    }
+
     params.delete("page");
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+
+    const queryString = params.toString();
+
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+      scroll: false,
+    });
   };
 
+  // ─────────────────────────────────────────
+  // Search
+  // ─────────────────────────────────────────
+
+  const handleSearch = (): void => {
+    const value = searchRef.current?.value ?? "";
+
+    updateParam("search", p2e(value));
+  };
+
+  const handleSearchKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+  ): void => {
+    if (event.key === "Enter") {
+      handleSearch();
+    }
+  };
+
+  // ─────────────────────────────────────────
+  // Render
+  // ─────────────────────────────────────────
+
   return (
-    <div className="p-6 bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-800">
-      {/* هدر */}
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <h2 className="text-xl font-bold text-gray-800 dark:text-gray-300 flex items-center gap-3">
-          <span className="w-2 h-8 bg-sky-500 rounded-full"></span>
+    <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-800 dark:bg-gray-800">
+      {/* Header */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-3 text-xl font-bold text-gray-800 dark:text-gray-300">
+          <span className="h-8 w-2 rounded-full bg-sky-500" />
           مدیریت سفارشات
         </h2>
-        <span className="text-sm text-gray-500 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 px-4 py-2 rounded-lg border border-gray-100 dark:border-gray-700">
-          تعداد کل: {e2p(total)} سفارش
+
+        <span className="rounded-lg border border-gray-100 bg-gray-50 px-4 py-2 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300">
+          تعداد کل: {e2p(totalOrders)} سفارش
         </span>
       </div>
 
-      {/* فیلتر وضعیت */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        {[
-          { key: "", label: "همه" },
-          ...Object.entries(STATUS_MAP).map(([key, val]) => ({
-            key,
-            label: val.label,
-          })),
-        ].map(({ key, label }) => (
-          <button
-            key={key}
-            onClick={() => updateParam("status", key)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer border ${
-              currentStatus === key
-                ? "bg-sky-700 text-white border-sky-700"
-                : "bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:border-sky-600"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      {/* Status Filter */}
+      <div className="mb-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => updateParam("status", "")}
+          className={`cursor-pointer rounded-xl border px-4 py-2 text-sm font-medium transition-all ${
+            currentStatus === ""
+              ? "border-sky-700 bg-sky-700 text-white"
+              : "border-gray-200 bg-gray-50 text-gray-600 hover:border-sky-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
+          }`}
+        >
+          همه
+        </button>
+
+        {(Object.entries(STATUS_MAP) as [OrderStatus, StatusConfig][]).map(
+          ([status, config]) => (
+            <button
+              key={status}
+              type="button"
+              onClick={() => updateParam("status", status)}
+              className={`cursor-pointer rounded-xl border px-4 py-2 text-sm font-medium transition-all ${
+                currentStatus === status
+                  ? "border-sky-700 bg-sky-700 text-white"
+                  : "border-gray-200 bg-gray-50 text-gray-600 hover:border-sky-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400"
+              }`}
+            >
+              {config.label}
+            </button>
+          ),
+        )}
       </div>
 
-      {/* سرچ */}
-      <div className="flex gap-3 mb-6">
+      {/* Search */}
+      <div className="mb-6 flex gap-3">
         <input
           ref={searchRef}
           type="text"
           defaultValue={currentSearch}
           placeholder="جستجو با شماره سفارش، نام یا شماره تلفن..."
-          onKeyDown={(e) =>
-            e.key === "Enter" && updateParam("search", e.target.value)
-          }
-          className="flex-1 p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all border text-sm dark:bg-gray-700!"
+          onKeyDown={handleSearchKeyDown}
+          className="flex-1 rounded-xl border p-3 text-sm outline-none transition-all focus:ring-1 focus:ring-sky-500 dark:bg-gray-700!"
         />
+
         <button
-          onClick={() => updateParam("search", searchRef.current?.value)}
-          className="px-5 py-2 bg-sky-700 hover:bg-sky-600 text-white rounded-xl text-sm transition-all cursor-pointer"
+          type="button"
+          onClick={handleSearch}
+          className="cursor-pointer rounded-xl bg-sky-700 px-5 py-2 text-sm text-white transition-all hover:bg-sky-600"
         >
           جستجو
         </button>
+
         {currentSearch && (
           <button
+            type="button"
             onClick={() => {
               updateParam("search", "");
-              if (searchRef.current) searchRef.current.value = "";
+
+              if (searchRef.current) {
+                searchRef.current.value = "";
+              }
             }}
-            className="px-4 py-2 border border-gray-200 dark:border-gray-600 text-gray-500 rounded-xl text-sm hover:border-red-400 hover:text-red-500 transition-all cursor-pointer"
+            className="cursor-pointer rounded-xl border border-gray-200 px-4 py-2 text-sm text-gray-500 transition-all hover:border-red-400 hover:text-red-500 dark:border-gray-600"
           >
             پاک کردن
           </button>
         )}
       </div>
 
-      {/* جدول */}
-      <div className="overflow-x-auto rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md">
-        <table className="w-full text-sm text-right text-gray-600 dark:text-gray-300">
-          <thead className="bg-gray-200/70 dark:bg-gray-700 text-gray-800 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
-            <tr className="[&_th]:px-4 [&_th]:py-5 [&_th]:font-semibold [&_th]:text-center text-sm">
+      {/* Table */}
+      <div className="overflow-x-auto rounded-2xl border border-gray-200 shadow-md dark:border-gray-700">
+        <table className="w-full whitespace-nowrap text-right text-sm text-gray-600 dark:text-gray-300">
+          <thead className="border-b border-gray-200 bg-gray-200/70 text-gray-800 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300">
+            <tr className="[&_th]:px-4 [&_th]:py-5 [&_th]:text-center [&_th]:font-semibold">
               <th className="w-12">#</th>
               <th>شماره سفارش</th>
               <th>خریدار</th>
@@ -175,89 +274,107 @@ export default function OrdersPage({
               <th>عملیات</th>
             </tr>
           </thead>
+
           <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-            {orders.map((order, index) => (
-              <tr
-                key={order._id}
-                className="hover:bg-blue-50/40 dark:hover:bg-gray-600/30 transition-colors duration-200 [&_td]:px-4 [&_td]:py-4 [&_td]:text-center whitespace-nowrap"
-              >
-                <td>
-                  <div className="font-medium text-gray-800 dark:text-gray-300">
-                    {e2p(index + 1 + (currentPage - 1) * 10)}
-                  </div>
-                </td>
-                <td>
-                  <span className="font-mono text-sm text-gray-600 dark:text-gray-400">
-                    {order.orderNumber}
-                  </span>
-                </td>
-                <td>
-                  <div className="font-medium text-gray-800 dark:text-gray-300">
-                    {order.userId.name}
-                  </div>
-                  <div className="text-sm text-gray-400 mt-0.5">
-                    {e2p(order.shippingAddress.phoneNumber)}
-                  </div>
-                </td>
-                <td>
-                  <span className="font-bold text-gray-800 dark:text-gray-300">
-                    {sp(order.totalPrice)} تومان
-                  </span>
-                </td>
-                <td>
-                  <div>
-                    <span
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-                        STATUS_MAP[order.status]?.color ||
-                        "bg-gray-100 text-gray-700"
-                      }`}
-                    >
-                      {STATUS_MAP[order.status]?.label || "نامشخص"}
+            {orders.map((order, index) => {
+              const rowNumber = index + 1 + (currentPage - 1) * 10;
+
+              const statusConfig = STATUS_MAP[order.status];
+
+              const paymentConfig = PAYMENT_STATUS_MAP[order.paymentStatus];
+
+              return (
+                <tr
+                  key={order._id}
+                  className="transition-colors duration-200 hover:bg-blue-50/40 dark:hover:bg-gray-600/30 [&_td]:px-4 [&_td]:py-4 [&_td]:text-center"
+                >
+                  {/* Number */}
+                  <td>
+                    <div className="font-medium text-gray-800 dark:text-gray-300">
+                      {e2p(rowNumber)}
+                    </div>
+                  </td>
+
+                  {/* Order Number */}
+                  <td>
+                    <span className="font-mono text-sm text-gray-600 dark:text-gray-400">
+                      {order.orderNumber}
                     </span>
-                  </div>
-                </td>
-                <td>
-                  <div>
-                    <span
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-                        PAYMENT_STATUS_MAP[order.paymentStatus]?.color ||
-                        "bg-gray-100 text-gray-700"
-                      }`}
-                    >
-                      {PAYMENT_STATUS_MAP[order.paymentStatus]?.label ||
-                        "نامشخص"}
+                  </td>
+
+                  {/* Buyer */}
+                  <td>
+                    <div className="font-medium text-gray-800 dark:text-gray-300">
+                      {order.userId.name}
+                    </div>
+
+                    <div className="mt-0.5 text-sm text-gray-400">
+                      {e2p(order.shippingAddress.phoneNumber)}
+                    </div>
+                  </td>
+
+                  {/* Total Price */}
+                  <td>
+                    <span className="font-bold text-gray-800 dark:text-gray-300">
+                      {sp(order.totalPrice)} تومان
                     </span>
-                  </div>
-                </td>
-                <td>
-                  <div className="text-gray-600 text-sm dark:text-gray-400">
-                    {e2p(new Date(order.createdAt).toLocaleString("fa-IR"))}
-                  </div>
-                </td>
-                <td>
-                  <div className="flex items-center justify-center">
-                    <Link
-                      href={`/panel/orders/${order._id}`}
-                      className="p-1.5 text-sky-600 flex items-end gap-1.5 dark:hover:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-700/60 rounded-lg transition-colors"
-                      title="مشاهده جزئیات"
+                  </td>
+
+                  {/* Order Status */}
+                  <td>
+                    <span
+                      className={`rounded-lg px-2.5 py-1 text-xs font-bold ${statusConfig.color}`}
                     >
-                      جزئیات و ویرایش
-                      <FileSearchCorner />
-                    </Link>
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {statusConfig.label}
+                    </span>
+                  </td>
+
+                  {/* Payment Status */}
+                  <td>
+                    <span
+                      className={`rounded-lg px-2.5 py-1 text-xs font-bold ${paymentConfig.color}`}
+                    >
+                      {paymentConfig.label}
+                    </span>
+                  </td>
+
+                  {/* Created At */}
+                  <td>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                      {order.createdAt
+                        ? e2p(new Date(order.createdAt).toLocaleString("fa-IR"))
+                        : "-"}
+                    </div>
+                  </td>
+
+                  {/* Actions */}
+                  <td>
+                    <div className="flex items-center justify-center">
+                      <Link
+                        href={`/panel/orders/${order._id}`}
+                        className="flex items-end gap-1.5 rounded-lg p-1.5 text-sky-600 transition-colors hover:bg-sky-100 dark:hover:bg-sky-700/60 dark:hover:text-sky-300"
+                        title="مشاهده جزئیات"
+                      >
+                        جزئیات و ویرایش
+                        <FileSearchCorner size={18} />
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
 
+        {/* Empty State */}
         {orders.length === 0 && (
-          <div className="py-20 text-center text-gray-400 italic">
+          <div className="py-20 text-center italic text-gray-400">
             هیچ سفارشی یافت نشد.
           </div>
         )}
       </div>
 
+      {/* Pagination */}
       {totalPages > 1 && (
         <Pagination currentPage={currentPage} totalPages={totalPages} />
       )}

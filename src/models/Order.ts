@@ -17,12 +17,14 @@ interface IOrderProduct<TProduct = mongoose.Types.ObjectId> {
 }
 
 interface IShippingAddress {
+  _id: string;
   title: string;
   province: string;
   city: string;
   fullAddress: string;
   postalCode: string;
   phoneNumber: string;
+  isDefault?: boolean;
 }
 
 interface IStatusHistoryEntry {
@@ -31,6 +33,7 @@ interface IStatusHistoryEntry {
 }
 
 interface IOrder<TProduct = mongoose.Types.ObjectId> {
+  _id: string;
   userId: mongoose.Types.ObjectId;
   orderNumber: string;
   products: IOrderProduct<TProduct>[];
@@ -45,12 +48,7 @@ interface IOrder<TProduct = mongoose.Types.ObjectId> {
   paymentMethod: "card" | "wallet";
   shippingMethod: string;
   paymentStatus:
-    | "pending"
-    | "verifying"
-    | "paid"
-    | "failed"
-    | "refunded"
-    | "needs_review";
+    "pending" | "verifying" | "paid" | "failed" | "refunded" | "needs_review";
   refId?: string | null;
   authority?: string | null;
   paymentExpiresAt?: Date | null;
@@ -59,8 +57,9 @@ interface IOrder<TProduct = mongoose.Types.ObjectId> {
   cancelReason?: string;
   cancelDescription?: string;
   whoCancelled?: "ADMIN" | "USER";
-  createdAt?: Date;
-  updatedAt?: Date;
+  trackingNumber?: string | number;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 }
 
 const orderSchema = new Schema<IOrder>(
@@ -90,12 +89,12 @@ const orderSchema = new Schema<IOrder>(
           type: Number,
           required: true,
         },
-          quantity: {
+        quantity: {
           type: Number,
           required: true,
           min: 1,
-          },
-          image: String,
+        },
+        image: String,
       },
     ],
     subtotal: {

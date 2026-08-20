@@ -1,21 +1,62 @@
-# Project
+# AGENTS.md — Guide for AI Agents (Codex / Claude / Copilot) on the Next Shop Project
 
-This project is built with Next.js 16.
+This file is the primary entry point for any AI tool working on this repo. Read this file and the relevant docs under `docs/` before making any changes.
 
-## Stack
+## Project Overview
 
-- React
-- Tailwind CSS
-- Mongoose
-- NextAuth
+Next Shop (نکست شاپ) is a Persian-language, full-stack e-commerce application built as a portfolio project. It has three main surfaces:
 
-## Rules
+- **Storefront** — public store (`src/app/(home)`)
+- **User Dashboard** — customer account area (`src/app/dashboard`)
+- **Admin Panel** — store management (`src/app/panel`)
 
-- Reuse existing components.
-- Keep the current project structure.
-- Do not install new packages unless requested.
-- Write clean and readable code.
-- Use Persian text for user-facing messages.
-- Always search the codebase before writing new code.
-- Prefer editing existing files over creating new ones.
-- Understand the surrounding architecture before implementing any feature.
+## Tech Stack (fixed — do not suggest alternatives)
+
+| Layer         | Technology                              |
+| ------------- | --------------------------------------- |
+| Framework     | Next.js 16 (App Router) + React 19      |
+| Language      | TypeScript (mid-migration from JS)      |
+| Database      | MongoDB + Mongoose                      |
+| Auth          | NextAuth (JWT strategy)                 |
+| Validation    | Zod                                     |
+| Styling       | Tailwind CSS, Mobile First Design       |
+| UI/UX libs    | react-hot-toast, Recharts, lucide-react |
+| Image hosting | Cloudinary (unsigned upload preset)     |
+| Email         | Resend + @react-email/components        |
+| Payments      | Zarinpal (sandbox)                      |
+
+Do not propose replacing any of these (e.g. Prisma instead of Mongoose, React Hook Form instead of manual forms) unless explicitly asked.
+
+## Non-negotiable Rules
+
+1. **All user-facing text must be in Persian** (error messages, toasts, labels, UI copy). Code, variable names, and comments stay in English.
+2. The UI is RTL (`dir="rtl"`, `lang="fa"`). The project font is Vazirmatn.
+3. For displayed numbers, use `e2p` (English digits → Persian digits) and `sp` (thousands separator + Persian digits) from `src/utils/replaceNumbers.ts` instead of raw `toLocaleString`, except for dates.
+4. **Server Components + Server Actions** are the default pattern. Only use an API Route for external webhooks/callbacks (e.g. `payment/verify`) or when a client component needs an independent `fetch` call (`api/search`, `api/categories`).
+5. Any data returned from Mongoose that is passed to a Client Component must be serialized with `JSON.parse(JSON.stringify(data))`.
+6. Existing files mostly start with `//@ts-nocheck`, except ones already migrated (no such comment at the top). New or migrated files must be fully typed — see `docs/CODING-STYLE.md`.
+7. Deliver incrementally: implement and confirm files one at a time with the user rather than generating everything at once.
+8. If there is architectural/design ambiguity before implementation, ask — do not guess.
+
+## Documentation Map
+
+- `docs/ARCHITECTURE.md` — folder structure, data-fetching patterns, Server/Client flow
+- `docs/DATABASE.md` — Mongoose models, relations, transaction notes
+- `docs/CODING-STYLE.md` — TypeScript rules, naming conventions, form/action patterns
+- `docs/BUSINESS-RULES.md` — order/payment/wallet/coupon logic that must never be violated
+
+## Useful Commands
+
+```bash
+npm run dev     # start dev server (with increased heap size)
+npm run build   # production build
+npm run start   # run production build
+```
+
+No test/lint script is defined in `package.json`. If you need to verify types, run `tsc --noEmit` manually.
+
+## Before Every Pull/Commit
+
+- Make sure new imports inside `"use server"` files are at the top of the file, not mid-file (Next.js constraint).
+- Make sure any new Server Action returns a well-defined type (e.g. `SimpleActionResult` or a specific interface) — never `any`.
+- If a file you're editing is already typed (no `@ts-nocheck`), preserve its typing and add proper new types instead of downgrading anything to `any`.

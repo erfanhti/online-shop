@@ -1,6 +1,7 @@
 import mongoose, { models, model, Schema } from "mongoose";
 
-interface IReview {
+export interface IReview {
+  _id: string;
   product: mongoose.Types.ObjectId;
   user: mongoose.Types.ObjectId;
   rating: number;

@@ -13,6 +13,10 @@ async function Favorites() {
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
 
+    if (!userId) {
+      return <ErrorPage error="لطفاً ابتدا وارد حساب کاربری خود شوید" />;
+    }
+
     const wishlist = await Wishlist.findOne({ userId })
       .populate({
         path: "products",

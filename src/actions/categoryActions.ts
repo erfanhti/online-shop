@@ -14,7 +14,7 @@ type CategoryFormErrors = z.inferFlattenedErrors<
 >["fieldErrors"];
 
 export interface CategoryActionState {
-  success?: boolean;
+  success: boolean;
   message: string;
   errors?: CategoryFormErrors;
   existCategory?: boolean;
@@ -39,6 +39,7 @@ export async function addCategory(
 
     if (!validateFields.success) {
       return {
+        success: false,
         errors: validateFields.error.flatten().fieldErrors,
         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
       };
@@ -119,6 +120,7 @@ export async function editCategory(
 
     if (!validateFields.success) {
       return {
+        success: false,
         errors: validateFields.error.flatten().fieldErrors,
         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
       };

@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { useState } from "react";
@@ -8,12 +7,29 @@ import { sp } from "@/utils/replaceNumbers";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import Image from "next/image";
+import type { IProduct } from "@/models/Product";
 
-export default function FavoritePage({ products: initialProducts, userId }) {
+interface FavoriteProduct extends Omit<IProduct, "category" | "_id"> {
+  _id: string;
+  category?: {
+    _id: string;
+    name: string;
+  } | null;
+}
+
+interface FavoritesListPageProps {
+  products: FavoriteProduct[];
+  userId: string;
+}
+
+export default function FavoritesListPage({
+  products: initialProducts,
+  userId,
+}: FavoritesListPageProps) {
   const [products, setProducts] = useState(initialProducts);
 
   // حذف داینامیک آیتم از استیت فرانت‌اند پس از پاسخ موفق سرور اکشن
-  const handleRemoveFavorite = async (productId) => {
+  const handleRemoveFavorite = async (productId: string) => {
     // تغییر آنی وضعیت ظاهر (Optimistic UI Approach)
     const previousProducts = [...products];
     setProducts((prev) => prev.filter((p) => p._id !== productId));

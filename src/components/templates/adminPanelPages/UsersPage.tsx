@@ -1,6 +1,6 @@
-//@ts-nocheck
 "use client";
 
+import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ConfirmModal from "@/components/modules/modals/ConfirmModal";
 import EditUserModal from "@/components/modules/modals/EditUserModal";
@@ -9,16 +9,29 @@ import Pagination from "@/components/modules/Pagination";
 import DeleteButton from "@/components/elements/DeleteButton";
 import { SquarePen, Wallet as WalletIcon } from "lucide-react";
 import EditUserWalletModal from "@/components/modules/modals/EditUserWalletModal";
-import React from "react";
+import type { IUser } from "@/models/User";
 
-function UsersPage({ users, currentPage, totalPages, totalUsers }) {
+interface UsersPageProps {
+  users: IUser[];
+  currentPage?: number;
+  totalPages?: number;
+  totalUsers?: number;
+}
+
+function UsersPage({
+  users,
+  currentPage = 1,
+  totalPages = 1,
+  totalUsers = 0,
+}: UsersPageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const walletUserId = searchParams.get("walletUserId");
+  const editUserId = searchParams.get("editUserId");
 
-  const deleteUserHandler = (id) => {
+  const deleteUserHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("deleteId", id);
     router.replace(`${pathname}?${params.toString()}`, {
@@ -26,7 +39,7 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
     });
   };
 
-  const editUserHandler = (id) => {
+  const editUserHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("editUserId", id);
     router.replace(`${pathname}?${params.toString()}`, {
@@ -34,7 +47,7 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
     });
   };
 
-  const editWalletHandler = (id) => {
+  const editWalletHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("walletUserId", id);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
@@ -125,10 +138,10 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
                   </td>
                 </tr>
 
-                {searchParams.get("walletUserId") === user._id && (
+                {walletUserId === user._id && (
                   <EditUserWalletModal userId={user._id} userName={user.name} />
                 )}
-                {searchParams.get("editUserId") === user._id && (
+                {editUserId === user._id && (
                   <EditUserModal
                     userId={user._id}
                     name={user.name}
@@ -141,14 +154,14 @@ function UsersPage({ users, currentPage, totalPages, totalUsers }) {
           </tbody>
         </table>
 
-        {(!users || users.length === 0) && (
+        {users.length === 0 && (
           <div className="py-20 text-center text-gray-400">
             هیچ کاربری برای نمایش یافت نشد.
           </div>
         )}
       </div>
       <Pagination currentPage={currentPage} totalPages={totalPages} />
-      {users && <ConfirmModal actionType="user" />}
+      <ConfirmModal actionType="user" />
     </div>
   );
 }

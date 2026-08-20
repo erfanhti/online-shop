@@ -1,6 +1,7 @@
 import { model, models, Schema } from "mongoose";
 
-interface IShippingMethod {
+export interface IShippingMethod {
+  _id: string;
   value: string;
   label: string;
   price: number;
@@ -15,7 +16,7 @@ const shippingMethodSchema = new Schema<IShippingMethod>(
       type: String,
       required: [true, "وارد کردن مقدار انگلیسی (Value) الزامی است"],
       unique: true,
-      lowercase: true, 
+      lowercase: true,
       trim: true,
     },
     label: {

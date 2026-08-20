@@ -53,25 +53,37 @@ export async function getOrders({
     const query: Record<string, unknown> = {};
 
     if (status) query.status = status;
-    if (search) {
+
+    if (search.trim()) {
+      const searchRegex = {
+        $regex: escapeRegex(search.trim()),
+        $options: "i",
+      };
+
+      const users = await User_Shop.find({
+        name: searchRegex,
+      })
+        .select("_id")
+        .lean();
+
+      const userIds = users.map((user) => user._id);
+
       query.$or = [
-        { orderNumber: { $regex: escapeRegex(search), $options: "i" } },
         {
-          "shippingAddress.title": {
-            $regex: escapeRegex(search),
-            $options: "i",
-          },
+          orderNumber: searchRegex,
         },
         {
-          "shippingAddress.phoneNumber": {
-            $regex: escapeRegex(search),
-            $options: "i",
+          "shippingAddress.phoneNumber": searchRegex,
+        },
+        {
+          userId: {
+            $in: userIds,
           },
         },
       ];
     }
 
-    const [orders, total] = await Promise.all([
+    const [orders, totalOrders] = await Promise.all([
       Order.find(query)
         .sort({ createdAt: -1 })
         .populate("userId", "name email _id")
@@ -83,8 +95,8 @@ export async function getOrders({
 
     return {
       orders: serialize(orders),
-      totalPages: Math.ceil(total / limit),
-      total,
+      totalPages: Math.ceil(totalOrders / limit),
+      totalOrders,
     };
   } catch (error) {
     console.error("getOrders error:", error);
@@ -196,8 +208,8 @@ export async function updateOrderStatus(
 
 interface CreateOrderValidationError {
   success: false;
-  errors?: z.inferFormattedError<typeof checkoutSchema>;
   message: string;
+  errors?: z.inferFormattedError<typeof checkoutSchema>;
 }
 
 interface CreateOrderSuccess {
@@ -208,7 +220,7 @@ interface CreateOrderSuccess {
   orderNumber: string;
 }
 
-type CreateOrderResult = CreateOrderValidationError | CreateOrderSuccess;
+export type CreateOrderResult = CreateOrderValidationError | CreateOrderSuccess;
 
 export async function createOrder(
   selectedAddressId: string,
@@ -283,7 +295,7 @@ export async function createOrder(
         };
       }
       totalPrice +=
-        (item.productId.finalPrice || item.productId.price) * item.quantity;
+        (item.productId.finalPrice ?? item.productId.price) * item.quantity;
     }
 
     let discountAmount = 0;
@@ -323,7 +335,7 @@ export async function createOrder(
         productId: item.productId._id,
         name: item.productId.name,
         quantity: item.quantity,
-        price: item.productId.finalPrice || item.productId.price,
+        price: item.productId.finalPrice ?? item.productId.price,
         image: item.productId.images?.[0]?.url,
       })),
       shippingAddress: form.shippingAddress,
@@ -590,59 +602,6 @@ export async function applyStockAndCoupon(
   }
 }
 
-/* async function applyStockAndCouponLegacy(
-  productsInCart: StockUpdateItem[],
-  orderId: Types.ObjectId,
-  appliedCoupon: string | null,
-  session?: ClientSession,
-) {
-  const updatePromises = productsInCart.map(async (item) => {
-    const updated = await Product.findOneAndUpdate(
-      { _id: item.productId, stock: { $gte: item.quantity } },
-      {
-        $inc: { stock: -item.quantity, totalSold: item.quantity },
-        $push: {
-          salesHistory: {
-            orderId,
-            quantity: item.quantity,
-            soldAt: new Date(),
-          },
-        },
-      },
-      { new: true, session },
-    );
-    if (!updated) throw new Error("موجودی یکی از محصولات کافی نیست");
-  });
-
-  // اگر کوپن وجود داشت، پرامیس آن را هم به لیست اضافه می‌کنیم
-  if (appliedCoupon) {
-    updatePromises.push(
-      (async () => {
-        const updated = await Coupon.findOneAndUpdate(
-          {
-            code: appliedCoupon.trim().toUpperCase(),
-            isActive: true,
-            $or: [{ maxUse: null }, { $expr: { $lt: ["$used", "$maxUse"] } }],
-          },
-          { $inc: { used: 1 } },
-          { new: true, session },
-        );
-        if (!updated)
-          throw new Error("ظرفیت استفاده از کد تخفیف تکمیل شده است");
-      })(),
-    );
-  }
-
-  // تمام آپدیت‌ها به صورت موازی (Parallel) انجام می‌شوند
-  await Promise.all(updatePromises);
-}
-
-// ─────────────────────────────────────────
-// User: لغو سفارش
-// آماده برای استفاده در UserOrdersPage.tsx
-// ─────────────────────────────────────────
-*/
-
 interface CancelOrderResult {
   success: boolean;
   message: string;
@@ -782,7 +741,7 @@ export async function cancelOrder(
 // استفاده: app/(home)/tracking
 // ─────────────────────────────────────────
 
-interface TrackOrderSuccess {
+export interface TrackOrderSuccess {
   success: true;
   order: ReturnType<typeof serialize>;
 }
@@ -790,7 +749,7 @@ interface TrackOrderError {
   success: false;
   message: string;
 }
-type TrackOrderResult = TrackOrderSuccess | TrackOrderError;
+export type TrackOrderResult = TrackOrderSuccess | TrackOrderError;
 
 export async function trackOrder(
   _previousState: TrackOrderResult | null,

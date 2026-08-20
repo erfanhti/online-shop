@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { e2p, sp } from "@/utils/replaceNumbers";
@@ -12,6 +11,28 @@ import HighlightText from "@/components/elements/HighlightText";
 import Pagination from "@/components/modules/Pagination";
 import DeleteButton from "@/components/elements/DeleteButton";
 import { FileSearchCorner, SquarePen } from "lucide-react";
+import type { IProduct } from "@/models/Product";
+import type { ICategory } from "@/models/Category";
+
+interface ProductStats {
+  totalCount: number;
+  totalStock: number;
+  totalValue: number;
+  outOfStock: number;
+}
+
+type ProductWithCategory = Omit<IProduct, "category"> & {
+  _id: string;
+  category: ICategory | null;
+};
+
+interface ProductsPageProps {
+  productList: ProductWithCategory[];
+  categoryList: ICategory[];
+  stats: ProductStats;
+  totalPages: number;
+  currentPage: number;
+}
 
 function ProductsPage({
   productList,
@@ -19,12 +40,12 @@ function ProductsPage({
   stats,
   totalPages,
   currentPage,
-}) {
+}: ProductsPageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const deleteProductHandler = (id) => {
+  const deleteProductHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("deleteId", id);
     router.replace(`${pathname}?${params.toString()}`, {
@@ -83,7 +104,7 @@ function ProductsPage({
               {!productList || productList.length === 0 ? (
                 <tr>
                   <td
-                    colSpan="11"
+                    colSpan={11}
                     className="py-6 text-center text-xl text-gray-400 dark:text-gray-300 italic"
                   >
                     محصولی جهت نمایش وجود ندارد!
@@ -101,7 +122,7 @@ function ProductsPage({
                     <td className="font-semibold text-gray-900 dark:text-gray-300">
                       <HighlightText
                         text={p.name}
-                        highlight={searchParams.get("search")}
+                        highlight={searchParams.get("search") as string}
                       />
                     </td>
                     <td>

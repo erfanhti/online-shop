@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { addRecentlyViewed } from "@/utils/recentlyViewed";
-import type { IProduct } from "@/models/Product";
+import {
+  addRecentlyViewed,
+  type RecentlyViewedProduct,
+} from "@/utils/recentlyViewed";
 
 interface TrackProductViewProps {
-  product: IProduct;
+  product: RecentlyViewedProduct;
 }
 
 // این کامپوننت چیزی رندر نمی‌کند؛ فقط با mount شدن، بازدید محصول را در localStorage ثبت می‌کند

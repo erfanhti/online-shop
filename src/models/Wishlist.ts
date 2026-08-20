@@ -1,6 +1,7 @@
 import mongoose, { models, model, Schema } from "mongoose";
 
 interface IWishlist {
+  _id: string;
   userId: mongoose.Types.ObjectId;
   products: mongoose.Types.ObjectId[];
   createdAt?: Date;

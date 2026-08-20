@@ -1,42 +1,66 @@
-// @ts-nocheck
 "use client";
 
 import { useActionState, useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { updateProfile, updatePassword } from "@/actions/profileActions";
 import { User, Lock, Save } from "lucide-react";
 import toast from "react-hot-toast";
 import { e2p } from "@/utils/replaceNumbers";
-import AddressSection from "./AddressSection";
+import type { IUser } from "@/models/User";
+import {
+  updateProfile,
+  updatePassword,
+  type ProfileActionState,
+  type PasswordActionState,
+} from "@/actions/profileActions";
 
-export default function ProfilePage({ user }) {
+interface ProfilePageProps {
+  user: IUser;
+}
+
+const initialProfileState: ProfileActionState = {
+  success: false,
+  message: "",
+  errors: {},
+  updatedEmail: "",
+  updatedName: "",
+};
+
+const initialPasswordState: PasswordActionState = {
+  success: false,
+  message: "",
+  errors: {},
+};
+
+export default function ProfilePage({ user }: ProfilePageProps) {
   const { update } = useSession();
 
-  const [profileState, profileAction, isProfilePending] = useActionState(
-    updateProfile,
-    null,
-  );
-  const [passwordState, passwordAction, isPasswordPending] = useActionState(
-    updatePassword,
-    null,
-  );
+  const [profileState, profileAction, isProfilePending] = useActionState<
+    ProfileActionState,
+    FormData
+  >(updateProfile, initialProfileState);
+
+  const [passwordState, passwordAction, isPasswordPending] = useActionState<
+    PasswordActionState,
+    FormData
+  >(updatePassword, initialPasswordState);
 
   useEffect(() => {
-    if (profileState?.success) {
+    if (profileState.success === true && profileState.message) {
       toast.success(profileState.message);
       // آپدیت session بدون نیاز به refresh صفحه
       update({
         name: profileState.updatedName,
         email: profileState.updatedEmail,
       });
-    } else if (profileState?.success === false) {
+    } else if (profileState.success === false && profileState.message) {
       toast.error(profileState.message);
     }
   }, [profileState]);
 
   useEffect(() => {
-    if (passwordState?.success === true) toast.success(passwordState.message);
-    else if (passwordState?.success === false)
+    if (passwordState.success === true && passwordState.message)
+      toast.success(passwordState.message);
+    else if (passwordState.success === false && passwordState.message)
       toast.error(passwordState.message);
   }, [passwordState]);
 
@@ -123,7 +147,23 @@ export default function ProfilePage({ user }) {
   );
 }
 
-function Field({ label, name, type, defaultValue, error, disabled }) {
+interface FieldProps {
+  label: string;
+  name: string;
+  type: string;
+  defaultValue?: string;
+  error?: string;
+  disabled: boolean;
+}
+
+function Field({
+  label,
+  name,
+  type,
+  defaultValue,
+  error,
+  disabled,
+}: FieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
       <label

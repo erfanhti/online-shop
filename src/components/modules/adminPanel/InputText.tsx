@@ -1,7 +1,4 @@
-interface Category {
-  _id: string;
-  name: string;
-}
+import type { ICategory } from "@/models/Category";
 
 type InputType = "text" | "textarea" | "number" | "select";
 
@@ -12,8 +9,8 @@ interface InputTextProps {
   name: string;
   rows?: number;
   id: string;
-  categoryList?: Category[];
-  defaultValue?: string | number;
+  categoryList?: ICategory[];
+  defaultValue?: string | number ;
 }
 
 function InputText({

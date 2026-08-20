@@ -1,6 +1,7 @@
 import { Schema, model, models } from "mongoose";
 
-interface ICategory {
+export interface ICategory {
+  _id: string;
   name: string;
   slug: string;
   createdAt?: Date;

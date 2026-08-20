@@ -25,7 +25,7 @@ interface OrderStatusStepperProps {
   orderId: string;
   status: string;
   statusHistory: IStatusHistory[];
-  createdAt: Date | string;
+  createdAt?: Date | string;
 }
 
 type StepStatus = Exclude<OrderStatus, "cancelled">;

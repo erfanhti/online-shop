@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import Link from "next/link";
@@ -13,56 +12,77 @@ import {
   deleteCartItem,
 } from "@/actions/cartActions";
 import Image from "next/image";
+import type { IProduct } from "@/models/Product";
+import type { ICart } from "@/models/Cart";
 
-export default function CartPage({ cartData }) {
-  const items = cartData?.items || [];
+type PopulatedCartItem = Omit<ICart["items"][number], "productId"> & {
+  _id: string;
+  productId: IProduct;
+};
+
+interface CartPageProps {
+  cartData: {
+    _id: string;
+    userId: string;
+    items: PopulatedCartItem[];
+  } | null;
+}
+
+export default function CartPage({ cartData }: CartPageProps) {
+  const items = cartData?.items ?? [];
+
   const [isPending, startTransition] = useTransition();
 
   const { addOptimisticCount, decreaseOptimisticCount, setCartCount } =
     use(CartContext);
 
-  const increaseQuantity = async (id) => {
+  const increaseQuantity = (id: string) => {
     addOptimisticCount();
+
     startTransition(async () => {
       try {
         const result = await addToCart(id);
+
         if (!result.success) {
           setCartCount((prev) => prev - 1);
           toast.error("خطا در افزودن");
         }
-      } catch (error) {
+      } catch {
         setCartCount((prev) => prev - 1);
         toast.error("خطا در افزودن محصول به سبد خرید");
       }
     });
   };
 
-  const decreaseQuantity = async (id) => {
+  const decreaseQuantity = (id: string) => {
     decreaseOptimisticCount();
+
     startTransition(async () => {
       try {
         const result = await decreaseCartItem(id);
+
         if (!result.success) {
           setCartCount((prev) => prev + 1);
           toast.error("خطا در کم کردن تعداد");
         }
-      } catch (error) {
+      } catch {
         setCartCount((prev) => prev + 1);
         toast.error("خطا در کم کردن تعداد محصول");
       }
     });
   };
 
-  const removeItem = async (id) => {
+  const removeItem = (id: string) => {
     startTransition(async () => {
       try {
         const result = await deleteCartItem(id);
+
         if (!result.success) {
           toast.error(result.message);
         } else {
           toast.success(result.message);
         }
-      } catch (error) {
+      } catch {
         toast.error("خطا در حذف محصول");
       }
     });
@@ -71,12 +91,12 @@ export default function CartPage({ cartData }) {
   const totalPrice = items.reduce(
     (total, item) =>
       total +
-      (item.productId.finalPrice || item.productId.price) * item.quantity,
+      (item.productId.finalPrice ?? item.productId.price) * item.quantity,
     0,
   );
 
   const totalDiscount = items.reduce(
-    (total, item) => total + item.productId.savedAmount * item.quantity,
+    (total, item) => total + (item.productId.savedAmount ?? 0) * item.quantity,
     0,
   );
 
@@ -88,9 +108,11 @@ export default function CartPage({ cartData }) {
         <div className="text-6xl p-6 bg-gray-100 dark:bg-gray-800 rounded-full">
           <ShoppingCartIcon size={64} className="dark:text-gray-300" />
         </div>
+
         <h2 className="text-2xl font-bold dark:text-gray-300">
           سبد خرید شما خالی است!
         </h2>
+
         <Link
           href="/"
           className="px-6 py-2 mt-4 text-white transition bg-sky-700 rounded-lg hover:bg-sky-600"
@@ -103,12 +125,13 @@ export default function CartPage({ cartData }) {
 
   return (
     <div className="container max-w-10xl px-4 py-4 mx-auto" dir="rtl">
-      <h1 className="mb-8 text-3xl font-bold dark:text-gray-300 ">
+      <h1 className="mb-8 text-3xl font-bold dark:text-gray-300">
         سبد خرید شما
       </h1>
+
       <div className="flex flex-col gap-8 xl:flex-row">
         <div className="flex-col flex-1 space-y-4">
-          {items?.map((item) => (
+          {items.map((item) => (
             <div
               key={item._id}
               className="flex flex-col items-center justify-between p-4 transition border border-gray-200 dark:border-gray-900 bg-white dark:bg-gray-900 shadow-sm md:flex-row rounded-2xl hover:shadow-md"
@@ -133,19 +156,23 @@ export default function CartPage({ cartData }) {
                     className="text-gray-400"
                   />
                 )}
+
                 <div className="flex flex-col gap-2">
                   <h3 className="text-xl font-semibold dark:text-gray-300">
                     {item.productId.name}
                   </h3>
+
                   <p className="text-sm text-gray-600 dark:text-gray-400">
                     قیمت : {sp(item.productId.finalPrice)} تومان
                   </p>
+
                   <div className="flex items-center gap-4">
                     {item.productId.discount > 0 && (
                       <span className="px-2 rounded-full text-sm text-white bg-red-500">
                         % {sp(item.productId.discount)}
                       </span>
                     )}
+
                     {item.productId.discount > 0 && (
                       <p className="line-through text-gray-500">
                         {sp(item.productId.price)}
@@ -180,11 +207,7 @@ export default function CartPage({ cartData }) {
                         : "dark:text-gray-300 hover:bg-gray-200"
                     }`}
                   >
-                    {item.quantity === 1 ? (
-                      <Trash2 size={18} className="" />
-                    ) : (
-                      "-"
-                    )}
+                    {item.quantity === 1 ? <Trash2 size={18} /> : "-"}
                   </button>
                 </div>
 
@@ -193,6 +216,7 @@ export default function CartPage({ cartData }) {
                     <span className="block text-sm text-gray-500 dark:text-gray-400">
                       مجموع :
                     </span>
+
                     <span className="font-bold text-sky-500">
                       {sp(
                         (item.productId.finalPrice || item.productId.price) *
@@ -214,31 +238,39 @@ export default function CartPage({ cartData }) {
             </div>
           ))}
         </div>
+
         <div className="w-full lg:w-87.5">
           <div className="sticky top-38 p-6 border border-gray-200 dark:border-gray-900 shadow-sm bg-white dark:bg-gray-900 rounded-2xl">
             <h3 className="mb-6 text-xl font-bold dark:text-gray-300">
               خلاصه سفارش
             </h3>
+
             <div className="flex justify-between pb-4 mb-4 border-b border-gray-100 dark:border-gray-700">
               <span className="dark:text-gray-300">تعداد کالاها:</span>
+
               <span className="font-medium dark:text-gray-300">
                 {sp(totalItemsCount)} عدد
               </span>
             </div>
+
             <div className="flex justify-between pb-4 mb-4 border-b border-gray-100 dark:border-gray-700">
               <span className="dark:text-gray-300">مجموع تخفیف ها :</span>
+
               <span className="font-medium dark:text-gray-300">
                 {sp(totalDiscount)} تومان
               </span>
             </div>
+
             <div className="flex justify-between mb-8">
               <span className="text-sm font-bold dark:text-gray-400">
                 مبلغ قابل پرداخت:
               </span>
+
               <span className="text-lg font-bold text-green-600">
                 {sp(totalPrice)} تومان
               </span>
             </div>
+
             <Link href="/checkout">
               <button className="w-full py-4 text-lg font-bold text-white transition-all duration-300 bg-sky-700 rounded-xl hover:bg-sky-600 hover:shadow-lg cursor-pointer">
                 تایید و ادامه پرداخت

@@ -1,7 +1,6 @@
-// @ts-nocheck
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import toast from "react-hot-toast";
 import { sp, e2p } from "@/utils/replaceNumbers";
 import OrderTimeline from "@/components/modules/mainPage/OrderTimeline";
@@ -18,8 +17,27 @@ import {
   MapPin,
   Calendar,
 } from "lucide-react";
+import type { IOrder } from "@/models/Order";
 
-const STATUS_MAP = {
+type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
+
+interface UserOrdersPageProps {
+  orders: IOrder[];
+}
+
+const STATUS_MAP: Record<
+  OrderStatus,
+  {
+    label: string;
+    color: string;
+  }
+> = {
   pending: {
     label: "در انتظار تایید",
     color:
@@ -49,7 +67,10 @@ const STATUS_MAP = {
   },
 };
 
-const FILTER_OPTIONS = [
+const FILTER_OPTIONS: {
+  value: "" | OrderStatus;
+  label: string;
+}[] = [
   { value: "", label: "همه سفارشات" },
   { value: "pending", label: "در انتظار تایید" },
   { value: "processing", label: "در حال پردازش" },
@@ -58,9 +79,9 @@ const FILTER_OPTIONS = [
   { value: "cancelled", label: "لغو شده" },
 ];
 
-export default function UserOrdersPage({ orders }) {
-  const [filter, setFilter] = useState("");
-  const [expandedId, setExpandedId] = useState(null);
+export default function UserOrdersPage({ orders }: UserOrdersPageProps) {
+  const [filter, setFilter] = useState<"" | OrderStatus>("");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
 
   const filteredOrders = filter
@@ -146,9 +167,10 @@ export default function UserOrdersPage({ orders }) {
                   </span>
                   <div className="text-left">
                     <p className="text-xs text-gray-400">
-                      {e2p(
-                        new Date(order.createdAt).toLocaleDateString("fa-IR"),
-                      )}
+                      {order.createdAt &&
+                        e2p(
+                          new Date(order.createdAt).toLocaleDateString("fa-IR"),
+                        )}
                     </p>
                     <p className="text-xs text-gray-400">
                       {e2p(order.products?.length || 0)} محصول
@@ -218,7 +240,7 @@ export default function UserOrdersPage({ orders }) {
                       <OrderTimeline
                         status={order.status}
                         statusHistory={order.statusHistory}
-                        createdAt={order.createdAt}
+                        createdAt={order.createdAt ? order.createdAt : ""}
                       />
                     </div>
                   </div>
@@ -345,7 +367,11 @@ export default function UserOrdersPage({ orders }) {
   );
 }
 
-function RetryPaymentButton({ order }) {
+interface RetryPaymentButtonProps {
+  order: IOrder;
+}
+
+function RetryPaymentButton({ order }: RetryPaymentButtonProps) {
   const [isPending, startTransition] = useTransition();
   const [expired, setExpired] = useState(false);
   const expiresAt = order.paymentExpiresAt
@@ -372,18 +398,20 @@ function RetryPaymentButton({ order }) {
 
   if (!canRetry) return null;
 
-  const handleRetry = (event) => {
+  const handleRetry = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
 
     startTransition(async () => {
       const result = await retryOrderPayment(order._id);
 
-      if (result.success && result.paymentUrl) {
+      if (result.success === true && result.paymentUrl) {
         window.location.assign(result.paymentUrl);
         return;
       }
 
-      toast.error(result.message, { duration: 3500 });
+      if (result.success === false && result.message) {
+        toast.error(result.message, { duration: 3500 });
+      }
     });
   };
 

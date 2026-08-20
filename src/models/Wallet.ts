@@ -1,6 +1,7 @@
 import mongoose, { Schema, model, models } from "mongoose";
 
 interface IWallet {
+  _id: string;
   userId: mongoose.Types.ObjectId;
   balance: number;
   createdAt?: Date;

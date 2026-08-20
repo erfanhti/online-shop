@@ -1,4 +1,3 @@
-//@ts-nocheck
 import { Flame, Sparkles, PercentCircle } from "lucide-react";
 import HeroBanner from "@/components/modules/mainPage/HeroBanner";
 import QuickCategories from "@/components/modules/mainPage/QuickCategories";
@@ -7,12 +6,26 @@ import ProductRow from "@/components/modules/mainPage/ProductRow";
 import RecentlyViewedSection from "@/components/modules/mainPage/RecentlyViewedSection";
 import StatsCounterSection from "@/components/modules/mainPage/StatsCounterSection";
 import ScrollReveal from "@/components/elements/ScrollReveal";
+import type { IProduct } from "@/models/Product";
+import type { ICategory } from "@/models/Category";
 
-function HomePage({ bestSelling, newest, discounted, categories }) {
+interface HomePageProps {
+  bestSelling: IProduct[];
+  newest: IProduct[];
+  discounted: IProduct[];
+  categories: ICategory[];
+}
+
+function HomePage({
+  bestSelling,
+  newest,
+  discounted,
+  categories,
+}: HomePageProps) {
   return (
     <div>
       {/* بنر اصلی - کاروسل محصولات پرفروش */}
-      <HeroBanner slides={bestSelling?.slice(0, 5) || []} />
+      <HeroBanner slides={bestSelling.slice(0, 5)} />
 
       <div className="container mx-auto p-4 flex flex-col gap-10 md:gap-14">
         {/* آمار فروشگاه */}

@@ -107,7 +107,7 @@ function SpecList({ specRows, setSpecRows }: SpecListProps) {
         type="button"
         onClick={addRowHandler}
         disabled={specRows.length >= 10}
-        className="mt-2 py-2.5 px-4 border-2 border-dashed border-sky-200 dark:border-gray-700 text-sky-600 dark:text-sky-500 rounded-xl dark:bg-gray-800 hover:bg-sky-50 dark:hover:bg-gray-700/50 transition-all text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        className="mt-2 py-2 px-4 border-2 border-dashed border-sky-200 dark:border-sky-500 dark:text-sky-500 text-sky-600 rounded-xl dark:bg-gray-800 hover:bg-sky-50 dark:hover:bg-gray-800/70 transition-all text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
         + افزودن مشخصه جدید
       </button>

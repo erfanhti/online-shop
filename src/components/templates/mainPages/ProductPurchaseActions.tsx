@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { useState, useTransition } from "react";
@@ -7,8 +6,24 @@ import Link from "next/link";
 import AddToCartButton from "@/components/modules/mainPage/AddToCartButton";
 import { deleteCartItem } from "@/actions/cartActions";
 import { e2p } from "@/utils/replaceNumbers";
+import type { IProduct } from "@/models/Product";
 
-export default function ProductPurchaseActions({ product, initialInCart }) {
+interface HomeProduct extends Omit<IProduct, "category"> {
+  category: {
+    _id: string;
+    name: string;
+  };
+}
+
+interface ProductPurchaseActionsProps {
+  product: HomeProduct;
+  initialInCart: boolean;
+}
+
+export default function ProductPurchaseActions({
+  product,
+  initialInCart,
+}: ProductPurchaseActionsProps) {
   const [isInCart, setIsInCart] = useState(initialInCart);
   const [isCartPending, startCartTransition] = useTransition();
 

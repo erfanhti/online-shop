@@ -1,22 +1,53 @@
-//@ts-nocheck
-
 "use client";
 
 import { useActionState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { X, Save } from "lucide-react";
-import { addAddress, updateAddress } from "@/actions/profileActions";
+import {
+  addAddress,
+  AddressActionState,
+  updateAddress,
+} from "@/actions/profileActions";
+import type { IAddress } from "@/models/User";
 
-export default function AddressFormModal({ mode, address, onClose }) {
+interface AddressFormModalProps {
+  mode: "add" | "edit";
+  address: IAddress | null;
+  onClose: () => void;
+}
+
+interface FormFieldProps {
+  label: string;
+  name: string;
+  defaultValue?: string;
+  error?: string;
+  disabled?: boolean;
+  as?: "input" | "textarea";
+}
+
+const initialState: AddressActionState = {
+  success: false,
+  message: "",
+  errors: {},
+};
+
+export default function AddressFormModal({
+  mode,
+  address,
+  onClose,
+}: AddressFormModalProps) {
   const action = mode === "edit" ? updateAddress : addAddress;
 
-  const [state, formAction, isPending] = useActionState(action, null);
+  const [state, formAction, isPending] = useActionState<
+    AddressActionState,
+    FormData
+  >(action, initialState);
 
   useEffect(() => {
-    if (state?.success) {
+    if (state.success === true && state.message) {
       toast.success(state.message);
       onClose();
-    } else if (state?.success === false && !state?.errors) {
+    } else if (state.success === false && state.message) {
       toast.error(state.message);
     }
   }, [state]);

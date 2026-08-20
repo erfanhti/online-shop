@@ -6,6 +6,7 @@ interface ICartItem<TProduct = mongoose.Types.ObjectId> {
 }
 
 interface ICart<TProduct = mongoose.Types.ObjectId> {
+  _id: string;
   userId: mongoose.Types.ObjectId;
   items: ICartItem<TProduct>[];
   createdAt?: Date;

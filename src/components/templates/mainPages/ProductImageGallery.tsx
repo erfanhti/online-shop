@@ -1,27 +1,44 @@
-//@ts-nocheck
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import React, { useState } from "react";
 import { ChevronRight, ChevronLeft, ZoomIn, ImageIcon } from "lucide-react";
 import { e2p } from "@/utils/replaceNumbers";
 
-export default function ProductImageGallery({ images, productName, discount }) {
-  const validImages = images?.filter((img) => img?.url) || [];
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isZoomed, setIsZoomed] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+interface IImages {
+  url: string;
+  id: string;
+}
 
-  const handleMouseMove = (e) => {
+interface ProductImageGalleryProps {
+  images: IImages[];
+  productName: string;
+  discount: number;
+}
+
+export default function ProductImageGallery({
+  images,
+  productName,
+  discount,
+}: ProductImageGalleryProps) {
+  const validImages = images?.filter((img) => img?.url) || [];
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [isZoomed, setIsZoomed] = useState<boolean>(false);
+  const [mousePos, setMousePos] = useState<{
+    x: number;
+    y: number;
+  }>({ x: 50, y: 50 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>): void => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     setMousePos({ x, y });
   };
 
-  const prev = () =>
+  const prev = (): void =>
     setActiveIndex((i) => (i === 0 ? validImages.length - 1 : i - 1));
-  const next = () =>
+  const next = (): void =>
     setActiveIndex((i) => (i === validImages.length - 1 ? 0 : i + 1));
 
   const hasImages = validImages.length > 0;

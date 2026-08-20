@@ -1,29 +1,23 @@
 "use client";
 
-import type { IProduct } from "@/models/Product";
-
-export type RecentlyViewedProduct = Pick<
-  IProduct,
-  | "_id"
-  | "name"
-  | "images"
-  | "price"
-  | "finalPrice"
-  | "discount"
-  | "stock"
-  | "rating"
-  | "numReviews"
-> & {
-  viewedAt: number;
-};
+export interface RecentlyViewedProduct {
+  _id: string;
+  name: string;
+  images: { url: string; id: string }[];
+  price: number;
+  finalPrice?: number;
+  discount: number;
+  stock: number;
+  rating?: number;
+  numReviews?: number;
+  viewedAt?: number;
+}
 
 const STORAGE_KEY = "recently_viewed_products";
 const MAX_ITEMS = 10;
 
 // ثبت یک محصول در لیست بازدیدشده‌ها (فراخوانی از صفحه جزئیات محصول)
-export function addRecentlyViewed(
-  product: Omit<RecentlyViewedProduct, "viewedAt">,
-) {
+export function addRecentlyViewed(product: RecentlyViewedProduct) {
   if (typeof window === "undefined" || !product?._id) return;
 
   try {

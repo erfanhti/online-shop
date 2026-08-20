@@ -8,8 +8,14 @@ import { e2p } from "@/utils/replaceNumbers";
 import DeleteButton from "@/components/elements/DeleteButton";
 import { usePathname, useRouter } from "next/navigation";
 import ConfirmModal from "@/components/modules/modals/ConfirmModal";
+import type { IAddress } from "@/models/User";
 
-export default function AddressCard({ address, onEdit }) {
+interface AddressCardProps {
+  address: IAddress;
+  onEdit: () => void;
+}
+
+export default function AddressCard({ address, onEdit }: AddressCardProps) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const pathname = usePathname();

@@ -1,32 +1,56 @@
-//@ts-nocheck
 "use client";
 
-import { addCategory } from "@/actions/categoryActions";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import toast from "react-hot-toast";
 import InputError from "@/components/elements/InputError";
 import ConfirmModal from "@/components/modules/modals/ConfirmModal";
-import { e2p } from "@/utils/replaceNumbers";
-import toast from "react-hot-toast";
 import Pagination from "@/components/modules/Pagination";
-import DeleteButton from "@/components/elements/DeleteButton";
-import { SquarePen } from "lucide-react";
 import EditCategoryModal from "@/components/modules/modals/EditCategoryModal";
+import DeleteButton from "@/components/elements/DeleteButton";
 
-function CategoryPage({ categoryList, currentPage, totalPages }) {
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useActionState, useEffect } from "react";
+import { e2p } from "@/utils/replaceNumbers";
+import { SquarePen } from "lucide-react";
+import type { ICategory } from "@/models/Category";
+import {
+  addCategory,
+  type CategoryActionState,
+} from "@/actions/categoryActions";
+
+interface CategoryPageProps {
+  categoryList: ICategory[];
+  currentPage: number;
+  totalPages: number;
+}
+
+const initialState: CategoryActionState = {
+  success: false,
+  message: "",
+  errors: {},
+  existCategory: false,
+};
+
+function CategoryPage({
+  categoryList,
+  currentPage,
+  totalPages,
+}: CategoryPageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [state, formAction, isPending] = useActionState(addCategory, {});
+  const [state, formAction, isPending] = useActionState<
+    CategoryActionState,
+    FormData
+  >(addCategory, initialState);
 
   useEffect(() => {
-    if (state.success === true) {
+    if (state.success === true && state.message) {
       toast.success(state.message, { duration: 2000 });
-    } else if (state.success === false || state.errors)
+    } else if (state.success === false && state.message)
       toast.error(state.message, { duration: 2000 });
   }, [state]);
 
-  const deleteCategoryHandler = (id) => {
+  const deleteCategoryHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("deleteId", id);
     router.replace(`${pathname}?${params.toString()}`, {
@@ -34,7 +58,7 @@ function CategoryPage({ categoryList, currentPage, totalPages }) {
     });
   };
 
-  const editCategoryHandler = (id) => {
+  const editCategoryHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("categoryId", id);
     router.replace(`${pathname}?${params.toString()}`, {

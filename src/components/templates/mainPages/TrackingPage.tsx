@@ -1,16 +1,27 @@
-//@ts-nocheck
 "use client";
 
 import { useActionState } from "react";
 import { Search, PackageSearch } from "lucide-react";
-import { trackOrder } from "@/actions/orderActions";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import OrderTimeline from "@/components/modules/mainPage/OrderTimeline";
 import Link from "next/link";
 import PaymentStatusBadge from "@/components/modules/mainPage/PaymentStatusBadge";
+import {
+  trackOrder,
+  type TrackOrderSuccess,
+  type TrackOrderResult,
+} from "@/actions/orderActions";
+
+const initialState: TrackOrderResult = {
+  success: false,
+  message: "",
+};
 
 export default function TrackingPage() {
-  const [state, formAction, isPending] = useActionState(trackOrder, null);
+  const [state, formAction, isPending] = useActionState<
+    TrackOrderResult,
+    FormData
+  >(trackOrder, initialState);
 
   return (
     <div className="min-h-full flex flex-col items-center px-4 my-10 max-lg:my-6">
@@ -43,7 +54,7 @@ export default function TrackingPage() {
               type="text"
               name="orderNumber"
               placeholder="مثلاً: ORD-1234567890-ABCDEFG"
-              defaultValue={state?.order?.orderNumber || ""}
+              defaultValue={state.success ? state.order.orderNumber : ""}
               className="w-full pr-11! py-3 rounded-xl outline-none focus:ring-1 focus:ring-sky-500 transition-all text-sm dark:bg-gray-700! dark:text-gray-200!"
             />
           </div>
@@ -111,7 +122,7 @@ const STATUS_MAP = {
   },
 };
 
-function OrderResult({ order }) {
+function OrderResult({ order }: { order: TrackOrderSuccess["order"] }) {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 overflow-hidden animate-in fade-in zoom-in-95 duration-300">
       {/* هدر نتیجه */}
@@ -162,7 +173,10 @@ function OrderResult({ order }) {
               className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700 last:border-0"
             >
               <div>
-                <Link href={`/product/${product.productId}`} className="text-sm font-medium text-sky-600">
+                <Link
+                  href={`/product/${product.productId}`}
+                  className="text-sm font-medium text-sky-600"
+                >
                   {product.name}
                 </Link>
                 <p className="text-xs text-gray-400">

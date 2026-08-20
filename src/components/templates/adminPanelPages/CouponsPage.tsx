@@ -1,7 +1,6 @@
-//@ts-nocheck
 "use client";
 
-import { createCoupon } from "@/actions/couponActions";
+import { type CouponActionState, createCoupon } from "@/actions/couponActions";
 import { useActionState, useEffect, useState } from "react";
 import { e2p, p2e } from "@/utils/replaceNumbers";
 import toast from "react-hot-toast";
@@ -16,24 +15,40 @@ import persian_fa from "react-date-object/locales/persian_fa";
 import transition from "react-element-popper/animations/transition";
 import EditCouponModal from "@/components/modules/modals/EditCouponModal";
 import { SquarePen } from "lucide-react";
+import type { ICoupon } from "@/models/Coupon";
 
-export default function CouponsPage({ coupons: initialCoupons }) {
+interface CouponsPageProps {
+  coupons: ICoupon[];
+}
+
+const initialState: CouponActionState = {
+  success: false,
+  message: "",
+  errors: {},
+};
+
+export default function CouponsPage({
+  coupons: initialCoupons,
+}: CouponsPageProps) {
   const [date, setDate] = useState("");
-  const [state, formAction, isPending] = useActionState(createCoupon, {});
+  const [state, formAction, isPending] = useActionState<
+    CouponActionState,
+    FormData
+  >(createCoupon, initialState);
+
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (state.success === true) {
+    if (state.success === true && state.message) {
       toast.success(state.message, { duration: 2000 });
-    } else if (state.success === false || state.errors) {
-      if (!state.existCoupon)
-        toast.error(state.message || "خطایی رخ داد", { duration: 2000 });
+    } else if (state.success === false && state.message) {
+      toast.error(state.message, { duration: 2000 });
     }
   }, [state]);
 
-  const deleteCouponHandler = (id) => {
+  const deleteCouponHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("deleteId", id);
     router.replace(`${pathname}?${params.toString()}`, {
@@ -41,7 +56,7 @@ export default function CouponsPage({ coupons: initialCoupons }) {
     });
   };
 
-  const editCouponHandler = (id) => {
+  const editCouponHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
     params.set("couponId", id);
     router.replace(`${pathname}?${params.toString()}`, {
@@ -49,9 +64,11 @@ export default function CouponsPage({ coupons: initialCoupons }) {
     });
   };
 
-  const isExpired = (c) => c.expiresAt && new Date(c.expiresAt) < new Date();
-  const isExhausted = (c) => c.maxUse && c.used >= c.maxUse;
-  const isValid = (c) => c.isActive && !isExpired(c) && !isExhausted(c);
+  const isExpired = (c: ICoupon) =>
+    c.expiresAt && new Date(c.expiresAt) < new Date();
+  const isExhausted = (c: ICoupon) => c.maxUse && c.used >= c.maxUse;
+  const isValid = (c: ICoupon) =>
+    c.isActive && !isExpired(c) && !isExhausted(c);
 
   return (
     <div className="flex flex-col lg:flex-row gap-8 bg-gray-50 dark:bg-gray-700">
@@ -117,7 +134,9 @@ export default function CouponsPage({ coupons: initialCoupons }) {
                 containerClassName="w-full"
                 animations={[transition()]}
                 onChange={(date) => {
-                  setDate(p2e(date?.convert(gregorian).format("MM/DD/YYYY")));
+                  setDate(
+                    p2e(date?.convert(gregorian).format("MM/DD/YYYY")) ?? "",
+                  );
                 }}
               />
               <input type="hidden" name="expiresAt" value={date} />

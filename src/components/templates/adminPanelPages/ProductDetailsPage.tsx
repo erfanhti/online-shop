@@ -1,10 +1,13 @@
-//@ts-nocheck
-
+import type { IProduct } from "@/models/Product";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import Image from "next/image";
 import Link from "next/link";
 
-function ProductDetailsPage({ product }) {
+interface ProductDetailsPageProps {
+  product: IProduct;
+}
+
+function ProductDetailsPage({ product }: ProductDetailsPageProps) {
   if (!product) {
     return (
       <div className="flex justify-center items-center h-64 font-vazir">
@@ -29,10 +32,6 @@ function ProductDetailsPage({ product }) {
     salesHistory,
     _id,
   } = product;
-
-  // تصویر ثابت برای پنل ادمین
-  const placeholderImage =
-    "https://via.placeholder.com/300x300.png?text=Product+Image";
 
   return (
     <div className="bg-gray-50 dark:bg-gray-700 min-h-screen dir-rtl text-right font-vazir">

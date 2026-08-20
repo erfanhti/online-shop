@@ -1,7 +1,7 @@
 "use server";
 
 import connectDB from "@/utils/connectDB";
-import User_Shop, { IAddress } from "@/models/User";
+import User_Shop from "@/models/User";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { hashPassword, comparePassword } from "@/utils/authPassword";
@@ -20,23 +20,23 @@ type AddressFormErrors = z.inferFlattenedErrors<
   typeof addressSchema
 >["fieldErrors"];
 
-interface ProfileActionState {
-  success?: boolean;
-  message?: string;
+export interface ProfileActionState {
+  success: boolean;
+  message: string;
   errors?: ProfileFormErrors;
   updatedName?: string;
   updatedEmail?: string;
 }
 
-interface PasswordActionState {
-  success?: boolean;
-  message?: string;
+export interface PasswordActionState {
+  success: boolean;
+  message: string;
   errors?: PasswordFormErrors;
 }
 
-interface AddressActionState {
-  success?: boolean;
-  message?: string;
+export interface AddressActionState {
+  success: boolean;
+  message: string;
   errors?: AddressFormErrors;
 }
 

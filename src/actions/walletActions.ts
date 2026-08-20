@@ -25,7 +25,7 @@ type AdminWalletFormErrors = z.inferFlattenedErrors<
   typeof adminWalletSchema
 >["fieldErrors"];
 
-interface WalletChargeActionState {
+export interface WalletChargeActionState {
   success: boolean;
   message?: string;
   errors?: WalletChargeFormErrors;

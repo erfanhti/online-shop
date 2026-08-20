@@ -7,21 +7,14 @@ import { Loader2, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import type { IShippingMethod } from "@/models/ShippingMethod";
 import {
   type ShippingMethodActionState,
   editShippingMethod,
 } from "@/actions/ShippingMethodActions";
 
-interface ShippingMethod {
-  _id: string;
-  value: string;
-  label: string;
-  price: number;
-  time: string;
-}
-
 interface EditShippingMethodModalProps {
-  methods: ShippingMethod[];
+  methods: IShippingMethod[];
 }
 
 const initialState: ShippingMethodActionState = { success: false, message: "" };

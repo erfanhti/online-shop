@@ -19,16 +19,17 @@ const AUTOPLAY_INTERVAL = 5000;
 interface HeroSlide {
   _id: string;
   name: string;
-  images?: {
+  images: {
+    id: string;
     url: string;
   }[];
-  finalPrice: number;
+  finalPrice?: number;
   price: number;
   discount: number;
 }
 
 interface HeroBannerProps {
-  slides?: HeroSlide[];
+  slides: HeroSlide[];
 }
 
 function HeroBanner({ slides = [] }: HeroBannerProps) {

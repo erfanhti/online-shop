@@ -10,14 +10,10 @@ import {
   type CategoryActionState,
   editCategory,
 } from "@/actions/categoryActions";
-
-interface Category {
-  _id: string;
-  name: string;
-}
+import type { ICategory } from "@/models/Category";
 
 interface EditCategoryModalProps {
-  categoryList: Category[];
+  categoryList: ICategory[];
 }
 
 const initialState: CategoryActionState = { success: false, message: "" };

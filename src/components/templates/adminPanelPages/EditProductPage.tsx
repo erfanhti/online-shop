@@ -1,24 +1,49 @@
-//@ts-nocheck
 "use client";
 import { useActionState, useEffect, useState } from "react";
-import { e2p, randomNumber } from "@/utils/replaceNumbers";
 import InputList from "@/components/modules/adminPanel/InputList";
 import InputText from "@/components/modules/adminPanel/InputText";
 import SpecList from "@/components/modules/adminPanel/SpecList";
 import InputError from "@/components/elements/InputError";
-import { editProduct } from "@/actions/productActions";
+import { editProduct, type ProductActionState } from "@/actions/productActions";
 import toast from "react-hot-toast";
+import { v4 as uuidv4 } from "uuid";
 import { useRouter } from "next/navigation";
+import type { ICategory } from "@/models/Category";
+import type { IProduct } from "@/models/Product";
 
-function EditProductPage({ product, categoryList }) {
-  const [state, formAction, isPending] = useActionState(editProduct, {});
+interface EditProductPageProps {
+  product: IProduct;
+  categoryList: ICategory[];
+}
+
+interface SpecRow {
+  id: string;
+  key: string;
+  value: string;
+}
+interface ImageLink {
+  id: string;
+  url: string;
+}
+
+const initialState: ProductActionState = {
+  success: false,
+  message: "",
+  errors: {},
+};
+
+function EditProductPage({ product, categoryList }: EditProductPageProps) {
+  const [state, formAction, isPending] = useActionState<
+    ProductActionState,
+    FormData
+  >(editProduct, initialState);
   const router = useRouter();
 
-  const [specRows, setSpecRows] = useState([
-    { id: randomNumber(), key: "", value: "" },
+  const [specRows, setSpecRows] = useState<SpecRow[]>([
+    { id: uuidv4(), key: "", value: "" },
   ]);
-  const [imageLinks, setImageLinks] = useState([
-    { id: randomNumber(), url: "" },
+  const [imageLinks, setImageLinks] = useState<ImageLink[]>([
+    { id: uuidv4(), url: "" },
   ]);
 
   useEffect(() => {
@@ -27,11 +52,11 @@ function EditProductPage({ product, categoryList }) {
   }, [product.images, product.specs]);
 
   useEffect(() => {
-    if (state.success === true) {
+    if (state?.success === true && state?.message) {
       toast.success(state.message, { duration: 1500 });
       const timer = setTimeout(() => router.push("/panel/products"), 1600);
       return () => clearTimeout(timer);
-    } else if (state.success === false || state.errors)
+    } else if (state.success === false && state?.message)
       toast.error(state.message, { duration: 2000 });
   }, [state]);
 
@@ -75,7 +100,7 @@ function EditProductPage({ product, categoryList }) {
                   categoryList={categoryList}
                   label="دسته بندی"
                   id="category"
-                  defaultValue={product.category}
+                  defaultValue={product.category.toString()}
                 />
 
                 <InputError error={state?.errors?.category} />
@@ -154,7 +179,7 @@ function EditProductPage({ product, categoryList }) {
                   name="isActive"
                   label="وضعیت نمایش"
                   id="isActive"
-                  defaultValue={product.isActive}
+                  defaultValue={product.isActive.toString()}
                 />
                 <InputError error={state?.errors?.isActive} />
               </div>
@@ -169,7 +194,7 @@ function EditProductPage({ product, categoryList }) {
               <InputList
                 imageLinks={imageLinks}
                 setImageLinks={setImageLinks}
-                defaultValue={product.images}
+                // defaultValue={product.images}
               />
               <InputError error={state?.errors?.images} />
             </div>
@@ -177,7 +202,7 @@ function EditProductPage({ product, categoryList }) {
               <SpecList
                 specRows={specRows}
                 setSpecRows={setSpecRows}
-                defaultValue={product.specs}
+                // defaultValue={product.specs}
               />
               <InputError error={state?.errors?.specs} />
             </div>

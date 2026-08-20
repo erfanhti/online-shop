@@ -1,98 +1,96 @@
-//@ts-nocheck
 "use client";
 
-import { updateOrderStatus } from "@/actions/orderActions";
+import { ArrowLeft } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { e2p, sp } from "@/utils/replaceNumbers";
-import OrderTimeline from "@/components/modules/mainPage/OrderTimeline";
-import OrderStatusStepper from "@/components/modules/adminPanel/OrderStatusStepper";
-import { useTransition, useState } from "react";
-import toast from "react-hot-toast";
-import Link from "next/link";
-import { ArrowLeft, ChevronDown } from "lucide-react";
-import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
 import { mapValueToLabel } from "@/utils/mapValueToLabel";
+import Link from "next/link";
+import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
+import OrderStatusStepper from "@/components/modules/adminPanel/OrderStatusStepper";
 
-const STATUS_MAP = {
-  pending: {
-    label: "در انتظار تایید",
-    color:
-      "bg-yellow-100! text-yellow-700! dark:bg-yellow-900/80! dark:text-yellow-200!",
-  },
-  confirmed: {
-    label: "تایید شده",
-    color:
-      "bg-blue-100! text-blue-700! dark:bg-blue-900/80! dark:text-blue-200!",
-  },
-  processing: {
-    label: "در حال پردازش",
-    color:
-      "bg-purple-100! text-purple-700! dark:bg-purple-900/80! dark:text-purple-200!",
-  },
-  shipped: {
-    label: "ارسال شده",
-    color: "bg-sky-100! text-sky-700! dark:bg-sky-900/80! dark:text-sky-200!",
-  },
-  delivered: {
-    label: "تحویل داده شده",
-    color:
-      "bg-green-100! text-green-700! dark:bg-green-900/80! dark:text-green-200!",
-  },
-  cancelled: {
-    label: "لغو شده",
-    color: "bg-red-100! text-red-700! dark:bg-red-900/80! dark:text-red-200!",
-  },
+import type { IOrder } from "@/models/Order";
+
+// ─────────────────────────────────────────────
+// Types
+// ─────────────────────────────────────────────
+
+interface PopulatedUser {
+  _id: string;
+  name: string;
+  email: string;
+}
+
+type OrderDetail = Omit<IOrder, "userId"> & {
+  _id: string;
+  userId: PopulatedUser;
 };
 
-const PAYMENT_STATUS_MAP = {
+interface OrderDetailPageProps {
+  order: OrderDetail;
+}
+
+interface StatusConfig {
+  label: string;
+  color: string;
+}
+
+type PaymentStatus = IOrder["paymentStatus"];
+type PaymentStatusMap = Record<PaymentStatus, StatusConfig>;
+
+// ─────────────────────────────────────────────
+// Maps
+// ─────────────────────────────────────────────
+
+const PAYMENT_STATUS_MAP: PaymentStatusMap = {
   pending: {
     label: "در انتظار پرداخت",
     color:
       "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300",
   },
+
   verifying: {
-    label: "ط¯ط± ط­ط§ظ„ ط¨ط±ط±ط³غŒ ظ¾ط±ط¯ط§ط®طھ",
-    color:
-      "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+    label: "در حال تایید شدن",
+    color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
   },
+
   paid: {
     label: "پرداخت شده",
     color:
       "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
   },
+
   failed: {
     label: "ناموفق",
     color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
   },
+
   refunded: {
     label: "عودت به کیف پول کاربر",
     color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
   },
+
   needs_review: {
-    label: "ظ†غŒط§ط²ظ…ظ†ط¯ ط¨ط±ط±ط³غŒ",
+    label: "نیاز به بررسی",
     color:
       "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
   },
 };
 
-export default function OrderDetailPage({ order }) {
-  console.log(order);
+// ─────────────────────────────────────────────
+// Component
+// ─────────────────────────────────────────────
 
-  const [isPending, startTransition] = useTransition();
+export default function OrderDetailPage({ order }: OrderDetailPageProps) {
   const [showCancelModal, setShowCancelModal] = useState(false);
 
   const isCancelled = order.status === "cancelled";
 
-  const handleStatusChange = (status) => {
-    if (isCancelled) return;
-    startTransition(async () => {
-      const result = await updateOrderStatus(order._id, status);
-      if (result.success) toast.success(result.message, { duration: 2000 });
-      else toast.error(result.message, { duration: 2000 });
-    });
-  };
+  const canCancel =
+    !isCancelled &&
+    ["pending", "confirmed", "processing"].includes(order.status);
 
   return (
-    <div className="flex flex-col gap-6 bg-gray-50 dark:bg-gray-700 min-h-screen">
+    <div className="flex min-h-screen flex-col gap-6 bg-gray-50 dark:bg-gray-700">
       {/* Cancel Modal */}
       {showCancelModal && (
         <CancelOrderModal
@@ -100,40 +98,37 @@ export default function OrderDetailPage({ order }) {
           orderNumber={order.orderNumber}
           onClose={() => setShowCancelModal(false)}
           onSuccess={() => setShowCancelModal(false)}
-          accessLevel={"ADMIN"}
+          accessLevel="ADMIN"
         />
       )}
 
       {/* Header */}
-      <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg">
-        <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6 shadow-lg dark:border-gray-800 dark:bg-gray-800">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-gray-800 dark:text-gray-300 flex items-center gap-2">
-              <span className="w-2 h-7 bg-sky-500 rounded-full"></span>
+            <h2 className="flex items-center gap-2 text-lg font-bold text-gray-800 dark:text-gray-300">
+              <span className="h-7 w-2 rounded-full bg-sky-500" />
               جزئیات سفارش
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-mono">
+
+            <p className="mt-1 font-mono text-xs text-gray-500 dark:text-gray-400">
               {order.orderNumber}
             </p>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex flex-wrap items-center gap-3">
             <button
+              type="button"
               onClick={() => setShowCancelModal(true)}
-              disabled={
-                isCancelled ||
-                (order.status !== "pending" &&
-                  order.status !== "confirmed" &&
-                  order.status !== "processing")
-              }
-              className="text-sm px-4 py-3 rounded-2xl transition active:scale-95 font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 enabled:hover:bg-red-600 enabled:hover:text-white dark:enabled:hover:bg-red-700 shadow-md disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+              disabled={!canCancel}
+              className="cursor-pointer rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600 shadow-md transition active:scale-95 enabled:hover:bg-red-600 enabled:hover:text-white disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-900/20 dark:text-red-400 dark:enabled:hover:bg-red-700"
             >
               لغو سفارش
             </button>
 
             <Link
               href="/panel/orders"
-              className="flex gap-2 text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-sky-600 dark:text-sky-400 dark:bg-gray-700 hover:text-white hover:bg-sky-600 shadow-md dark:shadow-none"
+              className="flex cursor-pointer gap-2 rounded-2xl px-4 py-3 text-sm text-sky-600 shadow-md transition active:scale-95 hover:bg-sky-600 hover:text-white dark:bg-gray-700 dark:text-sky-400 dark:shadow-none"
             >
               بازگشت
               <ArrowLeft size={18} />
@@ -142,12 +137,13 @@ export default function OrderDetailPage({ order }) {
         </div>
       </div>
 
-      {/* Status select */}
-      <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg">
-        <h3 className="font-bold text-gray-800 dark:text-gray-300 flex items-center gap-2 mb-5">
-          <span className="w-2 h-5 bg-sky-500 rounded-full"></span>
+      {/* Status */}
+      <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6 shadow-lg dark:border-gray-800 dark:bg-gray-800">
+        <h3 className="mb-5 flex items-center gap-2 font-bold text-gray-800 dark:text-gray-300">
+          <span className="h-5 w-2 rounded-full bg-sky-500" />
           تغییر وضعیت سفارش
         </h3>
+
         <OrderStatusStepper
           orderId={order._id}
           status={order.status}
@@ -156,37 +152,41 @@ export default function OrderDetailPage({ order }) {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Products */}
-        <div className="lg:col-span-2 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg overflow-hidden">
-          <div className="p-5 border-b border-gray-100 dark:border-gray-700">
-            <h3 className="font-bold text-gray-800 dark:text-gray-300 flex items-center gap-2">
-              <span className="w-2 h-5 bg-sky-500 rounded-full"></span>
+        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-lg lg:col-span-2 dark:border-gray-800 dark:bg-gray-800">
+          <div className="border-b border-gray-100 p-5 dark:border-gray-700">
+            <h3 className="flex items-center gap-2 font-bold text-gray-800 dark:text-gray-300">
+              <span className="h-5 w-2 rounded-full bg-sky-500" />
               محصولات سفارش
             </h3>
           </div>
+
           <div className="divide-y divide-gray-100 dark:divide-gray-700">
             {order.products.map((item, index) => (
               <div
-                key={index}
-                className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/70 transition-colors"
+                key={item.productId.toString()}
+                className="flex items-center justify-between p-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/70"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-sky-50 dark:bg-gray-700 text-sky-600 dark:text-gray-300 rounded-lg flex items-center justify-center font-bold text-sm">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sm font-bold text-sky-600 dark:bg-gray-700 dark:text-gray-300">
                     {e2p(index + 1)}
                   </div>
+
                   <div>
                     <Link
-                      href={`/panel/products/${item.productId}`}
+                      href={`/panel/products/${item.productId.toString()}`}
                       className="font-medium text-sky-600"
                     >
                       {item.name}
                     </Link>
-                    <p className="text-xs text-gray-400 mt-0.5">
+
+                    <p className="mt-0.5 text-xs text-gray-400">
                       {e2p(item.quantity)} عدد × {sp(item.price)} تومان
                     </p>
                   </div>
                 </div>
+
                 <span className="font-bold text-gray-700 dark:text-gray-300">
                   {sp(item.price * item.quantity)} تومان
                 </span>
@@ -194,76 +194,68 @@ export default function OrderDetailPage({ order }) {
             ))}
           </div>
 
-          {/* Financial summary */}
-          <div className="p-5 border-t border-gray-100 dark:border-gray-700 space-y-2">
+          {/* Financial Summary */}
+          <div className="space-y-2 border-t border-gray-100 p-5 dark:border-gray-700">
             <Row label="جمع محصولات" value={`${sp(order.subtotal)} تومان`} />
+
             {order.discountAmount > 0 && (
               <Row
-                label={`تخفیف (${order.couponCode})`}
+                label={`تخفیف (${order.couponCode ?? "-"})`}
                 value={`- ${sp(order.discountAmount)} تومان`}
                 color="text-green-600"
               />
             )}
+
             <Row
               label="هزینه ارسال"
               value={`${sp(order.shippingCost)} تومان`}
             />
-            <div className="flex justify-between pt-2 border-t border-gray-100 dark:border-gray-700 font-bold text-gray-800 dark:text-gray-200">
+
+            <div className="flex justify-between border-t border-gray-100 pt-2 font-bold text-gray-800 dark:border-gray-700 dark:text-gray-200">
               <span>مبلغ نهایی</span>
+
               <span className="text-green-600">
                 {sp(order.totalPrice)} تومان
               </span>
             </div>
           </div>
 
-          {/* Admin notes (cancel reason) */}
+          {/* Cancel Information */}
           {order.cancelReason && isCancelled && (
-            <div className="mx-5 mb-5 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-xl">
-              <div className="flex items-baseline gap-1.5">
-                <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
-                  دلیل لغو :
-                </p>
-                <p className="text-sm text-red-700 dark:text-red-300">
-                  {mapValueToLabel(order.cancelReason)}
-                </p>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
-                  توضیحات :
-                </p>
-                <p className="text-sm text-red-700 dark:text-red-300">
-                  {order.cancelDescription}
-                </p>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-1">
-                  لغو کننده :
-                </p>
-                <p className="text-sm text-red-700 dark:text-red-300">
-                  {mapValueToLabel(order.whoCancelled)}
-                </p>
-              </div>
+            <div className="mx-5 mb-5 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-800/40 dark:bg-red-900/20">
+              <InfoRow
+                label="دلیل لغو"
+                value={mapValueToLabel(order.cancelReason)}
+              />
+
+              <InfoRow label="توضیحات" value={order.cancelDescription} />
+
+              <InfoRow label="لغو کننده" value={order.whoCancelled} />
             </div>
           )}
         </div>
 
-        {/* Sidebar info */}
+        {/* Sidebar */}
         <div className="flex flex-col gap-6">
+          {/* Buyer */}
           <InfoCard title="اطلاعات خریدار">
             <InfoRow label="نام" value={order.userId.name} />
-            <InfoRow
-              label="تلفن"
-              value={e2p(order.shippingAddress.phoneNumber)}
-            />
+
+            <InfoRow label="تلفن" value={order.shippingAddress.phoneNumber} />
+
             <InfoRow label="ایمیل" value={order.userId.email} />
           </InfoCard>
 
+          {/* Address */}
           <InfoCard title="آدرس تحویل">
             <InfoRow label="شهر" value={order.shippingAddress.city} />
+
             <InfoRow label="آدرس" value={order.shippingAddress.fullAddress} />
+
             <InfoRow label="کد پستی" value={order.shippingAddress.postalCode} />
           </InfoCard>
 
+          {/* Order Details */}
           <InfoCard title="جزئیات سفارش">
             <InfoRow
               label="روش پرداخت"
@@ -274,35 +266,31 @@ export default function OrderDetailPage({ order }) {
               }
             />
 
-            {/* ✨ بخش جدید: وضعیت پرداخت ✨ */}
-            <div className="flex justify-between items-center text-sm">
+            <div className="flex items-center justify-between text-sm">
               <span className="text-gray-500 dark:text-gray-400">
                 وضعیت پرداخت
               </span>
+
               <span
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-                  PAYMENT_STATUS_MAP[order.paymentStatus]?.color ||
-                  "bg-gray-100 text-gray-700"
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                  PAYMENT_STATUS_MAP[order.paymentStatus].color
                 }`}
               >
-                {PAYMENT_STATUS_MAP[order.paymentStatus]?.label || "نامشخص"}
+                {PAYMENT_STATUS_MAP[order.paymentStatus].label}
               </span>
             </div>
 
-            <InfoRow
-              label="روش ارسال"
-              value={
-                {
-                  standard: "استاندارد",
-                  express: "سریع",
-                  overnight: "یک روزه",
-                }[order.shippingMethod]
-              }
-            />
+            <InfoRow label="روش ارسال" value={order.shippingMethod} />
+
             <InfoRow
               label="تاریخ ثبت"
-              value={e2p(new Date(order.createdAt).toLocaleString("fa-IR"))}
+              value={
+                order.createdAt
+                  ? new Date(order.createdAt).toLocaleString("fa-IR")
+                  : "-"
+              }
             />
+
             {order.notes && <InfoRow label="یادداشت" value={order.notes} />}
           </InfoCard>
         </div>
@@ -311,31 +299,63 @@ export default function OrderDetailPage({ order }) {
   );
 }
 
-// ─── Sub-components ──────────────────────────────────────────────────────────
-const Row = ({ label, value, color = "text-gray-600 dark:text-gray-400" }) => (
-  <div className={`flex justify-between text-sm ${color}`}>
-    <span>{label}</span>
-    <span>{value}</span>
-  </div>
-);
+// ─────────────────────────────────────────────
+// Sub Components
+// ─────────────────────────────────────────────
 
-const InfoCard = ({ title, children }) => (
-  <div className="bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg overflow-hidden">
-    <div className="p-4 border-b border-gray-100 dark:border-gray-700">
-      <h3 className="font-bold text-gray-800 dark:text-gray-300 flex items-center gap-2 text-sm">
-        <span className="w-2 h-5 bg-sky-500 rounded-full"></span>
-        {title}
-      </h3>
+interface RowProps {
+  label: string;
+  value: string;
+  color?: string;
+}
+
+function Row({
+  label,
+  value,
+  color = "text-gray-600 dark:text-gray-400",
+}: RowProps) {
+  return (
+    <div className={`flex justify-between text-sm ${color}`}>
+      <span>{label}</span>
+      <span>{value}</span>
     </div>
-    <div className="p-4 space-y-2">{children}</div>
-  </div>
-);
+  );
+}
 
-const InfoRow = ({ label, value }) => (
-  <div className="flex justify-between text-sm">
-    <span className="text-gray-500 dark:text-gray-400">{label}</span>
-    <span className="text-gray-700 dark:text-gray-300 font-medium text-left max-w-[60%] wrap-break-word">
-      {e2p(value)}
-    </span>
-  </div>
-);
+interface InfoCardProps {
+  title: string;
+  children: ReactNode;
+}
+
+function InfoCard({ title, children }: InfoCardProps) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-lg dark:border-gray-800 dark:bg-gray-800">
+      <div className="border-b border-gray-100 p-4 dark:border-gray-700">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-gray-800 dark:text-gray-300">
+          <span className="h-5 w-2 rounded-full bg-sky-500" />
+          {title}
+        </h3>
+      </div>
+
+      <div className="space-y-2 p-4">{children}</div>
+    </div>
+  );
+}
+
+interface InfoRowProps {
+  label: string;
+  value: string | number | null | undefined;
+}
+
+function InfoRow({ label, value }: InfoRowProps) {
+  return (
+    <div className="flex justify-between text-sm">
+      <span className="text-gray-500 dark:text-gray-400">{label}</span>
+
+      <span className="max-w-[60%] wrap-break-word text-left font-medium text-gray-700 dark:text-gray-300">
+        {e2p(String(value ?? "-"))}
+      </span>
+    </div>
+  );
+}
+

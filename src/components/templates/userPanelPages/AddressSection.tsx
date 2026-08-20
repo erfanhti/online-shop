@@ -1,14 +1,23 @@
-//@ts-nocheck
-
 "use client";
 
 import { useState } from "react";
 import { MapPin, Plus } from "lucide-react";
 import AddressCard from "./AddressCard";
 import AddressFormModal from "./AddressFormModal";
+import type { IAddress } from "@/models/User";
 
-export default function AddressSection({ addresses }) {
-  const [modalState, setModalState] = useState({
+interface AddressSectionProps {
+  addresses: IAddress[];
+}
+
+interface AddressModalState {
+  open: boolean;
+  mode: "add" | "edit";
+  address: IAddress | null;
+}
+
+export default function AddressSection({ addresses }: AddressSectionProps) {
+  const [modalState, setModalState] = useState<AddressModalState>({
     open: false,
     mode: "add",
     address: null,

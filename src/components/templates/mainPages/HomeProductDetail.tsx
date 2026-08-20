@@ -1,4 +1,3 @@
-//@ts-nocheck
 import Link from "next/link";
 import { Star, ChevronLeft } from "lucide-react";
 import { sp, e2p } from "@/utils/replaceNumbers";
@@ -10,6 +9,38 @@ import TabSectionsClient from "./TabSectionsClient";
 import ShareProductButton from "@/components/elements/ShareProductButton";
 import AddToWishlistButton from "@/components/modules/mainPage/AddToWishlistButton";
 import TrackProductView from "@/components/modules/mainPage/TrackProductView";
+import { IProduct } from "@/models/Product";
+import { IReview } from "@/models/Review";
+
+interface ProductReview extends Omit<IReview, "user"> {
+  user: {
+    _id: string;
+    name: string;
+  };
+}
+
+interface RelatedProduct extends Omit<IProduct, "category"> {
+  category: {
+    _id: string;
+    name: string;
+  };
+}
+
+interface HomeProduct extends Omit<IProduct, "category"> {
+  category: {
+    _id: string;
+    name: string;
+  };
+}
+
+interface HomeProductDetailProps {
+  product: HomeProduct;
+  initialInCart: boolean;
+  currentUserId?: string;
+  productReviews: ProductReview[];
+  initialIsFavorite: boolean;
+  relatedProducts: RelatedProduct[];
+}
 
 export default function HomeProductDetail({
   product,
@@ -18,7 +49,7 @@ export default function HomeProductDetail({
   productReviews,
   initialIsFavorite,
   relatedProducts,
-}) {
+}: HomeProductDetailProps) {
   const skuFormatted = product.sku
     ? `SKU-${String(product.sku).padStart(5, "0")}`
     : null;
@@ -68,7 +99,7 @@ export default function HomeProductDetail({
             userId={currentUserId}
             initialIsFavorite={initialIsFavorite}
           />
-          <ShareProductButton product={product} />
+          <ShareProductButton />
         </div>
       </div>
 
@@ -217,9 +248,7 @@ export default function HomeProductDetail({
           {/* Purchase Actions */}
           <ProductPurchaseActions
             product={product}
-            userId={currentUserId}
             initialInCart={initialInCart}
-            initialIsFavorite={initialIsFavorite}
           />
         </div>
       </div>

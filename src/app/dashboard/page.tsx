@@ -18,10 +18,17 @@ export default async function Dashboard() {
     }
 
     const [orders, wishlist, user] = await Promise.all([
-      Order.find({ userId: session.user.id }).sort({ createdAt: -1 }).lean(),
-      Wishlist.findOne({ userId: session.user.id }).lean(),
+      Order.find({ userId: session.user.id })
+        .select("orderNumber status totalPrice createdAt")
+        .sort({ createdAt: -1 })
+        .lean(),
+      Wishlist.findOne({ userId: session.user.id }).select("products").lean(),
       User_Shop.findById(session.user.id).select("name email createdAt").lean(),
     ]);
+
+    if (!user) {
+      throw new Error("کاربر یافت نشد");
+    }
 
     const favoritesCount = wishlist?.products?.length || 0;
 

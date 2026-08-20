@@ -13,17 +13,10 @@ import persian_fa from "react-date-object/locales/persian_fa";
 import transition from "react-element-popper/animations/transition";
 import { Loader2, X } from "lucide-react";
 import { type CouponActionState, editCoupon } from "@/actions/couponActions";
-
-interface Coupon {
-  _id: string;
-  name: string;
-  code: string;
-  percent: number;
-  maxUse: number | null;
-}
+import type { ICoupon } from "@/models/Coupon";
 
 interface EditCouponModalProps {
-  coupons: Coupon[];
+  coupons: ICoupon[];
 }
 
 const initialState: CouponActionState = { success: false, message: "" };

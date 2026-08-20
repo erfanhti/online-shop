@@ -1,12 +1,14 @@
 import mongoose, { Schema, model, models } from "mongoose";
 
 interface ISpec {
+  id: string;
   key: string;
   value: string;
 }
 
 interface IProductImage {
   url: string;
+  id: string;
 }
 
 interface ISalesHistory {

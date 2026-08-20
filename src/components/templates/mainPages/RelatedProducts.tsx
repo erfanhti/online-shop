@@ -1,10 +1,14 @@
-//@ts-nocheck
 import Link from "next/link";
 import { Star, ImageIcon } from "lucide-react";
 import { e2p } from "@/utils/replaceNumbers";
 import Image from "next/image";
+import type { IProduct } from "@/models/Product";
 
-export default function RelatedProducts({ products }) {
+interface RelatedProductsProps {
+  products: IProduct[];
+}
+
+export default function RelatedProducts({ products }: RelatedProductsProps) {
   if (!products || products.length === 0) return null;
 
   return (

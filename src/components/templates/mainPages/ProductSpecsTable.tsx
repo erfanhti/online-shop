@@ -1,10 +1,24 @@
-//@ts-nocheck
-
 import { e2p } from "@/utils/replaceNumbers";
+import type { IProduct } from "@/models/Product";
 
-export default function ProductSpecsTable({ specs, brand, category, sku }) {
+interface ProductSpecsTableProps {
+  specs: IProduct["specs"];
+  brand: IProduct["brand"];
+  category: {
+    _id: string;
+    name: string;
+  };
+  sku: IProduct["sku"];
+}
+
+export default function ProductSpecsTable({
+  specs,
+  brand,
+  category,
+  sku,
+}: ProductSpecsTableProps) {
   const systemSpecs = [
-    { key: "دسته‌بندی", value: category?.name || "-" },
+    { key: "دسته‌بندی", value: category.name || "-" },
     { key: "برند", value: brand || "-" },
     {
       key: "کد کالا (SKU)",
