@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import {
@@ -24,7 +23,7 @@ import {
   AXIS_TICK_STYLE,
 } from "./chartConstants";
 
-interface ProductsChartProps {
+export interface ProductsChartProps {
   data: {
     categoryStats: Array<{ name: string; value: number }>;
     topSellingProducts: Array<{
@@ -64,7 +63,7 @@ export default function ProductsChart({ data }: ProductsChartProps) {
                   type="number"
                   tick={AXIS_TICK_STYLE}
                   tickLine={false}
-                  tickFormatter={(v) => e2p(v)}
+                  tickFormatter={(v) => e2p(v) ?? ""}
                 />
                 <YAxis
                   dataKey="name"

@@ -1,9 +1,14 @@
-//@ts-nocheck
 export const dynamic = "force-dynamic";
+
+import type { ReactNode } from "react";
 
 import PanelAdminLayout from "@/components/layout/PanelLayout";
 
-async function PanelLayout({ children }) {
+interface PanelLayoutProps {
+  children: ReactNode;
+}
+
+async function PanelLayout({ children }: PanelLayoutProps) {
   return (
     <div>
       <PanelAdminLayout>{children}</PanelAdminLayout>

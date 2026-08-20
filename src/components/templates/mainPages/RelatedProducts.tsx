@@ -2,10 +2,18 @@ import Link from "next/link";
 import { Star, ImageIcon } from "lucide-react";
 import { e2p } from "@/utils/replaceNumbers";
 import Image from "next/image";
+
 import type { IProduct } from "@/models/Product";
 
+interface RelatedProduct extends Omit<IProduct, "category"> {
+  category: {
+    _id: string;
+    name: string;
+  };
+}
+
 interface RelatedProductsProps {
-  products: IProduct[];
+  products: RelatedProduct[];
 }
 
 export default function RelatedProducts({ products }: RelatedProductsProps) {

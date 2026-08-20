@@ -1,4 +1,3 @@
-//@ts-nocheck
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import connectDB from "@/utils/connectDB";
@@ -7,7 +6,7 @@ import WalletTransaction from "@/models/WalletTransaction";
 import ErrorPage from "@/components/templates/ErrorPage";
 import WalletPage from "@/components/templates/userPanelPages/WalletPage";
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 export default async function Wallet_Page() {
   try {

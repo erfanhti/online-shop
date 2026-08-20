@@ -1,9 +1,8 @@
-//@ts-nocheck
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 import { NextResponse } from "next/server";
 
-export async function GET(req) {
+export async function GET(req: Request) {
   try {
     await connectDB();
 

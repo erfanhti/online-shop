@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import { cleanupPendingOrders } from "@/actions/cleanupPendingOrders";
 import { getMethods } from "@/actions/ShippingMethodActions";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -11,7 +9,7 @@ import Wallet from "@/models/Wallet";
 import connectDB from "@/utils/connectDB";
 import { getServerSession } from "next-auth";
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 async function Checkout() {
   try {

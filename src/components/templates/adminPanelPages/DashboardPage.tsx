@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 
 import { useState, useTransition } from "react";
@@ -23,22 +22,62 @@ import PeriodSelector from "@/components/charts/PeriodSelector";
 
 // chart sections
 import OrdersChart from "@/components/charts/OrdersChart";
+import type { OrdersChartProps } from "@/components/charts/OrdersChart";
 import UsersChart from "@/components/charts/UsersChart";
+import type { UsersChartProps } from "@/components/charts/UsersChart";
 import ProductsChart from "@/components/charts/ProductsChart";
+import type { ProductsChartProps } from "@/components/charts/ProductsChart";
 
 // standalone UI blocks
 import StatCard from "@/components/modules/adminPanel/DashboardStatCard";
 import CouponsTable from "@/components/templates/adminPanelPages/CouponsTable";
+import type { SerializedCoupon } from "@/components/templates/adminPanelPages/CouponsTable";
+
+interface OverviewStats {
+  totalRevenue: number;
+  totalOrders: number;
+  totalUsers: number;
+  totalProducts: number;
+  totalCategories: number;
+  pendingOrders: number;
+  cancelledOrders: number;
+  growth: { revenue: number; orders: number; users: number };
+}
+
+type OrdersAnalyticsData = OrdersChartProps["data"];
+type UsersAnalyticsData = UsersChartProps["data"];
+type ProductsAnalyticsData = ProductsChartProps["data"];
+
+interface CouponsData {
+  coupons: SerializedCoupon[];
+  total: number;
+  totalPages: number;
+}
+
+interface DashboardPageProps {
+  overviewStats: OverviewStats;
+  initialOrdersData: OrdersAnalyticsData;
+  initialUsersData: UsersAnalyticsData;
+  initialProductsData: ProductsAnalyticsData;
+  initialCoupons: CouponsData;
+}
 
 // ─── hook: encapsulates period state + data fetch for one analytics section ──
-function useAnalyticsSection(initialData, fetchFn) {
+function useAnalyticsSection<T>(
+  initialData: T,
+  fetchFn: (
+    period?: string,
+    customStart?: string,
+    customEnd?: string,
+  ) => Promise<T>,
+) {
   const [period, setPeriod] = useState("monthly");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
   const [data, setData] = useState(initialData);
   const [isLoading, startTransition] = useTransition();
 
-  const handlePeriodChange = (p) => {
+  const handlePeriodChange = (p: string) => {
     setPeriod(p);
     if (p === "custom") return;
     startTransition(async () => {
@@ -47,7 +86,7 @@ function useAnalyticsSection(initialData, fetchFn) {
     });
   };
 
-  const handleCustomChange = (type, val) => {
+  const handleCustomChange = (type: "start" | "end", val: string) => {
     const newStart = type === "start" ? val : customStart;
     const newEnd = type === "end" ? val : customEnd;
     if (type === "start") setCustomStart(val);
@@ -78,10 +117,16 @@ export default function DashboardPage({
   initialUsersData,
   initialProductsData,
   initialCoupons,
-}) {
-  const orders = useAnalyticsSection(initialOrdersData, getOrdersAnalytics);
-  const users = useAnalyticsSection(initialUsersData, getUsersAnalytics);
-  const products = useAnalyticsSection(
+}: DashboardPageProps) {
+  const orders = useAnalyticsSection<OrdersAnalyticsData>(
+    initialOrdersData,
+    getOrdersAnalytics,
+  );
+  const users = useAnalyticsSection<UsersAnalyticsData>(
+    initialUsersData,
+    getUsersAnalytics,
+  );
+  const products = useAnalyticsSection<ProductsAnalyticsData>(
     initialProductsData,
     getProductsAnalytics,
   );
@@ -98,7 +143,7 @@ export default function DashboardPage({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="درآمد کل (تومان)"
-          value={sp(overviewStats.totalRevenue)}
+          value={sp(overviewStats.totalRevenue) ?? ""}
           icon={<DollarSign size={22} className="text-amber-600" />}
           iconBg="bg-amber-50"
           growth={overviewStats.growth.revenue}
@@ -106,7 +151,7 @@ export default function DashboardPage({
         />
         <StatCard
           title="کل سفارشات"
-          value={e2p(overviewStats.totalOrders)}
+          value={e2p(overviewStats.totalOrders) ?? ""}
           icon={<ShoppingBag size={22} className="text-sky-600" />}
           iconBg="bg-sky-50"
           growth={overviewStats.growth.orders}
@@ -114,7 +159,7 @@ export default function DashboardPage({
         />
         <StatCard
           title="کل کاربران"
-          value={e2p(overviewStats.totalUsers)}
+          value={e2p(overviewStats.totalUsers) ?? ""}
           icon={<Users size={22} className="text-purple-600" />}
           iconBg="bg-purple-50"
           growth={overviewStats.growth.users}
@@ -122,7 +167,7 @@ export default function DashboardPage({
         />
         <StatCard
           title="کل محصولات"
-          value={e2p(overviewStats.totalProducts)}
+          value={e2p(overviewStats.totalProducts) ?? ""}
           icon={<Package size={22} className="text-emerald-600" />}
           iconBg="bg-emerald-50"
           subtitle={`در ${e2p(overviewStats.totalCategories)} دسته‌بندی`}

@@ -1,4 +1,3 @@
-//@ts-nocheck
 import {
   Html,
   Head,
@@ -11,7 +10,15 @@ import {
   Preview,
 } from "@react-email/components";
 
-export default function ResetPasswordEmail({ resetUrl, userName }) {
+interface ResetPasswordEmailProps {
+  resetUrl: string;
+  userName: string;
+}
+
+export default function ResetPasswordEmail({
+  resetUrl,
+  userName,
+}: ResetPasswordEmailProps) {
   return (
     <Html dir="rtl" lang="fa">
       <Head />

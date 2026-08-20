@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import DashboardPage from "@/components/templates/adminPanelPages/DashboardPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import {
@@ -10,7 +8,7 @@ import {
   getCouponsForDashboard,
 } from "@/actions/dashboardActions";
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 async function Panel() {
   try {

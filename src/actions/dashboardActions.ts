@@ -457,12 +457,19 @@ export async function getProductsAnalytics(
 }
 
 // ─── 5. Coupons Table ────────────────────────────────────────────────────────
+interface CouponsDashboardParams {
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
+  page?: number | string;
+  limit?: number | string;
+}
+
 export async function getCouponsForDashboard({
   sortBy = "createdAt",
   sortDir = "desc",
   page = 1,
   limit = 8,
-} = {}) {
+}: CouponsDashboardParams = {}) {
   await requireAdmin();
   await connectDB();
 
@@ -470,9 +477,9 @@ export async function getCouponsForDashboard({
   const limitNum = Number(limit) || 8;
   const skip = (pageNum - 1) * limitNum;
 
-  const query: any = {};
+  const query: Record<string, never> = {};
 
-  const sortObj: any = {};
+  const sortObj: Record<string, 1 | -1> = {};
   sortObj[sortBy] = sortDir === "asc" ? 1 : -1;
 
   const [coupons, total] = await Promise.all([
@@ -483,6 +490,6 @@ export async function getCouponsForDashboard({
   return {
     coupons: serialize(coupons),
     total,
-    totalPages: Math.ceil(total / limit),
+    totalPages: Math.ceil(total / limitNum),
   };
 }

@@ -1,4 +1,3 @@
-//@ts-nocheck
 import AddProductPage from "@/components/templates/adminPanelPages/AddProductPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";

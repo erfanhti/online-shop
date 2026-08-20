@@ -16,13 +16,13 @@ type ForgotPasswordFormErrors = z.inferFlattenedErrors<
   typeof forgotPasswordSchema
 >["fieldErrors"];
 
-interface ForgotPasswordActionState {
+export interface ForgotPasswordActionState {
   success: boolean;
   message: string;
   errors?: ForgotPasswordFormErrors;
 }
 
-interface ResetPasswordActionState {
+export interface ResetPasswordActionState {
   success: boolean;
   message: string;
   errors?: ResetPasswordFormErrors;
@@ -35,7 +35,7 @@ const RESET_TOKEN_EXPIRY_MS = 15 * 60 * 1000; // ۱۵ دقیقه
 // مرحله ۱: درخواست لینک بازیابی
 // ─────────────────────────────────────────
 export async function requestPasswordReset(
-  _previousState: ForgotPasswordActionState,
+  _previousState: ForgotPasswordActionState | null | undefined,
   formData: FormData,
 ): Promise<ForgotPasswordActionState> {
   try {
@@ -122,7 +122,7 @@ export async function verifyResetToken(
 // ─────────────────────────────────────────
 export async function resetPassword(
   token: string,
-  _previousState: ResetPasswordActionState,
+  _previousState: ResetPasswordActionState | null | undefined,
   formData: FormData,
 ): Promise<ResetPasswordActionState> {
   try {

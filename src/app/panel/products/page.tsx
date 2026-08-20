@@ -1,12 +1,19 @@
-//@ts-nocheck
-
 import ErrorPage from "@/components/templates/ErrorPage";
 import ProductsPage from "@/components/templates/adminPanelPages/ProductsPage";
 import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
+
+interface ProductsQuery {
+  category?: string;
+  isActive?: boolean;
+  discount?: number | { $gt: number };
+  stock?: number | { $gt: number };
+  name?: { $regex: string; $options: string };
+  price?: { $gte?: number; $lte?: number };
+}
 
 async function Products({ searchParams }) {
   try {
@@ -23,11 +30,11 @@ async function Products({ searchParams }) {
       page,
     } = await searchParams;
 
-    const currentPage = +page || 1;
+    const currentPage = +(page ?? "") || 1;
     const limit = 10;
     const skip = (currentPage - 1) * limit;
 
-    let query = {};
+    const query: ProductsQuery = {};
 
     if (category) query.category = category;
     if (isActive) query.isActive = isActive === "true";

@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import { getMethods } from "@/actions/ShippingMethodActions";
 import ShippingMethodsPage from "@/components/templates/adminPanelPages/ShippingMethodsPage";
 import ErrorPage from "@/components/templates/ErrorPage";

@@ -14,13 +14,13 @@ import { e2p } from "@/utils/replaceNumbers";
 import type { ICoupon } from "@/models/Coupon";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
-function isExpired(c: ICoupon) {
+function isExpired(c: SerializedCoupon) {
   return c.expiresAt && new Date(c.expiresAt) < new Date();
 }
-function isExhausted(c: ICoupon) {
+function isExhausted(c: SerializedCoupon) {
   return c.maxUse && c.used >= c.maxUse;
 }
-function getStatus(c: ICoupon) {
+function getStatus(c: SerializedCoupon) {
   if (!c.isActive)
     return {
       label: "غیرفعال",
@@ -89,16 +89,25 @@ function UsageBar({ used, maxUse }: UsageBarProps) {
 // ─── Main ────────────────────────────────────────────────────────────────────
 interface CouponsTableProps {
   initialData: {
-    coupons: any[];
+    coupons: SerializedCoupon[];
     total: number;
     totalPages: number;
   };
 }
 
+export type SerializedCoupon = Omit<
+  ICoupon,
+  "expiresAt" | "createdAt" | "updatedAt"
+> & {
+  expiresAt: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
 export default function CouponsTable({ initialData }: CouponsTableProps) {
   const [data, setData] = useState(initialData);
   const [sortBy, setSortBy] = useState("createdAt");
-  const [sortDir, setSortDir] = useState("desc");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
   const [isPending, startTransition] = useTransition();
 
@@ -250,7 +259,9 @@ export default function CouponsTable({ initialData }: CouponsTableProps) {
                       </span>
                     </td>
                     <td className="text-gray-400 text-xs">
-                      {e2p(new Date(c.createdAt).toLocaleDateString("fa-IR"))}
+                      {c.createdAt
+                        ? e2p(new Date(c.createdAt).toLocaleDateString("fa-IR"))
+                        : "—"}
                     </td>
                   </tr>
                 );

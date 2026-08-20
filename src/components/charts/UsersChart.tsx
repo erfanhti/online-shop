@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 
 import {
@@ -30,7 +29,7 @@ interface TopBuyer {
   orderCount: number;
 }
 
-interface UsersChartProps {
+export interface UsersChartProps {
   data: {
     timeSeries: Array<{ label: string; کاربران: number }>;
     roleDistribution: Array<{ name: string; value: number }>;
@@ -75,7 +74,7 @@ export default function UsersChart({ data }: UsersChartProps) {
                   textAnchor="start"
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(v) => e2p(v)}
+                  tickFormatter={(v) => e2p(v) ?? ""}
                 />
                 <Tooltip content={<RTLTooltip />} />
                 <Bar
@@ -119,7 +118,7 @@ export default function UsersChart({ data }: UsersChartProps) {
                 </Pie>
                 <Tooltip
                   contentStyle={TOOLTIP_CONTENT_STYLE}
-                  formatter={(v) => e2p(v)}
+                  formatter={(v) => e2p(v) ?? ""}
                 />
                 <Legend
                   iconType="circle"

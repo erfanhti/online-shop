@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 
 import {
@@ -27,7 +26,7 @@ import {
   FORMAT_CHART_LABEL,
 } from "./chartConstants";
 
-interface OrdersChartProps {
+export interface OrdersChartProps {
   data: {
     timeSeries: Array<{ label: string; سفارشات: number; درآمد: number }>;
     statusDistribution: Array<{ name: string; value: number; key: string }>;
@@ -70,7 +69,7 @@ export default function OrdersChart({ data }: OrdersChartProps) {
                   textAnchor="start"
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(v) => e2p(v)}
+                  tickFormatter={(v) => e2p(v) ?? ""}
                 />
                 <Tooltip content={<RTLTooltip />} />
                 <Area
@@ -120,7 +119,7 @@ export default function OrdersChart({ data }: OrdersChartProps) {
                 </Pie>
                 <Tooltip
                   contentStyle={TOOLTIP_CONTENT_STYLE}
-                  formatter={(v) => e2p(v)}
+                  formatter={(v) => e2p(v) ?? ""}
                 />
                 <Legend
                   iconType="circle"
@@ -165,7 +164,7 @@ export default function OrdersChart({ data }: OrdersChartProps) {
                 textAnchor="start"
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(v) => sp(v)}
+                tickFormatter={(v) => sp(v) ?? ""}
               />
               <Tooltip content={<RTLTooltip />} />
               <Bar

@@ -1,11 +1,16 @@
-//@ts-nocheck
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { verifyResetToken } from "@/actions/passwordResetActions";
 import ResetPasswordPage from "@/components/templates/authPages/ResetPasswordPage";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 
-async function ResetPassword({ params }) {
+interface ResetPasswordRouteProps {
+  params: Promise<{ token: string }>;
+}
+
+async function ResetPassword({
+  params,
+}: ResetPasswordRouteProps) {
   const session = await getServerSession(authOptions);
   if (session) redirect("/");
 

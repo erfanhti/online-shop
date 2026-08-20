@@ -1,4 +1,3 @@
-//@ts-nocheck
 import {
   Html,
   Head,
@@ -12,9 +11,15 @@ import {
   Hr,
   Preview,
 } from "@react-email/components";
-import { dir } from "console";
+import type { OrderEmailData } from "@/actions/emailActions";
 
-export default function OrderConfirmationEmail({ order }) {
+interface OrderConfirmationEmailProps {
+  order: OrderEmailData;
+}
+
+export default function OrderConfirmationEmail({
+  order,
+}: OrderConfirmationEmailProps) {
   const {
     orderNumber,
     products = [],

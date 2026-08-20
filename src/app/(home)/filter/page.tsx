@@ -1,14 +1,38 @@
-//@ts-nocheck
-
 import FilteredProductsPage from "@/components/templates/mainPages/FilteredProductsPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
-async function Filter({ searchParams }) {
+interface FilterSearchParams {
+  category?: string;
+  isActive?: string;
+  hasDiscount?: string;
+  stock?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  page?: string;
+  sort?: string;
+  view?: string;
+}
+
+interface FilterPageProps {
+  searchParams: Promise<FilterSearchParams>;
+}
+
+interface FilterQuery {
+  isActive: boolean;
+  category?: string;
+  discount?: number | { $gt?: number };
+  stock?: number | { $gt?: number };
+  price?: { $gte?: number; $lte?: number };
+}
+
+async function Filter({
+  searchParams,
+}: FilterPageProps) {
   const {
     category,
     isActive,
@@ -24,12 +48,12 @@ async function Filter({ searchParams }) {
   try {
     await connectDB();
 
-    const currentPage = +page || 1;
+    const currentPage = +(page ?? "") || 1;
     const limit = 15;
     const skip = (currentPage - 1) * limit;
     const currentView = view === "list" ? "list" : "grid";
 
-    let query = { isActive: true };
+  const query: FilterQuery = { isActive: true };
 
     if (category) query.category = category;
     if (isActive) query.isActive = isActive === "true";
@@ -43,7 +67,7 @@ async function Filter({ searchParams }) {
       if (maxPrice) query.price.$lte = +maxPrice;
     }
 
-    let sortQuery = { createdAt: -1 };
+    let sortQuery: Record<string, 1 | -1> = { createdAt: -1 };
     if (sort === "price_desc") sortQuery = { price: -1 };
     if (sort === "price_asc") sortQuery = { price: 1 };
     if (sort === "discount_desc") sortQuery = { discount: -1 };
@@ -109,20 +133,29 @@ async function Filter({ searchParams }) {
     const totalPages = Math.ceil(totalCount / limit);
 
     // تبدیل نتایج aggregate به آبجکت‌های ساده key-value برای دسترسی راحت‌تر در کلاینت
-    const categoryCountsMap = categoryCounts.reduce((acc, item) => {
+    const categoryCountsMap = categoryCounts.reduce<Record<string, number>>(
+      (acc, item) => {
       if (item._id) acc[item._id.toString()] = item.count;
       return acc;
-    }, {});
+      },
+      {},
+    );
 
-    const discountCountsMap = discountCounts.reduce((acc, item) => {
+    const discountCountsMap = discountCounts.reduce<Record<string, number>>(
+      (acc, item) => {
       acc[item._id] = item.count;
       return acc;
-    }, {});
+      },
+      {},
+    );
 
-    const stockCountsMap = stockCounts.reduce((acc, item) => {
+    const stockCountsMap = stockCounts.reduce<Record<string, number>>(
+      (acc, item) => {
       acc[item._id] = item.count;
       return acc;
-    }, {});
+      },
+      {},
+    );
 
     return (
       <div>

@@ -1,4 +1,3 @@
-//@ts-nocheck
 import Category from "@/models/Category";
 import connectDB from "@/utils/connectDB";
 import { NextResponse } from "next/server";

@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import Link from "next/link";
@@ -10,12 +9,30 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { ThemeContext } from "@/context/ThemeContext";
 import InputError from "../../elements/InputError";
+import { z } from "zod";
+
+type SigninFormErrors = z.inferFlattenedErrors<
+  typeof signinSchema
+>["fieldErrors"];
+
+interface SigninActionState {
+  success?: boolean;
+  message?: string;
+  error?: string;
+  errors?: SigninFormErrors;
+}
 
 function SigninPage() {
-  const [state, formAction, isPending] = useActionState(signinHandler, null);
+  const [state, formAction, isPending] = useActionState<
+    SigninActionState | null | undefined,
+    FormData
+  >(signinHandler, null);
   const router = useRouter();
 
-  async function signinHandler(previousState, formData) {
+  async function signinHandler(
+    _previousState: SigninActionState | null | undefined,
+    formData: FormData,
+  ): Promise<SigninActionState | undefined> {
     const form = Object.fromEntries(formData.entries());
 
     const validateFields = signinSchema.safeParse(form);
@@ -34,7 +51,7 @@ function SigninPage() {
         redirect: false,
       });
 
-      if (!res.error) {
+      if (res && !res.error) {
         toast.success("با موفقیت وارد حساب کاربری خود شدید", {
           duration: 1500,
         });
@@ -43,7 +60,7 @@ function SigninPage() {
           success: true,
           message: "با موفقیت وارد حساب کاربری خود شدید",
         };
-      } else if (res.error) {
+      } else if (res?.error) {
         toast.error(res.error, { duration: 2000 });
         return { success: false, error: res.error };
       }

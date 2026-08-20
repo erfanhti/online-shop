@@ -1,9 +1,16 @@
-//@ts-nocheck
-
 import Link from "next/link";
 import { XCircle } from "lucide-react";
 
-async function PaymentFailed({ searchParams }) {
+interface PaymentFailedProps {
+  searchParams: Promise<{
+    orderId?: string;
+    status?: string;
+  }>;
+}
+
+async function PaymentFailed({
+  searchParams,
+}: PaymentFailedProps) {
   const { orderId, status } = await searchParams;
   const needsReview = status === "review";
 

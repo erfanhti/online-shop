@@ -19,7 +19,7 @@ interface ShippingAddressInfo {
   phoneNumber: string;
 }
 
-interface OrderEmailData {
+export interface OrderEmailData {
   orderNumber: string;
   products: OrderProductInfo[];
   subtotal: number;

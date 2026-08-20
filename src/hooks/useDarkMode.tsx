@@ -1,10 +1,9 @@
-//@ts-nocheck
 "use client";
 
 import { useEffect, useState } from "react";
 
-function useDarkMode() {
-  const [theme, setTheme] = useState(null);
+function useDarkMode(): [theme: string, toggleTheme: () => void] {
+  const [theme, setTheme] = useState<string | null>(null);
 
   useEffect(() => {
     const prefersDark = window.matchMedia(

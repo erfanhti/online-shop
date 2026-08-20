@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { useActionState, useEffect } from "react";
@@ -10,7 +9,10 @@ import { e2p } from "@/utils/replaceNumbers";
 import InputError from "../../elements/InputError";
 
 function SignupPage() {
-  const [state, formAction, isPending] = useActionState(signupHandler, null);
+  const [state, formAction, isPending] = useActionState(
+    signupHandler,
+    null,
+  );
   const router = useRouter();
 
   useEffect(() => {

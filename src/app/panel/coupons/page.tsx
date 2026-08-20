@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import { getCoupons } from "@/actions/couponActions";
 import CouponsPage from "@/components/templates/adminPanelPages/CouponsPage";
 import ErrorPage from "@/components/templates/ErrorPage";

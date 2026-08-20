@@ -1,12 +1,10 @@
-//@ts-nocheck
-
 import EditProductPage from "@/components/templates/adminPanelPages/EditProductPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 async function EditProduct({ params }) {
   try {

@@ -69,5 +69,5 @@ export const FORMAT_CHART_LABEL = (label: string) => {
   }
 
   // فرمت روزانه با ساعت: HH:00 (یا هر چیز دیگه)
-  return e2p(label);
+  return e2p(label) ?? "";
 };

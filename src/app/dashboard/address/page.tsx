@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import ErrorPage from "@/components/templates/ErrorPage";
 import AddressSection from "@/components/templates/userPanelPages/AddressSection";

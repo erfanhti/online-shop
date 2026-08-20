@@ -9,8 +9,6 @@ const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 // ─────────────────────────────────────────
 // پرفروش‌ترین محصولات (بر اساس مجموع quantity در سفارشات غیر لغو شده)
 // ─────────────────────────────────────────
-//@ts-nocheck
-
 async function getBestSellingProducts(limit: number = 8) {
   const bestSellers = await Product.find({
     isActive: true,

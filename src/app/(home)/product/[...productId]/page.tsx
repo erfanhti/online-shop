@@ -1,4 +1,3 @@
-//@ts-nocheck
 import HomeProductDetail from "@/components/templates/mainPages/HomeProductDetail";
 import Product from "@/models/Product";
 import Cart from "@/models/Cart";
@@ -10,9 +9,15 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import Review from "@/models/Review";
 import Wishlist from "@/models/Wishlist";
 
-const serialize = (data) => JSON.parse(JSON.stringify(data));
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
-export default async function ProductDetailsPage({ params }) {
+interface ProductDetailsPageProps {
+  params: Promise<{ productId: string[] }>;
+}
+
+export default async function ProductDetailsPage({
+  params,
+}: ProductDetailsPageProps) {
   const {
     productId: [id],
   } = await params;
@@ -27,7 +32,9 @@ export default async function ProductDetailsPage({ params }) {
     if (!product) notFound();
 
     const [reviews, cart, wishlist, relatedProductsRaw] = await Promise.all([
-      Review.find({ product: id }).populate("user", "name").sort({ createdAt: -1 }),
+      Review.find({ product: id })
+        .populate("user", "name")
+        .sort({ createdAt: -1 }),
       userId ? Cart.findOne({ userId }).lean() : null,
       userId ? Wishlist.findOne({ userId }).lean() : null,
       Product.find({
@@ -64,7 +71,7 @@ export default async function ProductDetailsPage({ params }) {
       />
     );
   } catch (error) {
-    console.log(error);
+    console.error("home product page error", error);
     return (
       <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
     );

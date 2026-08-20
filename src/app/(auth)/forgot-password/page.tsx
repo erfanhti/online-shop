@@ -1,4 +1,3 @@
-//@ts-nocheck
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import ForgotPasswordPage from "@/components/templates/authPages/ForgotPasswordPage";
 import { getServerSession } from "next-auth";

@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import OrderDetailPage from "@/components/templates/adminPanelPages/OrderDetailPage";
 import { getOrderById } from "@/actions/orderActions";
 import ErrorPage from "@/components/templates/ErrorPage";
@@ -22,7 +20,7 @@ export default async function OrderDetail({ params }) {
     return (
       <ErrorPage
         error={
-          error.message ||
+        (error instanceof Error ? error.message : undefined) ||
           "خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید"
         }
       />

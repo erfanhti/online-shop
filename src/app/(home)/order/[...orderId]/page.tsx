@@ -1,8 +1,17 @@
-//@ts-nocheck
-
 import Link from "next/link";
 
-async function Order({ params, searchParams }) {
+interface OrderPageProps {
+  params: Promise<{ orderId: string[] }>;
+  searchParams: Promise<{
+    orderNum?: string;
+    orderNumber?: string;
+  }>;
+}
+
+async function Order({
+  params,
+  searchParams,
+}: OrderPageProps) {
   const {
     orderId: [id],
   } = await params;

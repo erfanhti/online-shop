@@ -1,15 +1,46 @@
-//@ts-nocheck
-
 const ZARINPAL_BASE = "https://sandbox.zarinpal.com/pg/v4/payment";
 const MERCHANT_ID = process.env.ZARINPAL_MERCHANT_ID!;
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL!;
+
+interface ZarinpalResponse {
+  data?: {
+    code?: number;
+    authority?: string;
+    ref_id?: string;
+  };
+}
+
+interface PaymentRequestSuccess {
+  success: true;
+  authority: string;
+  paymentUrl: string;
+}
+
+interface PaymentRequestFailure {
+  success: false;
+  message: string;
+}
+
+type PaymentRequestResult = PaymentRequestSuccess | PaymentRequestFailure;
+
+interface PaymentVerifySuccess {
+  success: true;
+  refId: string;
+}
+
+interface PaymentVerifyFailure {
+  success: false;
+  message: string;
+}
+
+type PaymentVerifyResult = PaymentVerifySuccess | PaymentVerifyFailure;
 
 export async function requestPayment(
   amount: number,
   description: string,
   orderId: string,
   callbackPath: string = "/api/payment/verify",
-) {
+): Promise<PaymentRequestResult> {
   const res = await fetch(`${ZARINPAL_BASE}/request.json`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -22,12 +53,12 @@ export async function requestPayment(
   });
   // ... بقیه بدون تغییر
 
-  const data = await res.json();
+  const data = (await res.json()) as ZarinpalResponse;
 
   if (data.data?.code === 100) {
     return {
       success: true,
-      authority: data.data.authority,
+      authority: data.data.authority as string,
       paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${data.data.authority}`,
     };
   }
@@ -35,7 +66,10 @@ export async function requestPayment(
   return { success: false, message: "خطا در ایجاد درخواست پرداخت" };
 }
 
-export async function verifyPayment(authority: string, amount: number) {
+export async function verifyPayment(
+  authority: string,
+  amount: number,
+): Promise<PaymentVerifyResult> {
   const res = await fetch(`${ZARINPAL_BASE}/verify.json`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -46,12 +80,12 @@ export async function verifyPayment(authority: string, amount: number) {
     }),
   });
 
-  const data = await res.json();
+  const data = (await res.json()) as ZarinpalResponse;
 
   if (data.data?.code === 100 || data.data?.code === 101) {
     return {
       success: true,
-      refId: data.data.ref_id,
+      refId: data.data.ref_id as string,
     };
   }
 

@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import User_Shop from "@/models/User";

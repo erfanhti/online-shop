@@ -21,6 +21,7 @@ interface CategoryPageProps {
   categoryList: ICategory[];
   currentPage: number;
   totalPages: number;
+  totalCategories?: number;
 }
 
 const initialState: CategoryActionState = {

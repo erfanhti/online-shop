@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import CategoryPage from "@/components/templates/adminPanelPages/CategoryPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";

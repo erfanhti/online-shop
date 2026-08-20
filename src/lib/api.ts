@@ -1,4 +1,8 @@
-import axios, { AxiosError, AxiosResponse } from "axios";
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+} from "axios";
 
 const api = axios.create({
   baseURL: "http://localhost:3000/api/",
@@ -18,10 +22,10 @@ api.interceptors.response.use(
 
 // بازنویسی متدهای post/get با تایپ صحیح چون اینترسپتور فقط .data رو برمیگردونه
 interface ApiInstance {
-  post<T = any>(url: string, data?: any, config?: any): Promise<T>;
-  get<T = any>(url: string, config?: any): Promise<T>;
-  put<T = any>(url: string, data?: any, config?: any): Promise<T>;
-  delete<T = any>(url: string, config?: any): Promise<T>;
+  post<T = unknown>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T>;
+  get<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
+  put<T = unknown>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T>;
+  delete<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
 }
 
 export default api as unknown as ApiInstance;

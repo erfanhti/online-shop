@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { useActionState, useEffect } from "react";
@@ -8,11 +7,23 @@ import toast from "react-hot-toast";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import InputError from "../../elements/InputError";
+import type { ResetPasswordActionState } from "@/actions/passwordResetActions";
 
-function ResetPasswordPage({ token, isValidToken }) {
+interface ResetPasswordPageProps {
+  token: string;
+  isValidToken: boolean;
+}
+
+function ResetPasswordPage({
+  token,
+  isValidToken,
+}: ResetPasswordPageProps) {
   const router = useRouter();
   const resetPasswordWithToken = resetPassword.bind(null, token);
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useActionState<
+    ResetPasswordActionState | null | undefined,
+    FormData
+  >(
     resetPasswordWithToken,
     null,
   );

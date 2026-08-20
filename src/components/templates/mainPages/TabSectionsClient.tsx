@@ -119,7 +119,6 @@ export default function TabSectionsClient({
   );
 }
 
-// //@ts-nocheck
 // "use client";
 
 // import { useState } from "react";

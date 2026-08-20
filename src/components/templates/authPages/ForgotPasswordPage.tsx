@@ -1,4 +1,3 @@
-//@ts-nocheck
 "use client";
 
 import { useActionState, useEffect } from "react";
@@ -6,9 +5,13 @@ import { requestPasswordReset } from "@/actions/passwordResetActions";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import InputError from "../../elements/InputError";
+import type { ForgotPasswordActionState } from "@/actions/passwordResetActions";
 
 function ForgotPasswordPage() {
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useActionState<
+    ForgotPasswordActionState | null | undefined,
+    FormData
+  >(
     requestPasswordReset,
     null,
   );

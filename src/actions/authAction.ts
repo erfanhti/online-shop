@@ -21,7 +21,7 @@ interface SignupApiResponse {
 }
 
 async function signupHandler(
-  _previousState: SignupActionState,
+  _previousState: SignupActionState | null | undefined,
   formData: FormData,
 ): Promise<SignupActionState | undefined> {
   const form = Object.fromEntries(formData.entries());
@@ -47,8 +47,8 @@ async function signupHandler(
     } else {
       return { success: false, message: res.error as string };
     }
-  } catch (error: any) {
-    return { success: false, message: error?.data?.error ?? "خطایی رخ داد" };
+  } catch (error: unknown) {
+    return { success: false, message: (error as { data?: { error?: string } } | null)?.data?.error ?? "خطایی رخ داد" };
   }
 }
 

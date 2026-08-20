@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import SigninPage from "@/components/templates/authPages/SigninPage";
 import { getServerSession } from "next-auth";

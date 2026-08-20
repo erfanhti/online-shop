@@ -1,6 +1,9 @@
-//@ts-nocheck
+interface ValueLabel {
+  value: string;
+  label: string;
+}
 
-const values = [
+const values: ValueLabel[] = [
   { value: "customer_request", label: "درخواست مشتری" },
   { value: "out_of_stock", label: "عدم موجودی کالا" },
   { value: "payment_issue", label: "مشکل در پرداخت" },
@@ -14,6 +17,8 @@ const values = [
   { value: "other", label: "سایر" },
 ];
 
-export function mapValueToLabel(value) {
+export function mapValueToLabel(
+  value: string | undefined | null,
+): string | null | undefined {
   return values.find((i) => i.value === value)?.label || value;
 }

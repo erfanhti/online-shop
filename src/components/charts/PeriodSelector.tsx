@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 
 import { PERIOD_OPTIONS } from "./chartConstants";

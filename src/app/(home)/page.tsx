@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import HomePage from "@/components/templates/mainPages/HomePage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import { getHomePageData } from "@/actions/homeActions";

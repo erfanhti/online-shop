@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import { getOrders } from "@/actions/orderActions";
 import OrdersPage from "@/components/templates/adminPanelPages/OrdersPage";
 import ErrorPage from "@/components/templates/ErrorPage";
@@ -26,12 +24,12 @@ export default async function Orders({ searchParams }) {
         currentSearch={search}
       />
     );
-  } catch (error) {
+    } catch (error: unknown) {
     console.error("Orders Error:", error);
     return (
       <ErrorPage
         error={
-          error.message ||
+          (error instanceof Error ? error.message : undefined) ||
           "خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید"
         }
       />
