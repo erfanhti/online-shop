@@ -23,6 +23,6 @@ export default async function Dashboard() {
     return <UserProfilePage user={JSON.parse(JSON.stringify(user))} />;
   } catch (error) {
     console.error("User Profile Page error:", error);
-    return <ErrorPage error="خطا در بارگذاری پروفایل کاربر " />;
+    return <ErrorPage error="خطا در بارگذاری پروفایل کاربر" />;
   }
 }

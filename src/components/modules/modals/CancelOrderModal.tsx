@@ -50,10 +50,10 @@ export default function CancelOrderModal({
 
     startTransition(async () => {
       const result = await cancelOrder(orderId, cancelReason, description);
-      if (result.success) {
+      if (result.success === true && result.message) {
         toast.success(result.message, { duration: 2000 });
         onSuccess();
-      } else {
+      } else if (result.success === false && result.message) {
         toast.error(result.message, { duration: 5000 });
       }
     });
@@ -106,7 +106,8 @@ export default function CancelOrderModal({
         <div className="space-y-6">
           <fieldset>
             <legend className="mb-3 text-sm font-medium">
-              دلیل لغو سفارش {cancelReason !== "other" && (
+              دلیل لغو سفارش{" "}
+              {cancelReason !== "other" && (
                 <span className="text-red-500"> *</span>
               )}
             </legend>

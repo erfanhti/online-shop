@@ -94,7 +94,7 @@ export async function deleteCoupon(id: string): Promise<SimpleActionResult> {
     revalidatePath("/panel/coupons");
     return { success: true, message: "کد تخفیف با موفقیت حذف شد" };
   } catch (error) {
-    console.log("Delete Coupon Error:", error);
+    console.error("Delete Coupon Error:", error);
 
     if (isAuthError(error)) {
       return {
@@ -134,7 +134,7 @@ export async function validateCoupon(
 
     return { valid: true, percent: coupon.percent, code: coupon.code };
   } catch (error) {
-    console.log("Validate Coupon Error :", error);
+    console.error("Validate Coupon Error :", error);
 
     if (isAuthError(error)) {
       return {

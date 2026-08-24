@@ -352,7 +352,7 @@ export async function adminAdjustWallet(
       if (isInsufficientBalanceError(error)) {
         return { success: false, message: "موجودی کیف پول کاربر کافی نیست" };
       }
-      throw error;
+      throw new Error("خطا در کاهش موجودی کیف پول");
     }
   } catch (error) {
     console.error("adminAdjustWallet error:", error);

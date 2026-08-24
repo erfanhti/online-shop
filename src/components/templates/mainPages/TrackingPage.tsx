@@ -75,7 +75,7 @@ export default function TrackingPage() {
         </form>
 
         {/* پیام خطا */}
-        {state?.success === false && (
+        {state.success === false && state.message && (
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-xl p-4 text-center">
             <p className="text-sm text-red-600 dark:text-red-400 font-medium">
               {state.message}
@@ -84,7 +84,7 @@ export default function TrackingPage() {
         )}
 
         {/* نتیجه */}
-        {state?.success === true && state?.order && (
+        {state.success === true && state?.order && (
           <OrderResult order={state.order} />
         )}
       </div>

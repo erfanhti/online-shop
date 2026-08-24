@@ -5,6 +5,7 @@ import React, { use, useTransition } from "react";
 import { addToCart } from "@/actions/cartActions";
 import { CartContext } from "@/context/CartContext";
 import { Loader2, ShoppingCart } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 interface AddToCartButtonProps {
   productId: string;
@@ -19,10 +20,13 @@ function AddToCartButton({
 }: AddToCartButtonProps) {
   const [isPending, startTransition] = useTransition();
   const { addOptimisticCount, setCartCount, isLoggedIn } = use(CartContext);
+  
+  const router = useRouter();
 
   const addHandler = async () => {
     if (!isLoggedIn) {
       toast.error("لطفا ابتدا وارد شوید");
+      setTimeout(() => router.push("/signin", { scroll: false }), 1000);
       return;
     }
 
@@ -32,7 +36,7 @@ function AddToCartButton({
       try {
         const result = await addToCart(productId);
 
-        if (result.success) {
+        if (result.success === true) {
           setIsInCart(true);
           toast.success(result.message);
         } else {

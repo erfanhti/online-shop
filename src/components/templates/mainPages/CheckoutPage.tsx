@@ -404,7 +404,7 @@ export default function CheckoutPage({
               >
                 {isPending
                   ? "درحال پردازش..."
-                  : isRedirecting
+                  : isRedirecting && paymentMethod === "card"
                     ? "درحال انتقال به درگاه..."
                     : "تأیید و پرداخت"}
               </button>
@@ -412,7 +412,7 @@ export default function CheckoutPage({
           </div>
         </div>
       </div>
-      {isSubmitting && (
+      {isSubmitting && paymentMethod === "card" && (
         <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/30 backdrop-blur-sm">
           <div className="bg-white dark:bg-gray-900 rounded-xl px-8 py-6 flex flex-col items-center gap-4 shadow-xl">
             <div className="w-10 h-10 border-4 border-sky-600 border-t-transparent rounded-full animate-spin" />

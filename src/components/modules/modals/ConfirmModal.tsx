@@ -33,13 +33,13 @@ const ConfirmModal = ({ actionType }: ConfirmModalProps) => {
     startTransition(async () => {
       const result = await config.deleteAction(deleteId);
 
-      if (result.success) {
+      if (result.success === true && result.message) {
         toast.success(result.message, {
           duration: 2000,
         });
 
         closeModal();
-      } else {
+      } else if (result.success === false && result.message) {
         toast.error(result.message, {
           duration: 3000,
         });

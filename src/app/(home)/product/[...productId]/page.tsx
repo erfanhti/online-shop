@@ -71,9 +71,7 @@ export default async function ProductDetailsPage({
       />
     );
   } catch (error) {
-    console.error("home product page error", error);
-    return (
-      <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
-    );
+    console.error("home product page error :", error);
+    return <ErrorPage error="خطا در دریافت اطلاعات صفحه جزییات محصول" />;
   }
 }

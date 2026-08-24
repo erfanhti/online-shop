@@ -97,13 +97,13 @@ export default function ProductImageGallery({
           <>
             <button
               onClick={prev}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 dark:bg-gray-800/80 backdrop-blur rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all hover:bg-white dark:hover:bg-gray-700 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 dark:bg-gray-800/80 dark:text-gray-300 backdrop-blur rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all hover:bg-white dark:hover:bg-gray-700 cursor-pointer"
             >
-              <ChevronRight size={18} />
+              <ChevronRight size={18}/>
             </button>
             <button
               onClick={next}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 dark:bg-gray-800/80 backdrop-blur rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all hover:bg-white dark:hover:bg-gray-700 cursor-pointer"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/80 dark:bg-gray-800/80 dark:text-gray-300 backdrop-blur rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all hover:bg-white dark:hover:bg-gray-700 cursor-pointer"
             >
               <ChevronLeft size={18} />
             </button>

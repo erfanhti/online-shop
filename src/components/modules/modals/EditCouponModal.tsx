@@ -43,10 +43,10 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
   }, []);
 
   useEffect(() => {
-    if (state?.success === true) {
+    if (state.success === true && state.message) {
       toast.success(state.message, { duration: 1500 });
       closeModal();
-    } else if (state?.success === false || state?.errors) {
+    } else if (state.success === false && state.message) {
       toast.error(state.message, { duration: 2000 });
     }
   }, [state]);

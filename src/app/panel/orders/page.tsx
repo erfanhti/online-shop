@@ -24,13 +24,13 @@ export default async function Orders({ searchParams }) {
         currentSearch={search}
       />
     );
-    } catch (error: unknown) {
+  } catch (error: unknown) {
     console.error("Orders Error:", error);
     return (
       <ErrorPage
         error={
           (error instanceof Error ? error.message : undefined) ||
-          "خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید"
+          "خطا در دریافت اطلاعات صفحه لیست سفارشات"
         }
       />
     );

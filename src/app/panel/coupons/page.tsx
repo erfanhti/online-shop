@@ -15,7 +15,7 @@ async function Coupons() {
   } catch (error) {
     console.error("Coupons Error:", error);
     return (
-      <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
+      <ErrorPage error="خطا در دریافت اطلاعات صفحه کدهای تخفیف" />
     );
   }
 }

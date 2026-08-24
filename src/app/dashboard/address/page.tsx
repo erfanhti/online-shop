@@ -22,9 +22,7 @@ async function Address() {
     );
   } catch (error) {
     console.error("Favorites Page error:", error);
-    return (
-      <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
-    );
+    return <ErrorPage error="خطا در دریافت اطلاعات صفحه آدرس ها" />;
   }
 }
 

@@ -13,11 +13,6 @@ html.dark {
   --input-text: #d1d5dc;
 }
 
-/* @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-} */
-
 body {
   background: var(--foreground);
   color: var(--background);
@@ -39,6 +34,10 @@ select {
   transition: all 0.3s;
 }
 
+/* =========================
+   Chrome / Edge / Safari
+   ========================= */
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -46,7 +45,6 @@ select {
 
 ::-webkit-scrollbar-track {
   background: transparent;
-  border-radius: 16px;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -54,58 +52,34 @@ select {
   border-radius: 16px;
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: #0069a8;
+::-webkit-scrollbar-button {
+  display: none;
 }
 
-.dark ::-webkit-scrollbar-track {
+::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* =========================
+   Firefox ONLY
+   ========================= */
+
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #0069a8 transparent;
+  }
+}
+
+/* =========================
+   Hide scrollbar
+   ========================= */
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-/* Hide scrollbar for IE, Edge and Firefox */
 .no-scrollbar {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
-
-.custom-date-picker {
-  width: 100%;
-  padding: 16px;
-  border-radius: 12px;
-  outline: none;
-  transition: all 0.15s ease;
-  font-size: 1rem;
-  /* border: 1px solid #d1d5db; */
-  background-color: #f4f4f4;
-}
-
-.custom-date-picker:focus {
-  box-shadow: 0 0 0 1px #0ea5e9;
-  border-color: #0ea5e9;
-}
-
-/* Dark mode */
-.dark .custom-date-picker {
-  background-color: #364153;
-  color: white;
-  border-color: #4b5563;
-}
-
-/* مثال برای استایل‌دهی به اسکرول‌بار فقط یک عنصر خاص */
-
-/* .my-custom-scrollable-div::-webkit-scrollbar {
-  width: 8px;
-}
-
-.my-custom-scrollable-div::-webkit-scrollbar-track {
-  background: #e0e0e0;
-}
-
-.my-custom-scrollable-div::-webkit-scrollbar-thumb {
-  background-color: #4a90e2;
-  border-radius: 4px;
-} */

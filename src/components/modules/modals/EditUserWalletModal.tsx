@@ -22,10 +22,7 @@ type WalletActionType = "add" | "deduct";
 
 const initialState: AdminWalletActionState = { success: false, message: "" };
 
-function EditUserWalletModal({
-  userId,
-  userName,
-}: EditUserWalletModalProps) {
+function EditUserWalletModal({ userId, userName }: EditUserWalletModalProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -60,10 +57,10 @@ function EditUserWalletModal({
   }, [userId]);
 
   useEffect(() => {
-    if (state?.success === true) {
+    if (state.success === true && state.message) {
       toast.success(state.message, { duration: 1500 });
       if (typeof state.newBalance === "number") setBalance(state.newBalance);
-    } else if (state?.success === false && state?.message) {
+    } else if (state.success === false && state.message) {
       toast.error(state.message, { duration: 2500 });
     }
   }, [state]);

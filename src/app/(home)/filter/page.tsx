@@ -160,6 +160,7 @@ async function Filter({
     return (
       <div>
         <FilteredProductsPage
+        
           productList={serialize(paginatedProducts)}
           categoryList={serialize(categoryList)}
           totalPages={totalPages}
@@ -177,7 +178,7 @@ async function Filter({
   } catch (error) {
     console.error("Database error:", error);
     return (
-      <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
+      <ErrorPage error="خطا در دریافت اطلاعات صفحه فیلتر محصولات" />
     );
   }
 }

@@ -20,8 +20,8 @@ export default async function OrderDetail({ params }) {
     return (
       <ErrorPage
         error={
-        (error instanceof Error ? error.message : undefined) ||
-          "خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید"
+          (error instanceof Error ? error.message : undefined) ||
+          "خطا در دریافت اطلاعات صفحه جزییات سفارش"
         }
       />
     );

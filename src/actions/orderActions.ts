@@ -100,7 +100,7 @@ export async function getOrders({
     };
   } catch (error) {
     console.error("getOrders error:", error);
-    if (isAuthError(error)) throw error;
+    if (isAuthError(error)) throw new Error("خطا در احراز هویت شما");
     throw new Error("در فرایند دریافت سفارش ها خطایی رخ داد");
   }
 }
@@ -121,7 +121,7 @@ export async function getOrderById(id: string) {
     return serialize(order);
   } catch (error) {
     console.error("getOrderById error:", error);
-    if (isAuthError(error)) throw error;
+    if (isAuthError(error)) throw new Error("خطا در احراز هویت شما");
     throw new Error("در فرایند دریافت سفارش خطایی رخ داد");
   }
 }
@@ -438,7 +438,7 @@ export async function createOrder(
         { $set: { authority: paymentResult.authority } },
       );
       if (authorityUpdate.matchedCount !== 1) {
-        throw new Error("Payment authority could not be attached to order");
+        throw new Error("اطلاعات پرداخت نتوانست به سفارش متصل شود");
       }
 
       return {
@@ -585,7 +585,7 @@ export async function applyStockAndCoupon(
       },
       { new: true, session },
     );
-    if (!updated) throw new Error("Insufficient product stock");
+    if (!updated) throw new Error("موجودی محصول کافی نیست");
   }
 
   if (appliedCoupon) {
@@ -598,7 +598,7 @@ export async function applyStockAndCoupon(
       { $inc: { used: 1 } },
       { new: true, session },
     );
-    if (!updated) throw new Error("Discount coupon is no longer available");
+    if (!updated) throw new Error("کد تخفیف دیگر قابل استفاده نیست");
   }
 }
 

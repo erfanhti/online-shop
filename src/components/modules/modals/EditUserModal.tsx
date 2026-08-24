@@ -30,10 +30,10 @@ const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
   }, []);
 
   useEffect(() => {
-    if (state?.success === true) {
+    if (state.success === true && state.message) {
       toast.success(state.message, { duration: 1500 });
       closeModal();
-    } else if (state?.success === false && state?.message && state?.errors) {
+    } else if (state.success === false && state.message) {
       toast.error(state.message, { duration: 2000 });
     }
   }, [state]);

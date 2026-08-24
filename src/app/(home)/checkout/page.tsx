@@ -40,7 +40,7 @@ async function Checkout() {
   } catch (error) {
     console.error("Database error:", error);
     return (
-      <ErrorPage error="خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید" />
+      <ErrorPage error="خطا در دریافت اطلاعات صفحه تکمیل اطلاعات خرید" />
     );
   }
 }
