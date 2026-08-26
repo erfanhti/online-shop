@@ -198,7 +198,7 @@ function ProductsPage({
             </tbody>
           </table>
         </div>
-        {productList?.length > 0 && (
+        {totalPages > 1 && (
           <Pagination currentPage={currentPage} totalPages={totalPages} />
         )}
       </div>

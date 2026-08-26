@@ -13,9 +13,9 @@ import type { IUser } from "@/models/User";
 
 interface UsersPageProps {
   users: IUser[];
-  currentPage?: number;
-  totalPages?: number;
-  totalUsers?: number;
+  currentPage: number;
+  totalPages: number;
+  totalUsers: number;
 }
 
 function UsersPage({
@@ -160,7 +160,9 @@ function UsersPage({
           </div>
         )}
       </div>
-      <Pagination currentPage={currentPage} totalPages={totalPages} />
+      {totalPages > 1 && (
+        <Pagination currentPage={currentPage} totalPages={totalPages} />
+      )}
       <ConfirmModal actionType="user" />
     </div>
   );

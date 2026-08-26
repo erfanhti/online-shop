@@ -77,7 +77,7 @@ export async function GET(req: Request) {
     if (status !== "OK") {
       return redirect(`/payment/failed?orderId=${orderId}`);
     }
-    if (pendingOrder.authority && pendingOrder.authority !== authority)
+    if (!pendingOrder.authority || pendingOrder.authority !== authority)
       return redirect("/payment/failed");
     const result = await verifyPayment(authority, pendingOrder.totalPrice);
     if (!result.success) {

@@ -83,6 +83,15 @@ const walletTransactionSchema = new Schema<IWalletTransaction>(
   { timestamps: true },
 );
 
+walletTransactionSchema.index(
+  { authority: 1 },
+  { unique: true, partialFilterExpression: { authority: { $type: "string" } } },
+);
+walletTransactionSchema.index(
+  { refId: 1 },
+  { unique: true, partialFilterExpression: { refId: { $type: "string" } } },
+);
+
 const WalletTransaction =
   models.WalletTransaction ||
   model<IWalletTransaction>("WalletTransaction", walletTransactionSchema);

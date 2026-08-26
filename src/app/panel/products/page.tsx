@@ -3,6 +3,7 @@ import ProductsPage from "@/components/templates/adminPanelPages/ProductsPage";
 import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
+import { paginationData } from "@/utils/paginationData";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -27,12 +28,9 @@ async function Products({ searchParams }) {
       search,
       minPrice,
       maxPrice,
-      page,
     } = await searchParams;
 
-    const currentPage = +(page ?? "") || 1;
-    const limit = 10;
-    const skip = (currentPage - 1) * limit;
+    const { currentPage, skip, limit } = await paginationData(searchParams, 10);
 
     const query: ProductsQuery = {};
 
@@ -96,7 +94,7 @@ async function Products({ searchParams }) {
       </div>
     );
   } catch (error) {
-    console.error("Database error:", error);
+    console.error("Admin Product List Page error:", error);
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه لیست محصولات" />;
   }
 }

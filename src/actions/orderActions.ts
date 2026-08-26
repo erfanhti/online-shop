@@ -2,7 +2,7 @@
 
 import mongoose, { Types, type HydratedDocument } from "mongoose";
 import connectDB from "@/utils/connectDB";
-import Order, { type OrderStatus } from "@/models/Order";
+import Order, { type IOrder, type OrderStatus } from "@/models/Order";
 import Cart from "@/models/Cart";
 import Coupon from "@/models/Coupon";
 import User_Shop from "@/models/User";
@@ -28,7 +28,8 @@ import { escapeRegex } from "@/utils/sanitizeRegex";
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 interface GetOrdersParams {
-  page?: number;
+  skip: number;
+  limit: number;
   status?: string;
   search?: string;
 }
@@ -40,16 +41,15 @@ type PopulatedCart = ICart<HydratedDocument<IProduct>>;
 // استفاده: panel/orders/page.tsx
 // ─────────────────────────────────────────
 export async function getOrders({
-  page = 1,
+  skip,
+  limit,
   status = "",
   search = "",
-}: GetOrdersParams = {}) {
+}: GetOrdersParams) {
   try {
     await connectDB();
     await requireAdmin();
 
-    const limit = 10;
-    const skip = (page - 1) * limit;
     const query: Record<string, unknown> = {};
 
     if (status) query.status = status;
@@ -237,6 +237,39 @@ export async function createOrder(
       return { success: false, message: "ابتدا وارد شوید" };
     }
 
+    const checkoutKey = formData.get("checkoutKey")?.toString().trim();
+    if (!checkoutKey || !z.string().uuid().safeParse(checkoutKey).success) {
+      return { success: false, message: "شناسه پرداخت نامعتبر است" };
+    }
+
+    const previousOrder = await Order.findOne({ userId, checkoutKey });
+    if (previousOrder) {
+      if (previousOrder.paymentStatus === "paid") {
+        return {
+          success: true,
+          redirect: false,
+          orderId: previousOrder._id.toString(),
+          orderNumber: previousOrder.orderNumber,
+        };
+      }
+      if (
+        previousOrder.paymentStatus === "pending" &&
+        previousOrder.authority
+      ) {
+        return {
+          success: true,
+          redirect: true,
+          paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${previousOrder.authority}`,
+          orderId: previousOrder._id.toString(),
+          orderNumber: previousOrder.orderNumber,
+        };
+      }
+      return {
+        success: false,
+        message: "این درخواست پرداخت در حال پردازش است",
+      };
+    }
+
     if (!selectedAddressId) {
       return { success: false, message: "لطفا یک آدرس معتبر انتخاب کنید" };
     }
@@ -265,6 +298,7 @@ export async function createOrder(
       shippingMethod: formData.get("shippingMethod"),
       couponCode: (formData.get("couponCode") as string) ?? null,
       notes: (formData.get("notes") as string) ?? null,
+      checkoutKey,
     };
 
     const validateFields = checkoutSchema.safeParse(form);
@@ -313,10 +347,40 @@ export async function createOrder(
 
     const orderTotalAmount = totalPrice + shippingCost - discountAmount;
 
+    const claimedCart = await Cart.findOneAndUpdate(
+      {
+        _id: cart._id,
+        userId,
+        $or: [
+          { checkoutLockToken: checkoutKey },
+          { checkoutLockToken: null },
+          { checkoutLockToken: { $exists: false } },
+          { checkoutLockExpiresAt: { $lte: new Date() } },
+        ],
+      },
+      {
+        $set: {
+          checkoutLockToken: checkoutKey,
+          checkoutLockExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
+        },
+      },
+      { new: true },
+    );
+    if (!claimedCart) {
+      return {
+        success: false,
+        message: "یک پرداخت دیگر برای سبد خرید شما در حال انجام است",
+      };
+    }
+
     // پرداخت از کیف پول: بررسی کفایت موجودی قبل از ساخت سفارش
     if (form.paymentMethod === "wallet") {
       const wallet = await Wallet.findOne({ userId });
       if (!wallet || wallet.balance < orderTotalAmount) {
+        await Cart.updateOne(
+          { _id: cart._id, checkoutLockToken: checkoutKey },
+          { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
+        );
         return {
           success: false,
           message: "موجودی کیف پول شما برای پرداخت این سفارش کافی نیست",
@@ -329,7 +393,7 @@ export async function createOrder(
       .substr(2, 9)
       .toUpperCase()}`;
 
-    const order = await Order.create({
+    const orderData = {
       userId,
       products: cart.items.map((item) => ({
         productId: item.productId._id,
@@ -342,6 +406,7 @@ export async function createOrder(
       shippingMethod: selectedShippingMethod.value,
       shippingCost,
       paymentMethod: form.paymentMethod,
+      checkoutKey,
       couponCode: appliedCoupon,
       notes: form.notes || null,
       orderNumber,
@@ -352,40 +417,54 @@ export async function createOrder(
       discountAmount,
       totalPrice: orderTotalAmount,
       statusHistory: [{ status: "pending", changedAt: new Date() }],
-    });
+    };
+    let order!: HydratedDocument<IOrder>;
 
     // ─── پرداخت از کیف پول: کسر آنی موجودی و نهایی‌سازی سفارش ───
     if (form.paymentMethod === "wallet") {
-      await runTransaction(async (session) => {
-        await decreaseWalletBalance(
-          userId,
-          order.totalPrice,
-          "payment",
-          `پرداخت سفارش ${order.orderNumber}`,
-          { orderId: order._id },
-          { session },
-        );
+      try {
+        await runTransaction(async (session) => {
+          const [createdOrder] = await Order.create([orderData], { session });
+          order = createdOrder;
+          await decreaseWalletBalance(
+            userId,
+            order.totalPrice,
+            "payment",
+            `پرداخت سفارش ${order.orderNumber}`,
+            { orderId: new Types.ObjectId(order._id.toString()) },
+            { session },
+          );
 
-        const productsForStockUpdate: StockUpdateItem[] = cart.items.map(
-          (item) => ({
-            productId: new Types.ObjectId(item.productId._id),
-            quantity: item.quantity,
-          }),
-        );
+          const productsForStockUpdate: StockUpdateItem[] = cart.items.map(
+            (item) => ({
+              productId: new Types.ObjectId(item.productId._id),
+              quantity: item.quantity,
+            }),
+          );
 
-        await Order.updateOne(
-          { _id: order._id, paymentStatus: "pending", status: "pending" },
-          { $set: { paymentStatus: "paid" } },
-          { session },
+          await Order.updateOne(
+            { _id: order._id, paymentStatus: "pending", status: "pending" },
+            { $set: { paymentStatus: "paid" } },
+            { session },
+          );
+          await applyStockAndCoupon(
+            productsForStockUpdate,
+            new Types.ObjectId(order._id.toString()),
+            appliedCoupon,
+            session,
+          );
+          await Cart.deleteOne({ userId }, { session });
+        });
+      } catch (walletPaymentError) {
+        if (order?._id) {
+          await Order.deleteOne({ _id: order._id, paymentStatus: "pending" });
+        }
+        await Cart.updateOne(
+          { _id: cart._id, checkoutLockToken: checkoutKey },
+          { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
         );
-        await applyStockAndCoupon(
-          productsForStockUpdate,
-          order._id,
-          appliedCoupon,
-          session,
-        );
-        await Cart.deleteOne({ userId }, { session });
-      });
+        throw walletPaymentError;
+      }
 
       try {
         const userInfo = await User_Shop.findById(userId).select("email name");
@@ -420,6 +499,7 @@ export async function createOrder(
 
     // ─── پرداخت از درگاه (زرین‌پال) ───
     try {
+      order = await Order.create(orderData);
       const { requestPayment } = await import("@/utils/zarinpal");
 
       const paymentResult = await requestPayment(
@@ -429,7 +509,11 @@ export async function createOrder(
       );
 
       if (!paymentResult.success || !paymentResult.authority) {
-        await Order.findByIdAndDelete(order._id);
+        if (order?._id) await Order.findByIdAndDelete(order._id);
+        await Cart.updateOne(
+          { _id: cart._id, checkoutLockToken: checkoutKey },
+          { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
+        );
         return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
       }
 
@@ -450,7 +534,11 @@ export async function createOrder(
       };
     } catch (paymentError) {
       console.error("requestPayment error:", paymentError);
-      await Order.findByIdAndDelete(order._id);
+      if (order?._id) await Order.findByIdAndDelete(order._id);
+      await Cart.updateOne(
+        { _id: cart._id, checkoutLockToken: checkoutKey },
+        { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
+      );
       return {
         success: false,
         message:
@@ -522,6 +610,13 @@ export async function retryOrderPayment(
       paymentStatus: "pending",
       status: "pending",
     });
+    if (order?.authority) {
+      return {
+        success: true,
+        paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${order.authority}`,
+        message: "",
+      };
+    }
     if (!order)
       return { success: false, message: "این سفارش قابل پرداخت مجدد نیست" };
     if (
@@ -548,10 +643,12 @@ export async function retryOrderPayment(
     if (!paymentResult.success)
       return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
 
-    await Order.updateOne(
+    const retryAuthorityUpdate = await Order.updateOne(
       { _id: order._id, userId, paymentStatus: "pending", status: "pending" },
       { $set: { authority: paymentResult.authority } },
     );
+    if (retryAuthorityUpdate.matchedCount !== 1)
+      return { success: false, message: "وضعیت سفارش تغییر کرده است" };
     return { success: true, paymentUrl: paymentResult.paymentUrl, message: "" };
   } catch (error) {
     console.error("retryOrderPayment error:", error);
@@ -689,6 +786,14 @@ export async function cancelOrder(
         { new: true, session },
       );
       if (!claimed) throw new Error("این سفارش قبلاً لغو شده یا قابل لغو نیست");
+
+      if (order.checkoutKey) {
+        await Cart.updateOne(
+          { userId: order.userId, checkoutLockToken: order.checkoutKey },
+          { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
+          { session },
+        );
+      }
 
       if (order.paymentStatus === "paid") {
         for (const product of order.products) {

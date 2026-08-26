@@ -36,6 +36,7 @@ interface IOrder<TProduct = mongoose.Types.ObjectId> {
   _id: string;
   userId: mongoose.Types.ObjectId;
   orderNumber: string;
+  checkoutKey?: string | null;
   products: IOrderProduct<TProduct>[];
   subtotal: number;
   discountAmount: number;
@@ -73,6 +74,11 @@ const orderSchema = new Schema<IOrder>(
       type: String,
       unique: true,
       required: [true, "شماره سفارش الزامی است"],
+    },
+    checkoutKey: {
+      type: String,
+      default: null,
+      index: true,
     },
     products: [
       {
@@ -230,6 +236,18 @@ const orderSchema = new Schema<IOrder>(
 orderSchema.index({ userId: 1, createdAt: -1 });
 orderSchema.index({ orderNumber: 1 });
 orderSchema.index({ status: 1 });
+orderSchema.index(
+  { userId: 1, checkoutKey: 1 },
+  { unique: true, partialFilterExpression: { checkoutKey: { $type: "string" } } },
+);
+orderSchema.index(
+  { authority: 1 },
+  { unique: true, partialFilterExpression: { authority: { $type: "string" } } },
+);
+orderSchema.index(
+  { refId: 1 },
+  { unique: true, partialFilterExpression: { refId: { $type: "string" } } },
+);
 
 const Order = models.Order || model<IOrder>("Order", orderSchema);
 

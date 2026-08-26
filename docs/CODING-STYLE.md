@@ -1,6 +1,6 @@
 # Next Shop Coding Style
 
-These conventions describe the current TypeScript, React, Next.js, and UI patterns in the repository. Existing code is in a gradual JavaScript-to-TypeScript migration; preserve the quality of the file being edited and do not broaden an unrelated change.
+These conventions describe the current TypeScript, React, Next.js, and UI patterns in the repository. Preserve the quality of the file being edited and do not broaden an unrelated change.
 
 ## Language and UI Rules
 
@@ -10,19 +10,17 @@ These conventions describe the current TypeScript, React, Next.js, and UI patter
 - Use dark-mode variants for UI colors and states with Tailwind's `dark:` classes.
 - Prefer RTL-aware spacing (`pr-`, `pl-`, flex, and gap) over hard-coded left/right positioning except where absolute positioning genuinely requires it.
 
-## TypeScript Migration
+## TypeScript
 
-The repository is migrating incrementally from JavaScript to TypeScript. Files that begin with `//@ts-nocheck` are not yet migrated.
-
-- Do not remove an existing `@ts-nocheck` as part of an unrelated change.
+- All application files are TypeScript and must remain fully typed.
 - New files must be fully typed.
-- If migrating a file, remove `@ts-nocheck`, define explicit props and state types, and fix the resulting type errors rather than weakening the types.
+- When editing a file, define explicit props and state types and fix resulting type errors rather than weakening the types.
 - Never return `any` from a new Server Action.
 - Reuse types from `src/types` or model exports when they already exist.
 - Prefer `interface` for object-shaped public props and action states when that matches nearby code.
 - Use `import type` for type-only imports.
 
-The preferred migration direction is:
+The preferred implementation direction is:
 
 ```text
 utilities → Mongoose models → Zod schemas → Server Actions → components/pages

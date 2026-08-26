@@ -162,6 +162,46 @@ export async function decreaseWalletBalance(
   return wallet.balance;
 }
 
+/** Finalizes the original pending gateway charge exactly once. */
+export async function completeWalletChargeTransaction(
+  transactionId: string,
+  userId: string,
+  amount: number,
+  authority: string,
+  refId: string,
+  options: WalletMutationOptions = {},
+): Promise<boolean> {
+  const completed = await WalletTransaction.findOneAndUpdate(
+    { _id: transactionId, userId, type: "charge", status: "pending" },
+    {
+      $set: {
+        status: "completed",
+        authority,
+        refId,
+      },
+    },
+    { new: true, session: options.session },
+  );
+
+  // If another callback won the claim, the caller must not credit again.
+  if (!completed) {
+    return false;
+  }
+
+  const wallet = await Wallet.findOneAndUpdate(
+    { userId },
+    { $inc: { balance: amount } },
+    { new: true, upsert: true, session: options.session },
+  );
+  await WalletTransaction.updateOne(
+    { _id: transactionId, status: "completed" },
+    { $set: { balanceAfter: wallet.balance } },
+    { session: options.session },
+  );
+
+  return true;
+}
+
 // ─────────────────────────────────────────
 // کاربر: تاریخچه تراکنش‌های کیف پول
 // ─────────────────────────────────────────
@@ -249,6 +289,11 @@ export async function requestWalletCharge(
       });
       return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
     }
+
+    await WalletTransaction.updateOne(
+      { _id: transaction._id, status: "pending" },
+      { $set: { authority: paymentResult.authority } },
+    );
 
     return {
       success: true,

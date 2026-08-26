@@ -1,15 +1,18 @@
 import { getOrders } from "@/actions/orderActions";
 import OrdersPage from "@/components/templates/adminPanelPages/OrdersPage";
 import ErrorPage from "@/components/templates/ErrorPage";
+import { paginationData } from "@/utils/paginationData";
 
 export default async function Orders({ searchParams }) {
   try {
-    const page = Number((await searchParams)?.page) || 1;
     const status = (await searchParams)?.status || "";
     const search = (await searchParams)?.search || "";
 
+    const { currentPage, skip, limit } = await paginationData(searchParams, 10);
+
     const { orders, totalPages, totalOrders } = await getOrders({
-      page,
+      skip,
+      limit,
       status,
       search,
     });
@@ -19,7 +22,7 @@ export default async function Orders({ searchParams }) {
         orders={orders}
         totalPages={totalPages}
         totalOrders={totalOrders}
-        currentPage={page}
+        currentPage={currentPage}
         currentStatus={status}
         currentSearch={search}
       />

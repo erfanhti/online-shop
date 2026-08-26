@@ -11,10 +11,13 @@ vi.mock("@/models/Wallet", () => ({
 vi.mock("@/models/WalletTransaction", () => ({
   default: {
     create: vi.fn(),
+    findOneAndUpdate: vi.fn(),
+    updateOne: vi.fn(),
   },
 }));
 
 import {
+  completeWalletChargeTransaction,
   decreaseWalletBalance,
   increaseWalletBalance,
 } from "@/actions/walletActions";
@@ -116,6 +119,31 @@ describe("wallet balance mutations", () => {
 
     expect(walletModel.create).toHaveBeenCalledWith(
       [{ userId, balance: 0 }],
+      { session: undefined },
+    );
+  });
+
+  it("completes the original charge transaction without creating a duplicate ledger row", async () => {
+    walletTransactionModel.findOneAndUpdate.mockResolvedValue({
+      _id: "charge-1",
+      status: "completed",
+    } as never);
+    walletModel.findOneAndUpdate.mockResolvedValue({ balance: 450_000 } as never);
+
+    await expect(
+      completeWalletChargeTransaction(
+        "charge-1",
+        userId,
+        150_000,
+        "AUTH-1",
+        "REF-1",
+      ),
+    ).resolves.toBe(true);
+
+    expect(walletTransactionModel.create).not.toHaveBeenCalled();
+    expect(walletTransactionModel.updateOne).toHaveBeenCalledWith(
+      { _id: "charge-1", status: "completed" },
+      { $set: { balanceAfter: 450_000 } },
       { session: undefined },
     );
   });

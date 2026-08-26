@@ -2,16 +2,13 @@ import connectDB from "@/utils/connectDB";
 import User_Shop from "@/models/User";
 import UsersPage from "@/components/templates/adminPanelPages/UsersPage";
 import ErrorPage from "@/components/templates/ErrorPage";
+import { paginationData } from "@/utils/paginationData";
 
 async function Users({ searchParams }) {
   try {
     await connectDB();
 
-    const { page } = await searchParams;
-
-    const currentPage = +page || 1;
-    const limit = 10;
-    const skip = (currentPage - 1) * limit;
+    const { currentPage, skip, limit } = await paginationData(searchParams, 10);
 
     const paginatedUsers = await User_Shop.find()
       .select("-password")

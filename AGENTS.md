@@ -15,7 +15,7 @@ Next Shop (نکست شاپ) is a Persian-language, full-stack e-commerce applica
 | Layer         | Technology                              |
 | ------------- | --------------------------------------- |
 | Framework     | Next.js 16 (App Router) + React 19      |
-| Language      | TypeScript (mid-migration from JS)      |
+| Language      | TypeScript                              |
 | Database      | MongoDB + Mongoose                      |
 | Auth          | NextAuth (JWT strategy)                 |
 | Validation    | Zod                                     |
@@ -34,7 +34,7 @@ Do not propose replacing any of these (e.g. Prisma instead of Mongoose, React Ho
 3. For displayed numbers, use `e2p` (English digits → Persian digits) and `sp` (thousands separator + Persian digits) from `src/utils/replaceNumbers.ts` instead of raw `toLocaleString`, except for dates.
 4. **Server Components + Server Actions** are the default pattern. Only use an API Route for external webhooks/callbacks (e.g. `payment/verify`) or when a client component needs an independent `fetch` call (`api/search`, `api/categories`).
 5. Any data returned from Mongoose that is passed to a Client Component must be serialized with `JSON.parse(JSON.stringify(data))`.
-6. Existing files mostly start with `//@ts-nocheck`, except ones already migrated (no such comment at the top). New or migrated files must be fully typed — see `docs/CODING-STYLE.md`.
+6. All application files must be fully typed — see `docs/CODING-STYLE.md`.
 7. Deliver incrementally: implement and confirm files one at a time with the user rather than generating everything at once.
 8. If there is architectural/design ambiguity before implementation, ask — do not guess.
 
@@ -59,4 +59,4 @@ No test/lint script is defined in `package.json`. If you need to verify types, r
 
 - Make sure new imports inside `"use server"` files are at the top of the file, not mid-file (Next.js constraint).
 - Make sure any new Server Action returns a well-defined type (e.g. `SimpleActionResult` or a specific interface) — never `any`.
-- If a file you're editing is already typed (no `@ts-nocheck`), preserve its typing and add proper new types instead of downgrading anything to `any`.
+- Preserve the typing of files you edit and add proper new types instead of downgrading anything to `any`.

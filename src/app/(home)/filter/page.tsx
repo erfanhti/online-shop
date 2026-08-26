@@ -3,6 +3,7 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
+import { paginationData } from "@/utils/paginationData";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -30,9 +31,7 @@ interface FilterQuery {
   price?: { $gte?: number; $lte?: number };
 }
 
-async function Filter({
-  searchParams,
-}: FilterPageProps) {
+async function Filter({ searchParams }: FilterPageProps) {
   const {
     category,
     isActive,
@@ -40,7 +39,6 @@ async function Filter({
     stock,
     minPrice,
     maxPrice,
-    page,
     sort,
     view,
   } = await searchParams;
@@ -48,12 +46,11 @@ async function Filter({
   try {
     await connectDB();
 
-    const currentPage = +(page ?? "") || 1;
-    const limit = 15;
-    const skip = (currentPage - 1) * limit;
+    const { currentPage, skip, limit } = await paginationData(searchParams, 10);
+
     const currentView = view === "list" ? "list" : "grid";
 
-  const query: FilterQuery = { isActive: true };
+    const query: FilterQuery = { isActive: true };
 
     if (category) query.category = category;
     if (isActive) query.isActive = isActive === "true";
@@ -135,24 +132,24 @@ async function Filter({
     // تبدیل نتایج aggregate به آبجکت‌های ساده key-value برای دسترسی راحت‌تر در کلاینت
     const categoryCountsMap = categoryCounts.reduce<Record<string, number>>(
       (acc, item) => {
-      if (item._id) acc[item._id.toString()] = item.count;
-      return acc;
+        if (item._id) acc[item._id.toString()] = item.count;
+        return acc;
       },
       {},
     );
 
     const discountCountsMap = discountCounts.reduce<Record<string, number>>(
       (acc, item) => {
-      acc[item._id] = item.count;
-      return acc;
+        acc[item._id] = item.count;
+        return acc;
       },
       {},
     );
 
     const stockCountsMap = stockCounts.reduce<Record<string, number>>(
       (acc, item) => {
-      acc[item._id] = item.count;
-      return acc;
+        acc[item._id] = item.count;
+        return acc;
       },
       {},
     );
@@ -160,7 +157,6 @@ async function Filter({
     return (
       <div>
         <FilteredProductsPage
-        
           productList={serialize(paginatedProducts)}
           categoryList={serialize(categoryList)}
           totalPages={totalPages}
@@ -177,9 +173,7 @@ async function Filter({
     );
   } catch (error) {
     console.error("Database error:", error);
-    return (
-      <ErrorPage error="خطا در دریافت اطلاعات صفحه فیلتر محصولات" />
-    );
+    return <ErrorPage error="خطا در دریافت اطلاعات صفحه فیلتر محصولات" />;
   }
 }
 

@@ -5,24 +5,38 @@ import Order from "@/models/Order";
 import ErrorPage from "@/components/templates/ErrorPage";
 import UserOrdersPage from "@/components/templates/userPanelPages/UserOrdersPage";
 import { cleanupPendingOrders } from "@/actions/cleanupPendingOrders";
+import { paginationData } from "@/utils/paginationData";
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }) {
   try {
     await connectDB();
 
     const session = await getServerSession(authOptions);
+    const userId = session?.user?.id;
 
-    if (!session?.user?.id) {
+    if (!userId) {
       throw new Error("لطفا ابتدا وارد شوید");
     }
 
-    const userId = session.user.id;
+    const { currentPage, skip, limit } = await paginationData(searchParams, 10);
+
+    const [totalOrders, paginatedOrders] = await Promise.all([
+      Order.find({ userId }).countDocuments(),
+      Order.find({ userId }).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    ]);
+
+    const totalPages = Math.ceil(totalOrders / limit);
 
     await cleanupPendingOrders();
 
-    const orders = await Order.find({ userId }).sort({ createdAt: -1 });
-
-    return <UserOrdersPage orders={JSON.parse(JSON.stringify(orders))} />;
+    return (
+      <UserOrdersPage
+        orders={JSON.parse(JSON.stringify(paginatedOrders))}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalOrders={totalOrders}
+      />
+    );
   } catch (error) {
     console.error("User Orders error:", error);
     return <ErrorPage error="خطا در بارگذاری لیست سفارشات" />;

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toggleWishlist } from "@/actions/wishlistActions";
+import Pagination from "@/components/modules/Pagination";
 import { Heart, ImageIcon, Trash2, ArrowRight } from "lucide-react";
 import { sp } from "@/utils/replaceNumbers";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import type { IProduct } from "@/models/Product";
 
 interface FavoriteProduct extends Omit<IProduct, "category" | "_id"> {
   _id: string;
-  category?: {
+  category: {
     _id: string;
     name: string;
   } | null;
@@ -20,15 +21,24 @@ interface FavoriteProduct extends Omit<IProduct, "category" | "_id"> {
 interface FavoritesListPageProps {
   products: FavoriteProduct[];
   userId: string;
+  currentPage: number;
+  totalPages: number;
+  totalProducts: number;
 }
 
 export default function FavoritesListPage({
   products: initialProducts,
   userId,
+  currentPage,
+  totalPages,
+  totalProducts,
 }: FavoritesListPageProps) {
   const [products, setProducts] = useState(initialProducts);
 
-  // حذف داینامیک آیتم از استیت فرانت‌اند پس از پاسخ موفق سرور اکشن
+  useEffect(() => {
+    setProducts(initialProducts);
+  }, [initialProducts]);
+
   const handleRemoveFavorite = async (productId: string) => {
     // تغییر آنی وضعیت ظاهر (Optimistic UI Approach)
     const previousProducts = [...products];
@@ -38,7 +48,6 @@ export default function FavoritesListPage({
     if (result.success && !result.isFavorite) {
       toast.success(result.message);
     } else {
-      // بازگرداندن به حالت قبل در صورت بروز خطای غیرمنتظره
       setProducts(previousProducts);
       toast.error(result.message);
     }
@@ -52,8 +61,8 @@ export default function FavoritesListPage({
         <h1 className="text-2xl font-bold dark:text-white">
           لیست علاقه‌مندی‌های من
         </h1>
-        <span className="text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2.5 py-1 rounded-full font-medium">
-          {sp(products.length)} محصول
+        <span className="text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-xl font-medium">
+          {sp(totalProducts)} محصول
         </span>
       </div>
 
@@ -144,6 +153,9 @@ export default function FavoritesListPage({
             </div>
           ))}
         </div>
+      )}
+      {totalPages > 1 && (
+        <Pagination currentPage={currentPage} totalPages={totalPages} />
       )}
     </div>
   );

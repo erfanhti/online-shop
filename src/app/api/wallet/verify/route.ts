@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { verifyPayment } from "@/utils/zarinpal";
-import { increaseWalletBalance } from "@/actions/walletActions";
+import { completeWalletChargeTransaction } from "@/actions/walletActions";
 import WalletTransaction from "@/models/WalletTransaction";
 import connectDB from "@/utils/connectDB";
 import { runTransaction } from "@/utils/dbTransaction";
@@ -18,6 +18,7 @@ export async function GET(req: Request) {
   const transactionId = searchParams.get("orderId");
   if (!transactionId || !mongoose.isValidObjectId(transactionId) || !authority)
     return redirect("failed");
+
   try {
     await connectDB();
     const transaction = await WalletTransaction.findOne({
@@ -25,6 +26,15 @@ export async function GET(req: Request) {
       status: "pending",
     });
     if (!transaction) return redirect("already");
+    if (transaction.expiresAt && transaction.expiresAt <= new Date()) {
+      await WalletTransaction.updateOne(
+        { _id: transactionId, status: "pending" },
+        { $set: { status: "failed" } },
+      );
+      return redirect("failed");
+    }
+    if (transaction.authority && transaction.authority !== authority)
+      return redirect("failed");
     if (status !== "OK") {
       await WalletTransaction.updateOne(
         { _id: transactionId, status: "pending" },
@@ -32,6 +42,7 @@ export async function GET(req: Request) {
       );
       return redirect("failed");
     }
+
     const result = await verifyPayment(authority, transaction.amount);
     if (!result.success) {
       await WalletTransaction.updateOne(
@@ -40,19 +51,14 @@ export async function GET(req: Request) {
       );
       return redirect("failed");
     }
+
     await runTransaction(async (session) => {
-      const claimed = await WalletTransaction.findOneAndUpdate(
-        { _id: transactionId, status: "pending" },
-        { $set: { status: "completed", authority, refId: result.refId } },
-        { new: true, session },
-      );
-      if (!claimed) return;
-      await increaseWalletBalance(
+      await completeWalletChargeTransaction(
+        transactionId,
         transaction.userId.toString(),
         transaction.amount,
-        "charge",
-        "شارژ کیف پول از طریق درگاه پرداخت",
-        { authority, refId: result.refId },
+        authority,
+        result.refId,
         { session },
       );
     });

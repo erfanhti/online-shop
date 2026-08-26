@@ -8,6 +8,7 @@ import Link from "next/link";
 import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
 import { mapValueToLabel } from "@/utils/mapValueToLabel";
 import { retryOrderPayment } from "@/actions/orderActions";
+import Pagination from "@/components/modules/Pagination";
 import PaymentStatusBadge from "@/components/modules/mainPage/PaymentStatusBadge";
 import {
   ShoppingBag,
@@ -29,6 +30,9 @@ type OrderStatus =
 
 interface UserOrdersPageProps {
   orders: IOrder[];
+  currentPage: number;
+  totalPages: number;
+  totalOrders: number;
 }
 
 const STATUS_MAP: Record<
@@ -79,7 +83,12 @@ const FILTER_OPTIONS: {
   { value: "cancelled", label: "لغو شده" },
 ];
 
-export default function UserOrdersPage({ orders }: UserOrdersPageProps) {
+export default function UserOrdersPage({
+  orders,
+  currentPage = 1,
+  totalPages = 1,
+  totalOrders = 0,
+}: UserOrdersPageProps) {
   const [filter, setFilter] = useState<"" | OrderStatus>("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -95,14 +104,18 @@ export default function UserOrdersPage({ orders }: UserOrdersPageProps) {
     <div className="space-y-6">
       {/* هدر */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
-        <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-4">
-          <span className="w-1.5 h-7 bg-sky-500 rounded-full"></span>
-          سفارشات من
-          <span className="text-sm font-normal text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
-            {e2p(filteredOrders.length)} سفارش
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center gap-3 mb-4">
+            <span className="w-1.5 h-7 bg-sky-500 rounded-full"></span>
+            سفارشات من
+            <span className="text-sm font-normal text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-xl">
+              {e2p(filteredOrders.length)} سفارش در این دسته
+            </span>
+          </h2>
+          <span className="text-sm font-normal text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-xl">
+            کل سفارشات : {e2p(totalOrders)}
           </span>
-        </h2>
-
+        </div>
         {/* فیلتر */}
         <div className="flex flex-wrap gap-2">
           {FILTER_OPTIONS.map((opt) => (
@@ -362,6 +375,9 @@ export default function UserOrdersPage({ orders }: UserOrdersPageProps) {
             </div>
           ))}
         </div>
+      )}
+      {totalPages > 1 && (
+        <Pagination currentPage={currentPage} totalPages={totalPages} />
       )}
     </div>
   );

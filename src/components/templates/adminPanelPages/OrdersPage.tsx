@@ -28,7 +28,7 @@ interface OrderPageProps {
   orders: OrderListItem[];
   totalPages: number;
   totalOrders?: number;
-  currentPage?: number;
+  currentPage: number;
   currentStatus?: OrderStatus | "";
   currentSearch?: string;
 }
@@ -121,9 +121,9 @@ const PAYMENT_STATUS_MAP = {
 
 export default function OrdersPage({
   orders,
-  totalPages,
-  totalOrders = 0,
+  totalPages = 1,
   currentPage = 1,
+  totalOrders = 0,
   currentStatus = "",
   currentSearch = "",
 }: OrderPageProps) {

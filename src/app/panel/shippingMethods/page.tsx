@@ -10,9 +10,9 @@ async function ShippingMethods() {
     const methods = await getMethods();
 
     return (
-      <>
+      <div>
         <ShippingMethodsPage shippingMethods={methods} />
-      </>
+      </div>
     );
   } catch (error) {
     console.error("Shipping Methods Error:", error);

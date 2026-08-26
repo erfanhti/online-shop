@@ -5,9 +5,12 @@ import { MapPin, Plus } from "lucide-react";
 import AddressCard from "./AddressCard";
 import AddressFormModal from "./AddressFormModal";
 import type { IAddress } from "@/models/User";
+import Pagination from "@/components/modules/Pagination";
 
 interface AddressSectionProps {
   addresses: IAddress[];
+  currentPage: number;
+  totalPages: number;
 }
 
 interface AddressModalState {
@@ -16,7 +19,11 @@ interface AddressModalState {
   address: IAddress | null;
 }
 
-export default function AddressSection({ addresses }: AddressSectionProps) {
+export default function AddressSection({
+  addresses,
+  currentPage = 1,
+  totalPages = 1,
+}: AddressSectionProps) {
   const [modalState, setModalState] = useState<AddressModalState>({
     open: false,
     mode: "add",
@@ -65,6 +72,9 @@ export default function AddressSection({ addresses }: AddressSectionProps) {
           address={modalState.address}
           onClose={() => setModalState((s) => ({ ...s, open: false }))}
         />
+      )}
+      {totalPages > 1 && (
+        <Pagination currentPage={currentPage} totalPages={totalPages} />
       )}
     </div>
   );

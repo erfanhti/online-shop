@@ -72,6 +72,7 @@ export default function CheckoutPage({
   const [discount, setDiscount] = useState<Discount | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const [checkoutKey] = useState(() => crypto.randomUUID());
 
   const [isDiscountPending, startTransition] = useTransition();
 
@@ -157,6 +158,7 @@ export default function CheckoutPage({
             id="checkout_form"
             className="lg:col-span-2"
           >
+            <input type="hidden" name="checkoutKey" value={checkoutKey} />
             <fieldset
               disabled={isSubmitting}
               className={`${isSubmitting ? "opacity-60 pointer-events-none" : ""} lg:col-span-2 space-y-6`}

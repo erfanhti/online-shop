@@ -9,6 +9,8 @@ import { requireAdmin } from "@/utils/requireAdminFn";
 import { revalidatePath } from "next/cache";
 import { SimpleActionResult } from "@/types/basicTypes";
 
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
+
 type CouponFormErrors = z.inferFlattenedErrors<
   typeof couponSchema
 >["fieldErrors"];
@@ -108,12 +110,16 @@ export async function deleteCoupon(id: string): Promise<SimpleActionResult> {
 }
 
 // ---- ادمین: لیست کوپن‌ها ----
-export async function getCoupons() {
+export async function getCoupons(limit: number, skip: number) {
   await connectDB();
   await requireAdmin();
 
-  const coupons = await Coupon.find().sort({ createdAt: -1 }).lean();
-  return JSON.parse(JSON.stringify(coupons));
+  const [coupons, totalCoupons] = await Promise.all([
+    Coupon.find().sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Coupon.countDocuments(),
+  ]);
+
+  return { coupons: serialize(coupons), totalCoupons: serialize(totalCoupons) };
 }
 
 // ---- کاربر: اعتبارسنجی کوپن ----

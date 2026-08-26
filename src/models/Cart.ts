@@ -9,6 +9,8 @@ interface ICart<TProduct = mongoose.Types.ObjectId> {
   _id: string;
   userId: mongoose.Types.ObjectId;
   items: ICartItem<TProduct>[];
+  checkoutLockToken?: string | null;
+  checkoutLockExpiresAt?: Date | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -37,6 +39,8 @@ const cartSchema = new Schema<ICart>(
         },
       },
     ],
+    checkoutLockToken: { type: String, default: null },
+    checkoutLockExpiresAt: { type: Date, default: null, index: true },
   },
   { timestamps: true },
 );

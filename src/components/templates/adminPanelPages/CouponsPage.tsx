@@ -13,12 +13,16 @@ import persian from "react-date-object/calendars/persian";
 import gregorian from "react-date-object/calendars/gregorian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import transition from "react-element-popper/animations/transition";
+import Pagination from "@/components/modules/Pagination";
 import EditCouponModal from "@/components/modules/modals/EditCouponModal";
 import { SquarePen } from "lucide-react";
 import type { ICoupon } from "@/models/Coupon";
 
 interface CouponsPageProps {
   coupons: ICoupon[];
+  currentPage: number;
+  totalPages: number;
+  totalCoupons: number;
 }
 
 const initialState: CouponActionState = {
@@ -29,6 +33,9 @@ const initialState: CouponActionState = {
 
 export default function CouponsPage({
   coupons: initialCoupons,
+  totalPages = 1,
+  currentPage = 1,
+  totalCoupons = 0,
 }: CouponsPageProps) {
   const [date, setDate] = useState("");
   const [state, formAction, isPending] = useActionState<
@@ -163,14 +170,20 @@ export default function CouponsPage({
       {/* لیست کوپن‌ها */}
       <div className="w-full lg:w-2/3">
         <div className="bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg overflow-hidden">
-          <div className="p-6 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800">
-            <h2 className="text-lg font-bold text-gray-800 dark:text-gray-300 mb-1 flex items-center gap-2">
-              <span className="w-2 h-7 bg-sky-500 rounded-full"></span>
-              لیست کدهای تخفیف
-            </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              مدیریت و حذف کدهای تخفیف موجود
-            </p>
+          <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800">
+            <div>
+              <h2 className="text-lg font-bold text-gray-800 dark:text-gray-300 mb-1 flex items-center gap-2">
+                <span className="w-2 h-7 bg-sky-500 rounded-full"></span>
+                لیست کدهای تخفیف
+              </h2>
+
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                مدیریت و حذف کدهای تخفیف موجود
+              </p>
+            </div>
+            <span className="text-sm font-normal text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
+              تعداد کل : {e2p(totalCoupons)}
+            </span>
           </div>
 
           <div className="divide-y divide-gray-100 dark:divide-gray-700">
@@ -238,14 +251,17 @@ export default function CouponsPage({
             )}
           </div>
         </div>
+        {totalPages > 1 && (
+          <Pagination totalPages={totalPages} currentPage={currentPage} />
+        )}
       </div>
-      {initialCoupons && <ConfirmModal actionType="coupon" />}
-      {initialCoupons && searchParams.get("couponId") && (
-        <EditCouponModal
-          coupons={initialCoupons}
-          key={searchParams.get("couponId")}
-        />
-      )}
+
+      <ConfirmModal actionType="coupon" />
+
+      <EditCouponModal
+        coupons={initialCoupons}
+        key={searchParams.get("couponId")}
+      />
     </div>
   );
 }
