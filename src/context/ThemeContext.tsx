@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode } from "react";
+import { createContext, Suspense, type ReactNode } from "react";
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 
 interface ThemeContextType {
@@ -31,7 +31,9 @@ function ThemeContextBridge({ children }: ThemeProps) {
 export function ThemeProvider({ children }: ThemeProps) {
   return (
     <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
-      <ThemeContextBridge>{children}</ThemeContextBridge>
+      <Suspense fallback={null}>
+        <ThemeContextBridge>{children}</ThemeContextBridge>
+      </Suspense>
     </NextThemesProvider>
   );
 }

@@ -9,8 +9,14 @@ async function Cart_Page() {
   try {
     await connectDB();
     const session = await getServerSession(authOptions);
+    const userId = session?.user?.id;
+    if (!userId) {
+      throw new Error(
+        "لطفا ابتدا وارد شوید تا بتوانید سبد خرید خود را مشاهده کنید.",
+      );
+    }
 
-    const cart = await Cart.findOne({ userId: session?.user?.id }).populate({
+    const cart = await Cart.findOne({ userId }).populate({
       path: "items.productId",
       model: "Product",
     });
@@ -22,9 +28,7 @@ async function Cart_Page() {
     );
   } catch (error) {
     console.error("Cart Page Error:", error);
-    return (
-      <ErrorPage error="خطا در دریافت اطلاعات صفحه سبد خرید" />
-    );
+    return <ErrorPage error="خطا در دریافت اطلاعات صفحه سبد خرید" />;
   }
 }
 

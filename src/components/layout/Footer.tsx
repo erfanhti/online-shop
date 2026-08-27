@@ -25,9 +25,6 @@ const Footer = () => {
                   </span>
                 </div>
               </Link>
-              {/* <span className="text-white dark:text-sky-600 bg-clip-text">
-                لوگو
-              </span> */}
             </div>
             <p className="text-sm text-gray-300 leading-relaxed">
               ما در تلاشیم تا بهترین خدمات و تجربه‌ی کاربری را در دنیای وب برای
@@ -51,7 +48,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="#services"
+                  href="/services"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
                   خدمات ما
@@ -76,7 +73,7 @@ const Footer = () => {
             <ul className="space-y-2 text-sm">
               <li>
                 <Link
-                  href="#faq"
+                  href="/faq"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
                   سوالات متداول
@@ -84,7 +81,7 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="#contact"
+                  href="/contact"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
                   تماس با ما
@@ -92,10 +89,10 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  href="#privacy"
+                  href="/about"
                   className="hover:text-sky-500 transition-colors duration-200 block py-1"
                 >
-                  حریم خصوصی
+                  درباره ما
                 </Link>
               </li>
             </ul>

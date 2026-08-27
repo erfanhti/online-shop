@@ -1,5 +1,3 @@
-export const dynamic = "force-dynamic";
-
 import { authOptions } from "../api/auth/[...nextauth]/route";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
@@ -15,6 +13,7 @@ interface DashboardLayoutProps {
 export default async function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
+
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.id) {

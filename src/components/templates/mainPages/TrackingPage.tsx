@@ -24,13 +24,13 @@ export default function TrackingPage() {
   >(trackOrder, initialState);
 
   return (
-    <div className="min-h-full flex flex-col items-center px-4 my-10 max-lg:my-6">
-      <div className="max-w-2xl w-full space-y-6">
+    <div className="min-h-[calc(100vh-180px)] bg-gray-50 px-4 py-10 dark:bg-gray-700 sm:py-16">
+      <div className="mx-auto max-w-4xl space-y-6">
         {/* عنوان صفحه */}
         <div className="text-center">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 rounded-full bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center">
-              <PackageSearch className="w-8 h-8 text-sky-600 dark:text-sky-400" />
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+              <PackageSearch className="mt-1 shrink-0 text-sky-600" size={32} strokeWidth={1.8} />
             </div>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold dark:text-gray-200 mb-2">

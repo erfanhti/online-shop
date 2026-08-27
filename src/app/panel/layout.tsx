@@ -1,5 +1,3 @@
-export const dynamic = "force-dynamic";
-
 import type { ReactNode } from "react";
 
 import PanelAdminLayout from "@/components/layout/PanelLayout";

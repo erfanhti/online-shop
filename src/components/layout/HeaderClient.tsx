@@ -2,7 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Store, Menu, Heart, X, TrendingUp, Percent } from "lucide-react";
+import {
+  Store,
+  Menu,
+  Heart,
+  X,
+  TrendingUp,
+  Percent,
+  Info,
+  Phone,
+  HelpCircle,
+  BriefcaseBusiness,
+} from "lucide-react";
 import HeaderSearch from "../modules/mainPage/HeaderSearch";
 import UserPanelButton from "../elements/UserPanelButton";
 import CartIcon from "../elements/CartIcon";
@@ -95,16 +106,22 @@ export default function HeaderClient({ session }: HeaderClientProps) {
                   پیگیری سفارش
                 </Link>
                 <Link
-                  href="#"
+                  href="/about"
                   className="hover:text-sky-600 cursor-pointer transition-colors"
                 >
-                  پرفروش‌ترین‌ها
+                  درباره ما
                 </Link>
                 <Link
-                  href="#"
+                  href="/faq"
                   className="hover:text-sky-600 cursor-pointer transition-colors"
                 >
-                  تخفیف‌ها
+                  سوالات متداول
+                </Link>
+                <Link
+                  href="/contact"
+                  className="hover:text-sky-600 cursor-pointer transition-colors"
+                >
+                  تماس با ما
                 </Link>
               </div>
             </div>
@@ -177,14 +194,37 @@ export default function HeaderClient({ session }: HeaderClientProps) {
                 <TrendingUp size={20} strokeWidth={1.5} />
                 پرفروش‌ترین‌ها
               </Link>
-
               <Link
-                href="#"
+                href="/about"
                 onClick={closeMenu}
                 className="flex items-center gap-3 p-3 text-gray-600 dark:text-gray-300 hover:bg-sky-50 hover:text-sky-600 dark:hover:bg-gray-800 dark:hover:text-white rounded-xl transition-all font-medium text-sm"
               >
-                <Percent size={20} strokeWidth={1.5} />
-                تخفیف‌ها
+                <Info size={20} strokeWidth={1.5} />
+                درباره ما
+              </Link>
+              <Link
+                href="/contact"
+                onClick={closeMenu}
+                className="flex items-center gap-3 p-3 text-gray-600 dark:text-gray-300 hover:bg-sky-50 hover:text-sky-600 dark:hover:bg-gray-800 dark:hover:text-white rounded-xl transition-all font-medium text-sm"
+              >
+                <Phone size={20} strokeWidth={1.5} />
+                تماس با ما
+              </Link>
+              <Link
+                href="/faq"
+                onClick={closeMenu}
+                className="flex items-center gap-3 p-3 text-gray-600 dark:text-gray-300 hover:bg-sky-50 hover:text-sky-600 dark:hover:bg-gray-800 dark:hover:text-white rounded-xl transition-all font-medium text-sm"
+              >
+                <HelpCircle size={20} strokeWidth={1.5} />
+                سوالات متداول
+              </Link>
+              <Link
+                href="/services"
+                onClick={closeMenu}
+                className="flex items-center gap-3 p-3 text-gray-600 dark:text-gray-300 hover:bg-sky-50 hover:text-sky-600 dark:hover:bg-gray-800 dark:hover:text-white rounded-xl transition-all font-medium text-sm"
+              >
+                <BriefcaseBusiness size={20} strokeWidth={1.5} />
+                خدمات ما
               </Link>
             </nav>
           </div>

@@ -6,6 +6,7 @@ import { addToCart } from "@/actions/cartActions";
 import { CartContext } from "@/context/CartContext";
 import { Loader2, ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 interface AddToCartButtonProps {
   productId: string;
@@ -18,13 +19,13 @@ function AddToCartButton({
   stock,
   setIsInCart,
 }: AddToCartButtonProps) {
-  const [isPending, startTransition] = useTransition();
-  const { addOptimisticCount, setCartCount, isLoggedIn } = use(CartContext);
-  
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const { addOptimisticCount, setCartCount } = use(CartContext);
+  const { data: session, status } = useSession();
 
   const addHandler = async () => {
-    if (!isLoggedIn) {
+    if (status === "unauthenticated" || !session) {
       toast.error("لطفا ابتدا وارد شوید");
       setTimeout(() => router.push("/signin", { scroll: false }), 1000);
       return;

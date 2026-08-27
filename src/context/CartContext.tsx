@@ -1,25 +1,17 @@
 "use client";
 
-import type { Session } from "next-auth";
 import React, { createContext, useState, useEffect, ReactNode } from "react";
-
-interface CartInfo {
-  cartCount: number;
-  session: Session | null;
-  success?: boolean;
-}
 
 interface CartContextType {
   cartCount: number;
   addOptimisticCount: () => void;
   decreaseOptimisticCount: () => void;
   setCartCount: React.Dispatch<React.SetStateAction<number>>;
-  isLoggedIn: boolean;
 }
 
 interface CartProviderProps {
   children: ReactNode;
-  cartInfo?: CartInfo;
+  cartData: number;
 }
 
 export const CartContext = createContext<CartContextType>({
@@ -27,12 +19,10 @@ export const CartContext = createContext<CartContextType>({
   addOptimisticCount: () => {},
   decreaseOptimisticCount: () => {},
   setCartCount: () => {},
-  isLoggedIn: false,
 });
 
-export const CartProvider = ({ children, cartInfo }: CartProviderProps) => {
-  const isLoggedIn = !!cartInfo?.session;
-  const initialCount = cartInfo?.cartCount ?? 0;
+export const CartProvider = ({ children, cartData }: CartProviderProps) => {
+  const initialCount = cartData ?? 0;
 
   const [cartCount, setCartCount] = useState<number>(initialCount);
 
@@ -51,7 +41,6 @@ export const CartProvider = ({ children, cartInfo }: CartProviderProps) => {
         addOptimisticCount,
         decreaseOptimisticCount,
         setCartCount,
-        isLoggedIn,
       }}
     >
       {children}
