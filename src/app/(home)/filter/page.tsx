@@ -5,6 +5,8 @@ import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 import { paginationData } from "@/utils/paginationData";
 
+export const instant = false;
+
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 interface FilterSearchParams {

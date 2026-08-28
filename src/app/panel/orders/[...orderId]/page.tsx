@@ -1,9 +1,11 @@
 import OrderDetailPage from "@/components/templates/adminPanelPages/OrderDetailPage";
 import { getOrderById } from "@/actions/orderActions";
 import ErrorPage from "@/components/templates/ErrorPage";
-import connectDB from "@/utils/connectDB";
+import { connection } from "next/server";
 
 export default async function OrderDetail({ params }) {
+  await connection();
+
   const {
     orderId: [id],
   } = await params;

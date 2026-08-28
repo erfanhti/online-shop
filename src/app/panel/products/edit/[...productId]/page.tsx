@@ -3,10 +3,13 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
+import { connection } from "next/server";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 async function EditProduct({ params }) {
+  await connection();
+
   try {
     const {
       productId: [id],
@@ -14,8 +17,10 @@ async function EditProduct({ params }) {
 
     await connectDB();
 
-    const product = await Product.findById(id);
-    const categoryList = await Category.find();
+    const [product, categoryList] = await Promise.all([
+      Product.findById(id),
+      Category.find(),
+    ]);
 
     return (
       <div>

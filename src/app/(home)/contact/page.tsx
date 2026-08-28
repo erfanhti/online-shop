@@ -1,6 +1,8 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import PublicInfoPage from "@/components/templates/mainPages/PublicInfoPage";
 
+export const instant = false;
+
 export default function ContactPage() {
   return (
     <PublicInfoPage

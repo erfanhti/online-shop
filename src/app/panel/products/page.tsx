@@ -4,6 +4,7 @@ import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 import { paginationData } from "@/utils/paginationData";
+import { connection } from "next/server";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -17,6 +18,8 @@ interface ProductsQuery {
 }
 
 async function Products({ searchParams }) {
+  await connection();
+
   try {
     await connectDB();
 

@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+export const instant = false;
+
 interface OrderPageProps {
   params: Promise<{ orderId: string[] }>;
   searchParams: Promise<{
@@ -9,13 +11,13 @@ interface OrderPageProps {
 }
 
 async function Order({ params, searchParams }: OrderPageProps) {
+  const {
+    orderId: [id],
+  } = await params;
+
+  const { orderNum, orderNumber } = await searchParams;
+
   try {
-    const {
-      orderId: [id],
-    } = await params;
-
-    const { orderNum, orderNumber } = await searchParams;
-
     return (
       <div className="min-h-full  flex items-center justify-center px-4 my-20 max-lg:my-8">
         <div className="max-w-md w-full">

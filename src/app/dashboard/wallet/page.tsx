@@ -5,14 +5,17 @@ import Wallet from "@/models/Wallet";
 import WalletTransaction from "@/models/WalletTransaction";
 import ErrorPage from "@/components/templates/ErrorPage";
 import WalletPage from "@/components/templates/userPanelPages/WalletPage";
+import { connection } from "next/server";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 export default async function Wallet_Page() {
+  await connection();
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+
   try {
     await connectDB();
-    const session = await getServerSession(authOptions);
-    const userId = session?.user?.id;
 
     if (!userId) throw new Error("لطفا ابتدا وارد شوید");
 

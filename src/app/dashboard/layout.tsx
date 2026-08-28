@@ -5,15 +5,15 @@ import type { ReactNode } from "react";
 import UserDashboardLayout from "@/components/layout/UserDashboardLayout";
 import connectDB from "@/utils/connectDB";
 import User_Shop from "@/models/User";
+import { Suspense } from "react";
+import { connection } from "next/server";
 
 interface DashboardLayoutProps {
   children: ReactNode;
 }
 
-export default async function DashboardLayout({
-  children,
-}: DashboardLayoutProps) {
-
+async function AuthenticatedDashboard({ children }: DashboardLayoutProps) {
+  await connection();
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.id) {
@@ -29,5 +29,19 @@ export default async function DashboardLayout({
     <UserDashboardLayout user={JSON.parse(JSON.stringify(user))}>
       {children}
     </UserDashboardLayout>
+  );
+}
+
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center" dir="rtl">
+          <p>در حال بارگذاری داشبورد...</p>
+        </div>
+      }
+    >
+      <AuthenticatedDashboard>{children}</AuthenticatedDashboard>
+    </Suspense>
   );
 }

@@ -1,8 +1,13 @@
 import HomePage from "@/components/templates/mainPages/HomePage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import { getHomePageData } from "@/actions/homeActions";
+import { connection } from "next/server";
+
+export const instant = false;
 
 export default async function Home() {
+  await connection();
+
   try {
     const { bestSelling, newest, discounted, categories } =
       await getHomePageData();

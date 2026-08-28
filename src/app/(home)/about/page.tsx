@@ -1,6 +1,8 @@
 import { Store, Users, ShieldCheck } from "lucide-react";
 import PublicInfoPage from "@/components/templates/mainPages/PublicInfoPage";
 
+export const instant = false;
+
 export default function AboutPage() {
   return (
     <PublicInfoPage

@@ -6,23 +6,27 @@ import Wishlist from "@/models/Wishlist";
 import User_Shop from "@/models/User";
 import ErrorPage from "@/components/templates/ErrorPage";
 import UserDashboardPage from "@/components/templates/userPanelPages/UserDashboardPage";
+import { connection } from "next/server";
 
 export default async function Dashboard() {
+  await connection();
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+
   try {
-    const session = await getServerSession(authOptions);
     await connectDB();
 
-    if (!session?.user?.id) {
+    if (!userId) {
       throw new Error("لطفا ابتدا وارد شوید");
     }
 
     const [orders, wishlist, user] = await Promise.all([
-      Order.find({ userId: session.user.id })
+      Order.find({ userId })
         .select("orderNumber status totalPrice createdAt")
         .sort({ createdAt: -1 })
         .lean(),
-      Wishlist.findOne({ userId: session.user.id }).select("products").lean(),
-      User_Shop.findById(session.user.id).select("name email createdAt").lean(),
+      Wishlist.findOne({ userId }).select("products").lean(),
+      User_Shop.findById(userId).select("name email createdAt").lean(),
     ]);
 
     if (!user) {

@@ -3,8 +3,15 @@ import User_Shop from "@/models/User";
 import UsersPage from "@/components/templates/adminPanelPages/UsersPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import { paginationData } from "@/utils/paginationData";
+import { connection } from "next/server";
 
-async function Users({ searchParams }) {
+interface UsersPageProps {
+  searchParams: Promise<{ page?: string | string[] }>;
+}
+
+async function Users({ searchParams }: UsersPageProps) {
+  await connection();
+
   try {
     await connectDB();
 

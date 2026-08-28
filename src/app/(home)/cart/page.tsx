@@ -4,11 +4,16 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import connectDB from "@/utils/connectDB";
 import { getServerSession } from "next-auth";
 import Cart from "@/models/Cart";
+import { connection } from "next/server";
+
+export const instant = false;
 
 async function Cart_Page() {
+  await connection();
+  const session = await getServerSession(authOptions);
+
   try {
     await connectDB();
-    const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
     if (!userId) {
       throw new Error(

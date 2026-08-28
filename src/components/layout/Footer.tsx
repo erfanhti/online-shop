@@ -1,7 +1,16 @@
+"use client";
+
 import { Heart, Store } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const Footer = () => {
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
+
   const socialMediaIconStyle =
     "p-2 rounded-lg bg-gray-800/50 dark:bg-gray-700 hover:text-gray-300 text-gray-400 transition-all duration-300 hover:-translate-y-1";
   return (
@@ -193,7 +202,7 @@ const Footer = () => {
 
         <div className="border-t border-gray-400 dark:border-gray-700  pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-300">
           <div>
-            <p>© {new Date().getFullYear()} تمام حقوق این وب‌سایت محفوظ است.</p>
+            <p>© {currentYear ?? ""} تمام حقوق این وب‌سایت محفوظ است.</p>
           </div>
           <div className="flex items-center gap-1 text-gray-300">
             <span>طراحی شده با</span>

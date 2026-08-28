@@ -12,12 +12,11 @@ import { getServerSession } from "next-auth";
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 async function Checkout() {
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+
   try {
     await connectDB();
-
-    const session = await getServerSession(authOptions);
-
-    const userId = session?.user?.id;
 
     const [cartData, userData, shippingMethods, walletDoc] = await Promise.all([
       Cart.findOne({ userId }).populate("items.productId"),
@@ -39,11 +38,8 @@ async function Checkout() {
     );
   } catch (error) {
     console.error("Database error:", error);
-    return (
-      <ErrorPage error="خطا در دریافت اطلاعات صفحه تکمیل اطلاعات خرید" />
-    );
+    return <ErrorPage error="خطا در دریافت اطلاعات صفحه تکمیل اطلاعات خرید" />;
   }
 }
 
 export default Checkout;
-

@@ -6,13 +6,21 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import UserOrdersPage from "@/components/templates/userPanelPages/UserOrdersPage";
 import { cleanupPendingOrders } from "@/actions/cleanupPendingOrders";
 import { paginationData } from "@/utils/paginationData";
+import { connection } from "next/server";
 
-export default async function Dashboard({ searchParams }) {
+interface DashboardPageProps {
+  searchParams: Promise<{
+    page?: string | string[];
+  }>;
+}
+
+export default async function Dashboard({ searchParams }: DashboardPageProps) {
+  await connection();
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+
   try {
     await connectDB();
-
-    const session = await getServerSession(authOptions);
-    const userId = session?.user?.id;
 
     if (!userId) {
       throw new Error("لطفا ابتدا وارد شوید");

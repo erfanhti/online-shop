@@ -2,11 +2,28 @@ import { getOrders } from "@/actions/orderActions";
 import OrdersPage from "@/components/templates/adminPanelPages/OrdersPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import { paginationData } from "@/utils/paginationData";
+import { connection } from "next/server";
+import type { OrderStatus } from "@/models/Order";
 
-export default async function Orders({ searchParams }) {
+interface OrdersPageProps {
+  searchParams: Promise<{
+    page?: string | string[];
+    status?: string | string[];
+    search?: string | string[];
+  }>;
+}
+
+export default async function Orders({ searchParams }: OrdersPageProps) {
+  await connection();
+
   try {
-    const status = (await searchParams)?.status || "";
-    const search = (await searchParams)?.search || "";
+    const resolvedSearchParams = await searchParams;
+    const status = (Array.isArray(resolvedSearchParams.status)
+      ? resolvedSearchParams.status[0] || ""
+      : resolvedSearchParams.status || "") as OrderStatus | "";
+    const search = Array.isArray(resolvedSearchParams.search)
+      ? resolvedSearchParams.search[0] || ""
+      : resolvedSearchParams.search || "";
 
     const { currentPage, skip, limit } = await paginationData(searchParams, 10);
 

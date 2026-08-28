@@ -2,8 +2,11 @@ import { getMethods } from "@/actions/ShippingMethodActions";
 import ShippingMethodsPage from "@/components/templates/adminPanelPages/ShippingMethodsPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import connectDB from "@/utils/connectDB";
+import { connection } from "next/server";
 
 async function ShippingMethods() {
+  await connection();
+
   try {
     await connectDB();
 

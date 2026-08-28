@@ -1,5 +1,7 @@
 import TrackingPage from "@/components/templates/mainPages/TrackingPage";
 
+export const instant = false;
+
 async function Tracking() {
   return (
     <div>

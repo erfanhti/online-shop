@@ -5,13 +5,21 @@ import User_Shop from "@/models/User";
 import connectDB from "@/utils/connectDB";
 import { paginationData } from "@/utils/paginationData";
 import { getServerSession } from "next-auth";
+import { connection } from "next/server";
 
-async function Address({ searchParams }) {
+interface AddressPageProps {
+  searchParams: Promise<{
+    page?: string | string[];
+  }>;
+}
+
+async function Address({ searchParams }: AddressPageProps) {
+  await connection();
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+
   try {
     await connectDB();
-
-    const session = await getServerSession(authOptions);
-    const userId = session?.user?.id;
 
     if (!userId) {
       throw new Error("لطفا ابتدا وارد شوید");

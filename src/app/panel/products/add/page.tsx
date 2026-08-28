@@ -2,8 +2,11 @@ import AddProductPage from "@/components/templates/adminPanelPages/AddProductPag
 import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import connectDB from "@/utils/connectDB";
+import { connection } from "next/server";
 
 async function AddProduct() {
+  await connection();
+
   try {
     await connectDB();
 

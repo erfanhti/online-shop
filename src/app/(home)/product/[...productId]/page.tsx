@@ -9,6 +9,8 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import Review from "@/models/Review";
 import Wishlist from "@/models/Wishlist";
 
+export const instant = false;
+
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 interface ProductDetailsPageProps {

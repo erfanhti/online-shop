@@ -3,8 +3,15 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import connectDB from "@/utils/connectDB";
 import { paginationData } from "@/utils/paginationData";
+import { connection } from "next/server";
 
-async function CategoryManage({ searchParams }) {
+interface CategoryPageProps {
+  searchParams: Promise<{ page?: string | string[] }>;
+}
+
+async function CategoryManage({ searchParams }: CategoryPageProps) {
+  await connection();
+
   try {
     await connectDB();
 

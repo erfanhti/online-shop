@@ -7,6 +7,7 @@ import FavoritesListPage from "@/components/templates/mainPages/FavoritesListPag
 import Wishlist from "@/models/Wishlist";
 import connectDB from "@/utils/connectDB";
 import { paginationData } from "@/utils/paginationData";
+import { connection } from "next/server";
 
 interface FavoritesPageProps {
   searchParams: Promise<{
@@ -15,20 +16,18 @@ interface FavoritesPageProps {
 }
 
 async function Favorites({ searchParams }: FavoritesPageProps) {
+  await connection();
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+
   try {
     await connectDB();
-
-    const session = await getServerSession(authOptions);
-    const userId = session?.user?.id;
 
     if (!userId) {
       return <ErrorPage error="لطفاً ابتدا وارد حساب کاربری خود شوید" />;
     }
 
-    const { currentPage, skip, limit } = await paginationData(
-      searchParams,
-      8,
-    );
+    const { currentPage, skip, limit } = await paginationData(searchParams, 8);
 
     const result = await Wishlist.aggregate([
       {

@@ -1,6 +1,8 @@
 import { Headphones, PackageCheck, RefreshCcw, Truck } from "lucide-react";
 import PublicInfoPage from "@/components/templates/mainPages/PublicInfoPage";
 
+export const instant = false;
+
 export default function ServicesPage() {
   return (
     <PublicInfoPage

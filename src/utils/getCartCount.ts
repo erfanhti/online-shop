@@ -5,10 +5,11 @@ import Cart from "@/models/Cart";
 import connectDB from "@/utils/connectDB";
 
 async function fetchData(): Promise<number> {
+  const session = await getServerSession(authOptions);
+
   try {
     await connectDB();
 
-    const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
     if (!userId) {
       return 0;

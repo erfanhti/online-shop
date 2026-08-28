@@ -2,8 +2,15 @@ import { getCoupons } from "@/actions/couponActions";
 import CouponsPage from "@/components/templates/adminPanelPages/CouponsPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import { paginationData } from "@/utils/paginationData";
+import { connection } from "next/server";
 
-async function Coupons({ searchParams }) {
+interface CouponsPageProps {
+  searchParams: Promise<{ page?: string | string[] }>;
+}
+
+async function Coupons({ searchParams }: CouponsPageProps) {
+  await connection();
+
   try {
     const { currentPage, skip, limit } = await paginationData(searchParams, 10);
 

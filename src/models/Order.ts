@@ -215,7 +215,6 @@ const orderSchema = new Schema<IOrder>(
     authority: {
       type: String,
       default: null,
-      index: true,
     },
     paymentExpiresAt: {
       type: Date,
@@ -234,11 +233,13 @@ const orderSchema = new Schema<IOrder>(
 );
 
 orderSchema.index({ userId: 1, createdAt: -1 });
-orderSchema.index({ orderNumber: 1 });
 orderSchema.index({ status: 1 });
 orderSchema.index(
   { userId: 1, checkoutKey: 1 },
-  { unique: true, partialFilterExpression: { checkoutKey: { $type: "string" } } },
+  {
+    unique: true,
+    partialFilterExpression: { checkoutKey: { $type: "string" } },
+  },
 );
 orderSchema.index(
   { authority: 1 },

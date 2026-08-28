@@ -7,10 +7,13 @@ import {
   getProductsAnalytics,
   getCouponsForDashboard,
 } from "@/actions/dashboardActions";
+import { connection } from "next/server";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 async function Panel() {
+  await connection();
+
   try {
     const [
       overviewStats,

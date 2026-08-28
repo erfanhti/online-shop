@@ -2,8 +2,11 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import ProductDetailsPage from "@/components/templates/adminPanelPages/ProductDetailsPage";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
+import { connection } from "next/server";
 
 async function ProductDetails({ params }) {
+  await connection();
+
   try {
     const {
       productId: [id],

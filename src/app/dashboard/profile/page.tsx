@@ -4,13 +4,16 @@ import User_Shop from "@/models/User";
 import connectDB from "@/utils/connectDB";
 import ErrorPage from "@/components/templates/ErrorPage";
 import UserProfilePage from "@/components/templates/userPanelPages/UserProfilePage";
+import { connection } from "next/server";
+
 
 export default async function Dashboard() {
-  try {
-    const session = await getServerSession(authOptions);
-    await connectDB();
+  await connection();
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
 
-    const userId = session?.user?.id;
+  try {
+    await connectDB();
 
     if (!userId) {
       throw new Error("لطفا ابتدا وارد شوید");
