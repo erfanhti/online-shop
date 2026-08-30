@@ -90,6 +90,58 @@ export default function ProfilePage({ user }: ProfilePageProps) {
             error={profileState?.errors?.email?.[0]}
             disabled={isProfilePending}
           />
+          <Field
+            label="کد ملی"
+            name="nationalCode"
+            type="text"
+            defaultValue={user.nationalCode}
+            error={profileState?.errors?.nationalCode?.[0]}
+            disabled={isProfilePending}
+          />
+          <Field
+            label="استان"
+            name="province"
+            type="text"
+            defaultValue={user.province}
+            error={profileState?.errors?.province?.[0]}
+            disabled={isProfilePending}
+          />
+          <Field
+            label="شهرستان"
+            name="city"
+            type="text"
+            defaultValue={user.city}
+            error={profileState?.errors?.city?.[0]}
+            disabled={isProfilePending}
+          />
+          <Field
+            label="شماره تلفن"
+            name="phoneNumber"
+            type="tel"
+            defaultValue={user.phoneNumber}
+            error={profileState?.errors?.phoneNumber?.[0]}
+            disabled={isProfilePending}
+          />
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="gender"
+              className="text-sm font-medium text-gray-600 dark:text-gray-400"
+            >
+              جنسیت
+            </label>
+            <select
+              id="gender"
+              name="gender"
+              defaultValue={user?.gender ?? ""}
+              disabled={isProfilePending}
+              className="p-3 rounded-xl border border-gray-200 dark:border-gray-600! dark:bg-gray-700! dark:text-gray-200"
+            >
+              <option value="">انتخاب نشده</option>
+              <option value="male">مرد</option>
+              <option value="female">زن</option>
+              <option value="other">سایر</option>
+            </select>
+          </div>
           <div className="text-xs text-gray-400 pt-1">
             عضو از: {e2p(new Date(user.createdAt).toLocaleDateString("fa-IR"))}
           </div>

@@ -8,10 +8,20 @@ import {
   getCouponsForDashboard,
 } from "@/actions/dashboardActions";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
-async function Panel() {
+export default function Panel() {
+  return (
+    <Suspense fallback={<PageSkeleton variant="dashboard" />}>
+      <PanelContent />
+    </Suspense>
+  );
+}
+
+async function PanelContent() {
   await connection();
 
   try {
@@ -43,5 +53,3 @@ async function Panel() {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه پنل ادمین" />;
   }
 }
-
-export default Panel;

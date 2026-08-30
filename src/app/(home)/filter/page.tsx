@@ -4,8 +4,9 @@ import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 import { paginationData } from "@/utils/paginationData";
-
-export const instant = false;
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
+import { connection } from "next/server";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -33,7 +34,15 @@ interface FilterQuery {
   price?: { $gte?: number; $lte?: number };
 }
 
-async function Filter({ searchParams }: FilterPageProps) {
+export default function Filter({ searchParams }: FilterPageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="list" />}>
+      <FilterContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function FilterContent({ searchParams }: FilterPageProps) {
   const {
     category,
     isActive,
@@ -44,6 +53,8 @@ async function Filter({ searchParams }: FilterPageProps) {
     sort,
     view,
   } = await searchParams;
+
+  await connection();
 
   try {
     await connectDB();
@@ -178,5 +189,3 @@ async function Filter({ searchParams }: FilterPageProps) {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه فیلتر محصولات" />;
   }
 }
-
-export default Filter;

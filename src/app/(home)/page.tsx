@@ -2,10 +2,18 @@ import HomePage from "@/components/templates/mainPages/HomePage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import { getHomePageData } from "@/actions/homeActions";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
-export const instant = false;
+export default function Home() {
+  return (
+    <Suspense fallback={<PageSkeleton variant="home" />}>
+      <HomeContent />
+    </Suspense>
+  );
+}
 
-export default async function Home() {
+async function HomeContent() {
   await connection();
 
   try {

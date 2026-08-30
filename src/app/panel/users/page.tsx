@@ -4,12 +4,22 @@ import UsersPage from "@/components/templates/adminPanelPages/UsersPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import { paginationData } from "@/utils/paginationData";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 interface UsersPageProps {
   searchParams: Promise<{ page?: string | string[] }>;
 }
 
-async function Users({ searchParams }: UsersPageProps) {
+export default function Users({ searchParams }: UsersPageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="table" />}>
+      <UsersContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function UsersContent({ searchParams }: UsersPageProps) {
   await connection();
 
   try {
@@ -41,5 +51,3 @@ async function Users({ searchParams }: UsersPageProps) {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه لیست کاربر ها" />;
   }
 }
-
-export default Users;

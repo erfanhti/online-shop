@@ -6,6 +6,8 @@ import connectDB from "@/utils/connectDB";
 import { paginationData } from "@/utils/paginationData";
 import { getServerSession } from "next-auth";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 interface AddressPageProps {
   searchParams: Promise<{
@@ -13,7 +15,15 @@ interface AddressPageProps {
   }>;
 }
 
-async function Address({ searchParams }: AddressPageProps) {
+export default function Address({ searchParams }: AddressPageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="list" />}>
+      <AddressContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function AddressContent({ searchParams }: AddressPageProps) {
   await connection();
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
@@ -46,5 +56,3 @@ async function Address({ searchParams }: AddressPageProps) {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه آدرس ها" />;
   }
 }
-
-export default Address;

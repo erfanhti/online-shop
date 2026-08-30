@@ -7,6 +7,8 @@ import UserOrdersPage from "@/components/templates/userPanelPages/UserOrdersPage
 import { cleanupPendingOrders } from "@/actions/cleanupPendingOrders";
 import { paginationData } from "@/utils/paginationData";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 interface DashboardPageProps {
   searchParams: Promise<{
@@ -14,7 +16,15 @@ interface DashboardPageProps {
   }>;
 }
 
-export default async function Dashboard({ searchParams }: DashboardPageProps) {
+export default function Dashboard({ searchParams }: DashboardPageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="table" />}>
+      <DashboardContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function DashboardContent({ searchParams }: DashboardPageProps) {
   await connection();
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;

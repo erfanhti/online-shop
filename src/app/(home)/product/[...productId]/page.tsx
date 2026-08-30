@@ -8,8 +8,9 @@ import { notFound } from "next/navigation";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Review from "@/models/Review";
 import Wishlist from "@/models/Wishlist";
-
-export const instant = false;
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
+import { connection } from "next/server";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -17,9 +18,19 @@ interface ProductDetailsPageProps {
   params: Promise<{ productId: string[] }>;
 }
 
-export default async function ProductDetailsPage({
+export default function ProductDetailsPage({
   params,
 }: ProductDetailsPageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
+      <ProductDetailsContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetailsContent({ params }) {
+  await connection();
+
   const {
     productId: [id],
   } = await params;

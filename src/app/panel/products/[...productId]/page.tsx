@@ -3,8 +3,18 @@ import ProductDetailsPage from "@/components/templates/adminPanelPages/ProductDe
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
-async function ProductDetails({ params }) {
+export default function ProductDetails({ params }) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
+      <ProductDetailsContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetailsContent({ params }) {
   await connection();
 
   try {
@@ -29,5 +39,3 @@ async function ProductDetails({ params }) {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه جزییات محصول" />;
   }
 }
-
-export default ProductDetails;

@@ -1,18 +1,32 @@
 import Category from "@/models/Category";
 import connectDB from "@/utils/connectDB";
-import { NextResponse } from "next/server";
+import { cacheLife } from "next/cache";
+import { connection, NextResponse } from "next/server";
 
 export async function GET() {
+  await connection();
+
   try {
-    await connectDB();
+    const categories = await getCategories();
 
-    const categories = await Category.find();
-
-    return NextResponse.json({ categories, status: 200 });
+    return NextResponse.json({ categories }, { status: 200 });
   } catch (error) {
-    return NextResponse.json({
-      error: "خطا در دریافت لیست دسته بندی ها",
-      status: 500,
-    });
+    return NextResponse.json(
+      {
+        error: "خطا در دریافت لیست دسته بندی ها",
+      },
+      { status: 500 },
+    );
   }
+}
+
+async function getCategories() {
+  "use cache";
+  cacheLife("days");
+
+  await connectDB();
+
+  const categories = await Category.find();
+
+  return JSON.parse(JSON.stringify(categories));
 }

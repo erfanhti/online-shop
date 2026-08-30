@@ -7,7 +7,15 @@ export const signupSchema = z.object({
     .trim()
     .toLowerCase()
     .email("فرمت ایمیل وارد شده صحیح نیست!"),
-  password: z.string().min(5, "رمز عبور باید شامل حداقل 5 کاراکتر باشد"),
+  password: z
+    .string()
+    .min(8, "رمز عبور باید حداقل ۸ کاراکتر باشد")
+    .regex(/[A-Za-z]/, "رمز عبور باید حداقل شامل یک حرف انگلیسی باشد")
+    .regex(/[0-9]/, "رمز عبور باید حداقل شامل یک عدد باشد"),
+  confirmPassword: z.string().min(1, "تکرار رمز عبور الزامی است"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "رمز عبور و تکرار آن یکسان نیستند",
+  path: ["confirmPassword"],
 });
 export type SignupInput = z.infer<typeof signupSchema>;
 
@@ -146,9 +154,24 @@ export const couponSchema = z.object({
 
 export type CouponInput = z.infer<typeof couponSchema>;
 
+const optionalText = z.string().trim().optional().or(z.literal(""));
+
+function isValidNationalCode(value: string): boolean {
+  if (!/^\d{10}$/.test(value) || /^([0-9])\1{9}$/.test(value)) return false;
+  const checkDigit = Number(value[9]);
+  const weightedSum = value.slice(0, 9).split("").reduce((sum, digit, index) => sum + Number(digit) * (10 - index), 0);
+  const remainder = weightedSum % 11;
+  return remainder < 2 ? checkDigit === remainder : checkDigit === 11 - remainder;
+}
+
 export const profileSchema = z.object({
   name: z.string().trim().min(3, "نام باید حداقل ۳ کاراکتر باشد"),
   email: z.string().trim().toLowerCase().email("فرمت ایمیل صحیح نیست"),
+  nationalCode: optionalText.refine((value) => value === "" || value === undefined || isValidNationalCode(value), "کد ملی وارد شده صحیح نیست"),
+  province: optionalText,
+  city: optionalText,
+  phoneNumber: optionalText.refine((value) => value === "" || value === undefined || /^09\d{9}$/.test(value), "شماره تلفن باید با فرمت ۰۹xxxxxxxxx وارد شود"),
+  gender: z.enum(["male", "female", "other"]).optional().or(z.literal("")),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 
@@ -158,7 +181,9 @@ export const passwordSchema = z
     newPassword: z
       .string()
       .trim()
-      .min(5, "رمز عبور جدید باید حداقل ۵ کاراکتر باشد"),
+      .min(8, "رمز عبور جدید باید حداقل ۸ کاراکتر باشد")
+      .regex(/[A-Za-z]/, "رمز عبور جدید باید حداقل شامل یک حرف انگلیسی باشد")
+      .regex(/[0-9]/, "رمز عبور جدید باید حداقل شامل یک عدد باشد"),
     confirmPassword: z.string().trim().min(1, "تکرار رمز عبور الزامی است"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -236,7 +261,11 @@ export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 
 export const resetPasswordSchema = z
   .object({
-    password: z.string().min(5, "رمز عبور باید حداقل ۵ کاراکتر باشد"),
+    password: z
+      .string()
+      .min(8, "رمز عبور باید حداقل ۸ کاراکتر باشد")
+      .regex(/[A-Za-z]/, "رمز عبور باید حداقل شامل یک حرف انگلیسی باشد")
+      .regex(/[0-9]/, "رمز عبور باید حداقل شامل یک عدد باشد"),
     confirmPassword: z.string().min(1, "تکرار رمز عبور الزامی است"),
   })
   .refine((data) => data.password === data.confirmPassword, {

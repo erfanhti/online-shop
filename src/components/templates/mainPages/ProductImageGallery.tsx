@@ -58,6 +58,7 @@ export default function ProductImageGallery({
               src={validImages[activeIndex]?.url}
               alt={`${productName} - تصویر ${activeIndex + 1}`}
               fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-fill transition-transform duration-300"
               style={
                 isZoomed
@@ -136,6 +137,7 @@ export default function ProductImageGallery({
                   src={img.url}
                   alt={`thumbnail ${index + 1}`}
                   fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="w-full h-full object-cover"
                 />
               ) : (

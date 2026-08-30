@@ -1,7 +1,6 @@
 import { HelpCircle } from "lucide-react";
 import PublicInfoPage from "@/components/templates/mainPages/PublicInfoPage";
 
-export const instant = false;
 
 const questions = [
   {

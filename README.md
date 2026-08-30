@@ -1,36 +1,249 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# نکست شاپ | Next Shop
 
-## Getting Started
+فروشگاه اینترنتی فارسی و راست‌به‌چپ ساخته‌شده با Next.js و MongoDB؛ شامل فروشگاه عمومی، داشبورد مشتری و پنل مدیریت.
 
-First, run the development server:
+این پروژه به‌عنوان یک نمونه‌کار فول‌استک طراحی شده است و جریان‌های اصلی یک فروشگاه واقعی را پوشش می‌دهد: احراز هویت، مدیریت کاتالوگ، سبد خرید، سفارش، پرداخت، کیف پول، کوپن، نظرات، ایمیل و گزارش‌های مدیریتی.
+
+## فهرست مطالب
+
+- [ویژگی‌ها](#ویژگیها)
+- [معماری](#معماری)
+- [تکنولوژی‌ها](#تکنولوژیها)
+- [راه‌اندازی](#راهاندازی)
+- [متغیرهای محیطی](#متغیرهای-محیطی)
+- [اسکریپت‌ها](#اسکریپتها)
+- [ساختار پروژه](#ساختار-پروژه)
+- [مدل‌های داده](#مدلهای-داده)
+- [پرداخت و سفارش](#پرداخت-و-سفارش)
+- [تست](#تست)
+- [ملاحظات فنی و امنیتی](#ملاحظات-فنی-و-امنیتی)
+- [محدودیت‌ها](#محدودیتها)
+- [مستندات](#مستندات)
+
+## ویژگی‌ها
+
+### فروشگاه عمومی
+
+- صفحه اصلی با محصولات پرفروش، جدید و تخفیف‌دار
+- جست‌وجو و فیلتر محصولات بر اساس دسته‌بندی و قیمت
+- صفحه جزئیات محصول، گالری تصاویر، مشخصات و محصولات مرتبط
+- سبد خرید، checkout و محاسبه مبلغ نهایی
+- پیگیری عمومی سفارش
+- علاقه‌مندی‌ها و محصولات اخیراً مشاهده‌شده
+- ثبت و نمایش امتیاز و نظر کاربران
+- صفحات درباره ما، تماس با ما، پرسش‌های متداول و خدمات
+- رابط فارسی، RTL، واکنش‌گرا و پشتیبانی از حالت روشن/تاریک
+
+### داشبورد مشتری
+
+- مشاهده پروفایل، سفارش‌ها و جزئیات سفارش
+- مدیریت رمز عبور و چند آدرس
+- لغو سفارش طبق قوانین کسب‌وکار
+- کیف پول و تاریخچه تراکنش‌ها
+- شارژ کیف پول با زرین‌پال
+- پرداخت مجدد سفارش ناموفق
+- مدیریت علاقه‌مندی‌ها
+
+### پنل مدیریت
+
+- داشبورد آماری فروشگاه
+- مدیریت محصولات، تصاویر، مشخصات، قیمت، تخفیف و موجودی
+- مدیریت دسته‌بندی، کاربران و نقش‌ها
+- مدیریت سفارش‌ها و وضعیت ارسال
+- مدیریت کوپن‌ها و روش‌های ارسال
+- افزایش یا کاهش موجودی کیف پول کاربران
+- گزارش کاربران، محصولات، سفارش‌ها و درآمد
+
+### قابلیت‌های فنی
+
+- احراز هویت با NextAuth و نشست JWT
+- مجوزدهی جداگانه برای کاربران و مدیران
+- اعتبارسنجی ورودی‌ها با Zod
+- Server Components و Server Actions به‌عنوان الگوی اصلی
+- تراکنش‌های MongoDB برای عملیات مالی و موجودی
+- callback پرداخت idempotent برای جلوگیری از اجرای تکراری
+- ارسال ایمیل با Resend و React Email
+- آپلود تصاویر با Cloudinary
+- تست واحد برای بخش‌های حساس دامنه
+
+## معماری
+
+```text
+صفحه یا کامپوننت رابط کاربری
+          ↓
+Server Component / Server Action
+          ↓
+احراز هویت + مجوزدهی + اعتبارسنجی Zod
+          ↓
+connectDB() و مدل‌های Mongoose
+          ↓
+MongoDB
+```
+
+مسیر پرداخت آنلاین:
+
+```text
+Checkout → ایجاد سفارش pending → درخواست زرین‌پال
+        → callback تأیید → تکمیل سفارش، موجودی و کوپن
+```
+
+برای جزئیات بیشتر به [مستندات معماری](docs/ARCHITECTURE.md) مراجعه کنید.
+
+## تکنولوژی‌ها
+
+| بخش | فناوری |
+| --- | --- |
+| فریم‌ورک | Next.js 16.3.3 با App Router |
+| رابط کاربری | React 19 |
+| زبان | TypeScript |
+| پایگاه داده | MongoDB و Mongoose |
+| احراز هویت | NextAuth با JWT |
+| اعتبارسنجی | Zod |
+| استایل | Tailwind CSS |
+| نمودارها | Recharts |
+| آپلود تصویر | Cloudinary |
+| ایمیل | Resend و React Email |
+| پرداخت | زرین‌پال Sandbox |
+| تست | Vitest و MongoDB Memory Server |
+| فونت | Vazirmatn و Yekan Bakh |
+
+## پیش‌نیازها
+
+- Node.js نسخه ۲۰ یا بالاتر
+- npm
+- MongoDB محلی یا ابری
+- حساب Sandbox زرین‌پال برای پرداخت آزمایشی
+- حساب Cloudinary برای آپلود تصاویر
+- حساب Resend برای ایمیل اختیاری
+
+## راه‌اندازی
+
+```bash
+git clone <repository-url>
+cd final-project
+npm install
+```
+
+سپس فایل `.env.local` را در ریشه پروژه بسازید و متغیرهای لازم را تنظیم کنید:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+برنامه در [http://localhost:3000](http://localhost:3000) اجرا می‌شود.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## متغیرهای محیطی
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+MONGO_LOCAL=mongodb://127.0.0.1:27017/next-shop
 
-## Learn More
+NEXTAUTH_SECRET=replace-with-a-long-random-secret
+NEXTAUTH_URL=http://localhost:3000
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
 
-To learn more about Next.js, take a look at the following resources:
+ZARINPAL_MERCHANT_ID=your-sandbox-merchant-id
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=your-cloud-name
+NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your-upload-preset
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+RESEND_API_KEY=re_your_api_key
+RESEND_FROM_EMAIL=onboarding@resend.dev
+```
 
-## Deploy on Vercel
+کلیدهای محرمانه را در Git commit نکنید. متغیرهای دارای پیشوند `NEXT_PUBLIC_` در مرورگر قابل مشاهده‌اند و نباید حاوی secret باشند.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## اسکریپت‌ها
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| دستور | کاربرد |
+| --- | --- |
+| `npm run dev` | اجرای محیط توسعه |
+| `npm run build` | ساخت نسخه Production |
+| `npm run start` | اجرای نسخه ساخته‌شده |
+| `npm test` | اجرای تست‌ها با Vitest |
+| `npm run test:watch` | اجرای تست‌ها در حالت watch |
+| `npx tsc --noEmit` | بررسی typeها |
+
+## ساختار پروژه
+
+```text
+src/
+├── actions/       Server Actions دامنه‌ها
+├── app/
+│   ├── (auth)/    ورود، ثبت‌نام و بازیابی رمز
+│   ├── (home)/    فروشگاه عمومی و checkout
+│   ├── dashboard/ داشبورد مشتری
+│   ├── panel/     پنل مدیریت
+│   └── api/       callbackها و endpointهای ضروری
+├── components/    elements، modules، templates و layout
+├── emails/        قالب ایمیل‌ها
+├── lib/           اعتبارسنجی و ابزارهای کتابخانه‌ای
+├── models/        مدل‌های Mongoose
+├── types/         typeهای مشترک
+└── utils/         دیتابیس، تراکنش، احراز هویت و ابزارها
+tests/             تست‌های دامنه و تراکنش
+docs/              مستندات پروژه
+```
+
+## مدل‌های داده
+
+- `User_Shop`: حساب، نقش، رمز عبور و آدرس‌های تعبیه‌شده
+- `Product`: محصول، قیمت، تخفیف، موجودی، امتیاز و تاریخچه فروش
+- `Category`: دسته‌بندی و slug یکتا
+- `Cart`: سبد خرید هر کاربر
+- `Order`: سفارش و snapshot محصول و آدرس
+- `Coupon`: کوپن تخفیف و محدودیت مصرف
+- `Review`: نظر و امتیاز کاربر
+- `ShippingMethod`: روش ارسال و هزینه
+- `Wallet`: موجودی کیف پول
+- `WalletTransaction`: تاریخچه تراکنش‌ها
+- `Wishlist`: علاقه‌مندی‌های کاربر
+
+سفارش، اطلاعات محصول و آدرس را به‌صورت snapshot ذخیره می‌کند تا تغییرات بعدی، تاریخچه سفارش را تغییر ندهد.
+
+## پرداخت و سفارش
+
+- پرداخت با کیف پول، کسر موجودی، پرداخت سفارش، کاهش موجودی، مصرف کوپن و پاک‌سازی سبد را در یک جریان دامنه‌ای انجام می‌دهد.
+- در پرداخت آنلاین، سفارش ابتدا در وضعیت pending ساخته و پس از callback موفق زرین‌پال تکمیل می‌شود.
+- callback پرداخت باید در برابر درخواست تکراری امن باشد و عملیات مالی یا کاهش موجودی را دوباره انجام ندهد.
+- محیط فعلی زرین‌پال Sandbox است.
+
+## تست
+
+تست‌های فعلی روی تراکنش‌های دیتابیس، کیف پول، لغو سفارش و کاهش موجودی/مصرف کوپن تمرکز دارند:
+
+```bash
+npm test
+npx tsc --noEmit
+```
+
+## ملاحظات فنی و امنیتی
+
+- هویت کاربر از session سمت سرور خوانده می‌شود؛ به `userId` ارسالی مرورگر اعتماد نمی‌شود.
+- عملیات ادمین داخل Server Action نیز مجوزدهی می‌شوند.
+- ورودی فرم‌ها با Zod اعتبارسنجی می‌شوند.
+- داده‌های Mongoose پیش از ارسال به Client Component serialize می‌شوند.
+- عملیات پول، موجودی، سفارش و کوپن از مرز تراکنش دامنه عبور می‌کنند.
+- جزئیات خطاهای داخلی به کاربر نمایش داده نمی‌شود.
+- متن‌های رابط کاربری فارسی و اعداد نمایشی با helperهای پروژه مدیریت می‌شوند.
+
+## محدودیت‌ها
+
+- پرداخت در حالت Sandbox است و برای Production به تنظیمات واقعی زرین‌پال نیاز دارد.
+- اجرای محلی به MongoDB و در صورت استفاده به Cloudinary و Resend نیاز دارد.
+- مخزن فعلاً حساب Demo یا اسکریپت seed عمومی ندارد.
+- پیش از انتشار رزومه‌ای، آدرس repository، لینک Demo و تصاویر پروژه را اضافه کنید.
+
+## مستندات
+
+- [معماری پروژه](docs/ARCHITECTURE.md)
+- [راهنمای پایگاه داده](docs/DATABASE.md)
+- [استاندارد کدنویسی](docs/CODING-STYLE.md)
+- [قوانین کسب‌وکار](docs/BUSINESS-RULES.md)
+
+## وضعیت پروژه
+
+این پروژه یک نمونه‌کار فول‌استک در حال توسعه است و تمرکز آن روی معماری Server-first، مدیریت داده، امنیت عملیات حساس و پیاده‌سازی جریان واقعی فروشگاه اینترنتی است.
+
+## مجوز
+
+در حال حاضر مجوز مستقلی برای این پروژه تعریف نشده است. در صورت انتشار عمومی، نوع مجوز استفاده را مشخص کنید.

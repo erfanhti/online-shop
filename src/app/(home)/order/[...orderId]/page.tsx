@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 export const instant = false;
 
@@ -10,7 +13,17 @@ interface OrderPageProps {
   }>;
 }
 
-async function Order({ params, searchParams }: OrderPageProps) {
+export default function Order({ params, searchParams }: OrderPageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
+      <OrderContent params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function OrderContent({ params, searchParams }: OrderPageProps) {
+  await connection();
+
   const {
     orderId: [id],
   } = await params;
@@ -120,5 +133,3 @@ async function Order({ params, searchParams }: OrderPageProps) {
     throw new Error("خطا در دریافت اطلاعات صفحه نتیجه سفارش");
   }
 }
-
-export default Order;

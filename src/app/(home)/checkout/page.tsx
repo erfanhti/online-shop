@@ -8,10 +8,24 @@ import User_Shop from "@/models/User";
 import Wallet from "@/models/Wallet";
 import connectDB from "@/utils/connectDB";
 import { getServerSession } from "next-auth";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
-async function Checkout() {
+export default function Checkout() {
+  return (
+    <Suspense
+      fallback={<PageSkeleton variant="checkout" />}
+    >
+      <CheckoutContent />
+    </Suspense>
+  );
+}
+
+async function CheckoutContent() {
+  await connection();
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
 
@@ -41,5 +55,3 @@ async function Checkout() {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه تکمیل اطلاعات خرید" />;
   }
 }
-
-export default Checkout;

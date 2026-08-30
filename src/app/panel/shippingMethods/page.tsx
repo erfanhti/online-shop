@@ -3,8 +3,18 @@ import ShippingMethodsPage from "@/components/templates/adminPanelPages/Shipping
 import ErrorPage from "@/components/templates/ErrorPage";
 import connectDB from "@/utils/connectDB";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
-async function ShippingMethods() {
+export default function ShippingMethods() {
+  return (
+    <Suspense fallback={<PageSkeleton variant="table" />}>
+      <ShippingMethodsContent />
+    </Suspense>
+  );
+}
+
+async function ShippingMethodsContent() {
   await connection();
 
   try {
@@ -22,5 +32,3 @@ async function ShippingMethods() {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه روش های ارسال" />;
   }
 }
-
-export default ShippingMethods;

@@ -4,6 +4,8 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import { paginationData } from "@/utils/paginationData";
 import { connection } from "next/server";
 import type { OrderStatus } from "@/models/Order";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 interface OrdersPageProps {
   searchParams: Promise<{
@@ -13,14 +15,24 @@ interface OrdersPageProps {
   }>;
 }
 
-export default async function Orders({ searchParams }: OrdersPageProps) {
+export default function Orders({ searchParams }: OrdersPageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="table" />}>
+      <OrdersContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function OrdersContent({ searchParams }: OrdersPageProps) {
   await connection();
 
   try {
     const resolvedSearchParams = await searchParams;
-    const status = (Array.isArray(resolvedSearchParams.status)
-      ? resolvedSearchParams.status[0] || ""
-      : resolvedSearchParams.status || "") as OrderStatus | "";
+    const status = (
+      Array.isArray(resolvedSearchParams.status)
+        ? resolvedSearchParams.status[0] || ""
+        : resolvedSearchParams.status || ""
+    ) as OrderStatus | "";
     const search = Array.isArray(resolvedSearchParams.search)
       ? resolvedSearchParams.search[0] || ""
       : resolvedSearchParams.search || "";

@@ -7,8 +7,18 @@ import User_Shop from "@/models/User";
 import ErrorPage from "@/components/templates/ErrorPage";
 import UserDashboardPage from "@/components/templates/userPanelPages/UserDashboardPage";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
-export default async function Dashboard() {
+export default function Dashboard() {
+  return (
+    <Suspense fallback={<PageSkeleton variant="dashboard" />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+async function DashboardContent() {
   await connection();
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;

@@ -68,6 +68,23 @@ function SignupPage() {
             <InputError error={state.errors.password} />
           )}
         </p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          رمز عبور باید حداقل ۸ کاراکتر و شامل حروف انگلیسی و عدد باشد.
+        </p>
+        <label htmlFor="confirmPassword" className="dark:text-gray-300">
+          تکرار رمز عبور
+        </label>
+        <input
+          type="password"
+          name="confirmPassword"
+          id="confirmPassword"
+          placeholder="رمز عبور را دوباره وارد کنید"
+        />
+        <p>
+          {state?.errors?.confirmPassword && (
+            <InputError error={state.errors.confirmPassword} />
+          )}
+        </p>
         <button
           type="submit"
           disabled={isPending}

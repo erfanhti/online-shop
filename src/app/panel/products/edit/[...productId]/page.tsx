@@ -4,10 +4,20 @@ import Category from "@/models/Category";
 import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
-async function EditProduct({ params }) {
+export default function EditProduct({ params }) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="form" />}>
+      <EditProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function EditProductContent({ params }) {
   await connection();
 
   try {
@@ -35,5 +45,3 @@ async function EditProduct({ params }) {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه ویرایش محصول" />;
   }
 }
-
-export default EditProduct;

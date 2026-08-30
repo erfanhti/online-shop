@@ -73,6 +73,11 @@ export async function updateProfile(
     const form = {
       name: formData.get("name") as string,
       email: formData.get("email") as string,
+      nationalCode: formData.get("nationalCode") as string,
+      province: formData.get("province") as string,
+      city: formData.get("city") as string,
+      phoneNumber: formData.get("phoneNumber") as string,
+      gender: formData.get("gender") as string,
     };
 
     const validated = profileSchema.safeParse(form);
@@ -101,6 +106,11 @@ export async function updateProfile(
     await User_Shop.findByIdAndUpdate(userId, {
       name: validated.data.name,
       email: validated.data.email,
+      nationalCode: validated.data.nationalCode || undefined,
+      province: validated.data.province || undefined,
+      city: validated.data.city || undefined,
+      phoneNumber: validated.data.phoneNumber || undefined,
+      gender: validated.data.gender || undefined,
       updatedAt: new Date(),
     });
 

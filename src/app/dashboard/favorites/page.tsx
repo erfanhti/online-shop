@@ -8,6 +8,8 @@ import Wishlist from "@/models/Wishlist";
 import connectDB from "@/utils/connectDB";
 import { paginationData } from "@/utils/paginationData";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 interface FavoritesPageProps {
   searchParams: Promise<{
@@ -15,7 +17,15 @@ interface FavoritesPageProps {
   }>;
 }
 
-async function Favorites({ searchParams }: FavoritesPageProps) {
+export default function Favorites({ searchParams }: FavoritesPageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="list" />}>
+      <FavoritesContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function FavoritesContent({ searchParams }: FavoritesPageProps) {
   await connection();
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
@@ -108,5 +118,3 @@ async function Favorites({ searchParams }: FavoritesPageProps) {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه علاقه مندی ها" />;
   }
 }
-
-export default Favorites;

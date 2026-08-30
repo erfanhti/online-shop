@@ -5,10 +5,18 @@ import connectDB from "@/utils/connectDB";
 import { getServerSession } from "next-auth";
 import Cart from "@/models/Cart";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
-export const instant = false;
+export default function Cart_Page() {
+  return (
+    <Suspense fallback={<PageSkeleton variant="cart" />}>
+      <CartContent />
+    </Suspense>
+  );
+}
 
-async function Cart_Page() {
+async function CartContent() {
   await connection();
   const session = await getServerSession(authOptions);
 
@@ -36,5 +44,3 @@ async function Cart_Page() {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه سبد خرید" />;
   }
 }
-
-export default Cart_Page;

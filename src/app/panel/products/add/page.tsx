@@ -3,8 +3,18 @@ import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import connectDB from "@/utils/connectDB";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
-async function AddProduct() {
+export default function AddProduct() {
+  return (
+    <Suspense fallback={<PageSkeleton variant="form" />}>
+      <AddProductContent />
+    </Suspense>
+  );
+}
+
+async function AddProductContent() {
   await connection();
 
   try {
@@ -23,5 +33,3 @@ async function AddProduct() {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه افزودن محصول" />;
   }
 }
-
-export default AddProduct;

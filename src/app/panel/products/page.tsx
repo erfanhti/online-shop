@@ -5,6 +5,8 @@ import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 import { paginationData } from "@/utils/paginationData";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -17,7 +19,15 @@ interface ProductsQuery {
   price?: { $gte?: number; $lte?: number };
 }
 
-async function Products({ searchParams }) {
+export default function Products({ searchParams }) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="table" />}>
+      <ProductsContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ProductsContent({ searchParams }) {
   await connection();
 
   try {
@@ -101,5 +111,3 @@ async function Products({ searchParams }) {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه لیست محصولات" />;
   }
 }
-
-export default Products;

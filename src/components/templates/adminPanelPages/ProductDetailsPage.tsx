@@ -72,6 +72,7 @@ function ProductDetailsPage({ product }: ProductDetailsPageProps) {
                   src={images[0]?.url}
                   alt={name}
                   fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="object-cover hover:scale-115 transition-transform duration-500"
                 />
               </div>

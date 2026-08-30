@@ -6,10 +6,20 @@ import WalletTransaction from "@/models/WalletTransaction";
 import ErrorPage from "@/components/templates/ErrorPage";
 import WalletPage from "@/components/templates/userPanelPages/WalletPage";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
-export default async function Wallet_Page() {
+export default function Wallet_Page() {
+  return (
+    <Suspense fallback={<PageSkeleton variant="dashboard" />}>
+      <Wallet_PageContent />
+    </Suspense>
+  );
+}
+
+async function Wallet_PageContent() {
   await connection();
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;

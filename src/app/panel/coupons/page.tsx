@@ -3,12 +3,22 @@ import CouponsPage from "@/components/templates/adminPanelPages/CouponsPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import { paginationData } from "@/utils/paginationData";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 interface CouponsPageProps {
   searchParams: Promise<{ page?: string | string[] }>;
 }
 
-async function Coupons({ searchParams }: CouponsPageProps) {
+export default function Coupons({ searchParams }: CouponsPageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="table" />}>
+      <CouponsContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function CouponsContent({ searchParams }: CouponsPageProps) {
   await connection();
 
   try {
@@ -33,5 +43,3 @@ async function Coupons({ searchParams }: CouponsPageProps) {
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه کدهای تخفیف" />;
   }
 }
-
-export default Coupons;

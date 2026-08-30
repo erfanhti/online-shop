@@ -5,9 +5,18 @@ import connectDB from "@/utils/connectDB";
 import ErrorPage from "@/components/templates/ErrorPage";
 import UserProfilePage from "@/components/templates/userPanelPages/UserProfilePage";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
+export default function Dashboard() {
+  return (
+    <Suspense fallback={<PageSkeleton variant="form" />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
 
-export default async function Dashboard() {
+async function DashboardContent() {
   await connection();
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
@@ -20,7 +29,7 @@ export default async function Dashboard() {
     }
 
     const user = await User_Shop.findOne({ _id: userId }).select(
-      "name email createdAt addresses",
+      "name email createdAt addresses nationalCode province city phoneNumber gender",
     );
 
     return <UserProfilePage user={JSON.parse(JSON.stringify(user))} />;

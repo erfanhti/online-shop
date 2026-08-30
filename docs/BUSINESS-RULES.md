@@ -4,6 +4,7 @@ This document records the current behavior of the application and serves as a de
 
 ## 1. Identity and Access
 
+- New passwords used during signup, password change, and password reset must be at least 8 characters and contain at least one English letter and one number. Signup, password change, and password reset also require password confirmation.
 - Cart, checkout, wallet, address, wishlist, and review operations require an authenticated user.
 - User dashboard pages require authentication; unauthenticated users are redirected to `/signin`.
 - Panel operations are restricted to users with the `ADMIN` role. Admin authorization must be checked through `requireAdmin`.

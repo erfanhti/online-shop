@@ -7,9 +7,18 @@ import connectDB from "@/utils/connectDB";
 import User_Shop from "@/models/User";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import LayoutSkeleton from "@/components/skeletons/LayoutSkeleton";
 
 interface DashboardLayoutProps {
   children: ReactNode;
+}
+
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
+  return (
+    <Suspense fallback={<LayoutSkeleton variant="dashboard" />}>
+      <AuthenticatedDashboard>{children}</AuthenticatedDashboard>
+    </Suspense>
+  );
 }
 
 async function AuthenticatedDashboard({ children }: DashboardLayoutProps) {
@@ -21,6 +30,7 @@ async function AuthenticatedDashboard({ children }: DashboardLayoutProps) {
   }
 
   await connectDB();
+
   const user = await User_Shop.findById(session.user.id)
     .select("name email createdAt")
     .lean();
@@ -29,19 +39,5 @@ async function AuthenticatedDashboard({ children }: DashboardLayoutProps) {
     <UserDashboardLayout user={JSON.parse(JSON.stringify(user))}>
       {children}
     </UserDashboardLayout>
-  );
-}
-
-export default function DashboardLayout({ children }: DashboardLayoutProps) {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center" dir="rtl">
-          <p>در حال بارگذاری داشبورد...</p>
-        </div>
-      }
-    >
-      <AuthenticatedDashboard>{children}</AuthenticatedDashboard>
-    </Suspense>
   );
 }

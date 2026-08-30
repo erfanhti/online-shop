@@ -11,12 +11,19 @@ export interface IAddress {
   isDefault: boolean;
 }
 
+export type UserGender = "male" | "female" | "other";
+
 interface IUser {
   _id: string;
   name: string;
   email: string;
   password: string;
   role: "USER" | "ADMIN";
+  nationalCode?: string;
+  province?: string;
+  city?: string;
+  phoneNumber?: string;
+  gender?: UserGender;
   addresses: IAddress[];
   resetPasswordToken?: string | null;
   resetPasswordExpires?: Date | null;
@@ -42,6 +49,11 @@ const userSchema = new Schema<IUser>({
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   role: { type: String, default: "USER" },
+  nationalCode: { type: String, trim: true },
+  province: { type: String, trim: true },
+  city: { type: String, trim: true },
+  phoneNumber: { type: String, trim: true },
+  gender: { type: String, enum: ["male", "female", "other"] },
   addresses: { type: [addressSchema], default: [] },
   resetPasswordToken: { type: String, default: null, select: false },
   resetPasswordExpires: { type: Date, default: null, select: false },

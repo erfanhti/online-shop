@@ -2,8 +2,18 @@ import OrderDetailPage from "@/components/templates/adminPanelPages/OrderDetailP
 import { getOrderById } from "@/actions/orderActions";
 import ErrorPage from "@/components/templates/ErrorPage";
 import { connection } from "next/server";
+import { Suspense } from "react";
+import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
-export default async function OrderDetail({ params }) {
+export default function OrderDetail({ params }) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="detail" />}>
+      <OrderDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function OrderDetailContent({ params }) {
   await connection();
 
   const {

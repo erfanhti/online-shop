@@ -6,37 +6,34 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../api/auth/[...nextauth]/route";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import LayoutSkeleton from "@/components/skeletons/LayoutSkeleton";
 
 interface PanelLayoutProps {
   children: ReactNode;
-}
-
-async function PanelLayout({ children }: PanelLayoutProps) {
-  await connection();
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user?.id || session?.user?.role !== "admin") {
-    redirect("/");
-  }
-  return (
-    <div>
-      <PanelAdminLayout>{children}</PanelAdminLayout>
-    </div>
-  );
 }
 
 export default function PanelLayoutWithSuspense({
   children,
 }: PanelLayoutProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center" dir="rtl">
-          <p>در حال بارگذاری پنل مدیریت...</p>
-        </div>
-      }
-    >
+    <Suspense fallback={<LayoutSkeleton variant="panel" />}>
       <PanelLayout>{children}</PanelLayout>
     </Suspense>
+  );
+}
+
+async function PanelLayout({ children }: PanelLayoutProps) {
+  await connection();
+
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
+
+  if (!userId || session?.user?.role !== "ADMIN") {
+    redirect("/");
+  }
+  return (
+    <div>
+      <PanelAdminLayout>{children}</PanelAdminLayout>
+    </div>
   );
 }
