@@ -10,6 +10,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
+const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
+
 export default function Dashboard() {
   return (
     <Suspense fallback={<PageSkeleton variant="dashboard" />}>
@@ -47,8 +49,8 @@ async function DashboardContent() {
 
     return (
       <UserDashboardPage
-        user={JSON.parse(JSON.stringify(user))}
-        orders={JSON.parse(JSON.stringify(orders))}
+        user={serialize(user)}
+        orders={serialize(orders)}
         favoritesCount={favoritesCount}
       />
     );

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../api/auth/[...nextauth]/route";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import LayoutSkeleton from "@/components/skeletons/LayoutSkeleton";
 
 interface PanelLayoutProps {
@@ -17,7 +17,9 @@ export default function PanelLayoutWithSuspense({
 }: PanelLayoutProps) {
   return (
     <Suspense fallback={<LayoutSkeleton variant="panel" />}>
-      <PanelLayout>{children}</PanelLayout>
+      <PanelLayout>
+        <ViewTransition>{children}</ViewTransition>
+      </PanelLayout>
     </Suspense>
   );
 }
@@ -28,7 +30,7 @@ async function PanelLayout({ children }: PanelLayoutProps) {
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
 
-  if (!userId || session?.user?.role !== "ADMIN") {
+  if (!userId || session.user.role !== "ADMIN") {
     redirect("/");
   }
   return (
