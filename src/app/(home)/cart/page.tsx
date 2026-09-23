@@ -19,15 +19,10 @@ export default function Cart_Page() {
 async function CartContent() {
   await connection();
   const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
 
   try {
     await connectDB();
-    const userId = session?.user?.id;
-    if (!userId) {
-      throw new Error(
-        "لطفا ابتدا وارد شوید تا بتوانید سبد خرید خود را مشاهده کنید.",
-      );
-    }
 
     const cart = await Cart.findOne({ userId }).populate({
       path: "items.productId",

@@ -11,14 +11,13 @@ import { getServerSession } from "next-auth";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
+import { redirect } from "next/navigation";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 export default function Checkout() {
   return (
-    <Suspense
-      fallback={<PageSkeleton variant="checkout" />}
-    >
+    <Suspense fallback={<PageSkeleton variant="checkout" />}>
       <CheckoutContent />
     </Suspense>
   );
@@ -26,14 +25,22 @@ export default function Checkout() {
 
 async function CheckoutContent() {
   await connection();
+  await connectDB();
+
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
 
-  try {
-    await connectDB();
+  if (!userId) {
+    redirect("/signin?callbackUrl=/checkout");
+  }
+  const cartData = await Cart.findOne({ userId }).populate("items.productId");
 
-    const [cartData, userData, shippingMethods, walletDoc] = await Promise.all([
-      Cart.findOne({ userId }).populate("items.productId"),
+  if (!cartData || cartData.items.length === 0) {
+    redirect("/cart");
+  }
+
+  try {
+    const [userData, shippingMethods, walletDoc] = await Promise.all([
       User_Shop.findById(userId).select("addresses"),
       getMethods(),
       Wallet.findOne({ userId }).lean(),

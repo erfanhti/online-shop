@@ -15,6 +15,10 @@ type SigninFormErrors = z.inferFlattenedErrors<
   typeof signinSchema
 >["fieldErrors"];
 
+interface SigninPageProps {
+  callbackUrl?: string;
+}
+
 interface SigninActionState {
   success?: boolean;
   message?: string;
@@ -22,12 +26,16 @@ interface SigninActionState {
   errors?: SigninFormErrors;
 }
 
-function SigninPage() {
+function SigninPage({ callbackUrl }: SigninPageProps) {
   const [state, formAction, isPending] = useActionState<
     SigninActionState | null | undefined,
     FormData
   >(signinHandler, null);
   const router = useRouter();
+  const safeCallbackUrl =
+    callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")
+      ? callbackUrl
+      : "/";
 
   async function signinHandler(
     _previousState: SigninActionState | null | undefined,
@@ -55,7 +63,7 @@ function SigninPage() {
         toast.success("با موفقیت وارد حساب کاربری خود شدید", {
           duration: 1500,
         });
-        setTimeout(() => router.replace("/"), 1500);
+        setTimeout(() => router.replace(safeCallbackUrl), 1500);
         return {
           success: true,
           message: "با موفقیت وارد حساب کاربری خود شدید",

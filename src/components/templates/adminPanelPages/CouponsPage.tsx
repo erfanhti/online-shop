@@ -38,6 +38,9 @@ export default function CouponsPage({
   totalCoupons = 0,
 }: CouponsPageProps) {
   const [date, setDate] = useState("");
+  const [couponType, setCouponType] = useState<"percentage" | "free_shipping">(
+    "percentage",
+  );
   const [state, formAction, isPending] = useActionState<
     CouponActionState,
     FormData
@@ -102,6 +105,25 @@ export default function CouponsPage({
 
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                نوع کد تخفیف
+              </label>
+              <select
+                name="type"
+                value={couponType}
+                onChange={(event) =>
+                  setCouponType(
+                    event.target.value as "percentage" | "free_shipping",
+                  )
+                }
+                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              >
+                <option value="percentage">تخفیف درصدی</option>
+                <option value="free_shipping">ارسال رایگان</option>
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 درصد تخفیف
               </label>
               <input
@@ -109,6 +131,7 @@ export default function CouponsPage({
                 name="percent"
                 min="1"
                 max="100"
+                disabled={couponType === "free_shipping"}
                 placeholder="مثلاً: 20"
                 className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
               />
@@ -137,7 +160,7 @@ export default function CouponsPage({
               <DatePicker
                 calendar={persian}
                 locale={persian_fa}
-                inputClass="custom-date-picker"
+                inputClass="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
                 containerClassName="w-full"
                 animations={[transition()]}
                 onChange={(date) => {
@@ -223,7 +246,9 @@ export default function CouponsPage({
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                        {e2p(coupon.percent)}٪ تخفیف
+                        {coupon.type === "free_shipping"
+                          ? "ارسال رایگان"
+                          : `${e2p(coupon.percent)}٪ تخفیف`}
                         {coupon.maxUse
                           ? ` · حداکثر ${e2p(coupon.maxUse)} بار`
                           : ""}

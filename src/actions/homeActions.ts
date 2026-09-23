@@ -69,7 +69,7 @@ export async function getHomePageData() {
     getBestSellingProducts(8),
     getNewestProducts(8),
     getDiscountedProducts(6),
-    Category.find().limit(8),
+  Category.find({ parentId: null }).sort({ name: 1 }).limit(8),
   ]);
 
   return {

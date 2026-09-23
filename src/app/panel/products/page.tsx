@@ -11,7 +11,7 @@ import PageSkeleton from "@/components/skeletons/PageSkeletons";
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 interface ProductsQuery {
-  category?: string;
+  category?: string | { $in: string[] };
   isActive?: boolean;
   discount?: number | { $gt: number };
   stock?: number | { $gt: number };
@@ -47,7 +47,33 @@ async function ProductsContent({ searchParams }) {
 
     const query: ProductsQuery = {};
 
-    if (category) query.category = category;
+    if (category) {
+      const categories = await Category.find().select("_id parentId").lean();
+      const categoryIds = new Set<string>([category]);
+      let parentIds = [category];
+      const visitedParentIds = new Set<string>();
+
+      while (parentIds.length > 0) {
+        parentIds = parentIds.filter((parentId) => {
+          if (visitedParentIds.has(parentId)) return false;
+          visitedParentIds.add(parentId);
+          return true;
+        });
+        if (parentIds.length === 0) break;
+
+        const children = categories.filter(
+          (item) => item.parentId && parentIds.includes(item.parentId.toString()),
+        );
+        const childIds = children
+          .map((item) => item._id.toString())
+          .filter((id) => !categoryIds.has(id));
+
+        childIds.forEach((id) => categoryIds.add(id));
+        parentIds = childIds;
+      }
+
+      query.category = { $in: Array.from(categoryIds) };
+    }
     if (isActive) query.isActive = isActive === "true";
     if (hasDiscount === "true") query.discount = { $gt: 0 };
     if (hasDiscount === "false") query.discount = 0;
@@ -83,7 +109,7 @@ async function ProductsContent({ searchParams }) {
           },
         ]),
 
-        Category.find().select("name"),
+        Category.find().select("name parentId").sort({ name: 1 }),
       ]);
 
     const dbStats = statsAggregation[0] || {

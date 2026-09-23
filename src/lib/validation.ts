@@ -91,6 +91,7 @@ export const productSchema = z
 export type ProductInput = z.infer<typeof productSchema>;
 
 export const categorySchema = z.object({
+  parentId: z.string().trim().nullable().optional(),
   name: z.string().trim().min(2, "نام دسته بندی حداقل 2 کاراکتر باید باشد"),
   slug: z.string().trim().min(2).toLowerCase(),
 });
@@ -138,6 +139,7 @@ export const checkoutSchema = z.object({
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
 export const couponSchema = z.object({
+  type: z.enum(["percentage", "free_shipping"]).default("percentage"),
   code: z.string().uppercase().trim().min(1, "وارد کردن کد تخفیف اجباری است"),
 
   percent: z.coerce

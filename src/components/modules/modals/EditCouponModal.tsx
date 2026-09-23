@@ -28,6 +28,9 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
 
   const [mounted, setMounted] = useState(false);
   const [date, setDate] = useState("");
+  const [couponType, setCouponType] = useState<"percentage" | "free_shipping">(
+    "percentage",
+  );
 
   const [state, formAction, isPending] = useActionState<
     CouponActionState,
@@ -41,6 +44,10 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (coupon) setCouponType(coupon.type ?? "percentage");
+  }, [coupon]);
 
   useEffect(() => {
     if (state.success === true && state.message) {
@@ -97,6 +104,25 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
 
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              نوع کد تخفیف
+            </label>
+            <select
+              name="type"
+              value={couponType}
+              onChange={(event) =>
+                setCouponType(
+                  event.target.value as "percentage" | "free_shipping",
+                )
+              }
+              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+            >
+              <option value="percentage">تخفیف درصدی</option>
+              <option value="free_shipping">ارسال رایگان</option>
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               درصد تخفیف
             </label>
             <input
@@ -105,6 +131,7 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
               defaultValue={coupon?.percent}
               min="1"
               max="100"
+              disabled={couponType === "free_shipping"}
               placeholder="مثلاً: 20"
               className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
             />
@@ -134,7 +161,7 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
             <DatePicker
               calendar={persian}
               locale={persian_fa}
-              inputClass="custom-date-picker"
+              inputClass="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
               containerClassName="w-full"
               animations={[transition()]}
               onChange={(date) => {

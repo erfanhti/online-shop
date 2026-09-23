@@ -3,6 +3,14 @@ import connectDB from "@/utils/connectDB";
 import { cacheLife } from "next/cache";
 import { connection, NextResponse } from "next/server";
 
+interface CategoryNode {
+  _id: string;
+  name: string;
+  slug: string;
+  parentId: string | null;
+  children: CategoryNode[];
+}
+
 export async function GET() {
   await connection();
 
@@ -26,7 +34,27 @@ async function getCategories() {
 
   await connectDB();
 
-  const categories = await Category.find();
+  const categories = await Category.find()
+    .select("_id name slug parentId")
+    .sort({ name: 1 })
+    .lean();
 
-  return JSON.parse(JSON.stringify(categories));
+  const nodes: CategoryNode[] = categories.map((category) => ({
+    _id: String(category._id),
+    name: category.name,
+    slug: category.slug,
+    parentId: category.parentId ? String(category.parentId) : null,
+    children: [],
+  }));
+
+  const nodeMap = new Map(nodes.map((node) => [node._id, node]));
+  const roots = nodes.filter((node) => !node.parentId);
+
+  nodes.forEach((node) => {
+    if (!node.parentId) return;
+    const parent = nodeMap.get(node.parentId);
+    if (parent) parent.children.push(node);
+  });
+
+  return roots;
 }

@@ -318,7 +318,7 @@ export async function createOrder(
       return { success: false, message: "روش ارسال معتبر نیست" };
     }
 
-    const shippingCost = Number(selectedShippingMethod.price ?? 0);
+    let shippingCost = Number(selectedShippingMethod.price ?? 0);
 
     let totalPrice = 0;
     for (const item of cart.items) {
@@ -338,9 +338,13 @@ export async function createOrder(
     if (form.couponCode) {
       const couponResult = await validateCoupon(form.couponCode);
       if (couponResult.valid) {
-        discountAmount = Math.round(
-          (totalPrice * (couponResult.percent ?? 0)) / 100,
-        );
+        if (couponResult.type === "free_shipping") {
+          shippingCost = 0;
+        } else {
+          discountAmount = Math.round(
+            (totalPrice * (couponResult.percent ?? 0)) / 100,
+          );
+        }
         appliedCoupon = form.couponCode;
       }
     }

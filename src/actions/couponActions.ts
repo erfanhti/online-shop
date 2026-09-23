@@ -8,6 +8,7 @@ import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import { revalidatePath } from "next/cache";
 import { SimpleActionResult } from "@/types/basicTypes";
+import { Types } from "mongoose";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -24,6 +25,7 @@ export interface CouponActionState {
 interface ValidateCouponResult {
   valid: boolean;
   message?: string;
+  type?: "percentage" | "free_shipping";
   percent?: number;
   code?: string;
 }
@@ -38,7 +40,10 @@ export async function createCoupon(
     await requireAdmin();
 
     const code = formData.get("code")?.toString().toUpperCase().trim();
-    const percent = Number(formData.get("percent"));
+    const type = formData.get("type")?.toString() || "percentage";
+    const percent = type === "free_shipping"
+      ? 1
+      : formData.get("percent");
     const expiresAt = (formData.get("expiresAt") as string) || null;
     const maxUse = formData.get("maxUse")
       ? Number(formData.get("maxUse"))
@@ -46,6 +51,7 @@ export async function createCoupon(
 
     const validateFields = couponSchema.safeParse({
       code,
+      type,
       percent,
       maxUse,
       expiresAt,
@@ -58,7 +64,14 @@ export async function createCoupon(
       };
     }
 
-    await Coupon.create({ code, percent, maxUse, expiresAt });
+    const { code: validatedCode, type: validatedType, percent: validatedPercent, maxUse: validatedMaxUse } = validateFields.data;
+    await Coupon.create({
+      code: validatedCode,
+      type: validatedType,
+      percent: validatedPercent,
+      maxUse: validatedMaxUse ?? null,
+      expiresAt,
+    });
 
     revalidatePath("/panel/coupons");
     return { success: true, message: `کد "${code}" با موفقیت ساخته شد` };
@@ -92,7 +105,26 @@ export async function deleteCoupon(id: string): Promise<SimpleActionResult> {
     await connectDB();
     await requireAdmin();
 
-    await Coupon.findByIdAndDelete(id);
+    if (!Types.ObjectId.isValid(id)) {
+      return { success: false, message: "شناسه کوپن نامعتبر است" };
+    }
+
+    const coupon = await Coupon.findById(id);
+    if (!coupon) {
+      return { success: false, message: "کوپن موردنظر پیدا نشد" };
+    }
+
+    if (coupon.used > 0) {
+      coupon.isActive = false;
+      await coupon.save();
+      revalidatePath("/panel/coupons");
+      return {
+        success: true,
+        message: "کوپن استفاده‌شده حذف نشد و غیرفعال شد",
+      };
+    }
+
+    await coupon.deleteOne();
     revalidatePath("/panel/coupons");
     return { success: true, message: "کد تخفیف با موفقیت حذف شد" };
   } catch (error) {
@@ -138,7 +170,12 @@ export async function validateCoupon(
     if (coupon.maxUse && coupon.used >= coupon.maxUse)
       return { valid: false, message: "ظرفیت استفاده از این کد تمام شده" };
 
-    return { valid: true, percent: coupon.percent, code: coupon.code };
+    return {
+      valid: true,
+      type: coupon.type ?? "percentage",
+      percent: coupon.percent,
+      code: coupon.code,
+    };
   } catch (error) {
     console.error("Validate Coupon Error :", error);
 
@@ -167,7 +204,10 @@ export async function editCoupon(
     await requireAdmin();
 
     const code = formData.get("code")?.toString().toUpperCase().trim();
-    const percent = Number(formData.get("percent"));
+    const type = formData.get("type")?.toString() || "percentage";
+    const percent = type === "free_shipping"
+      ? 1
+      : formData.get("percent");
     const expiresAt = (formData.get("expiresAt") as string) || null;
     const couponId = formData.get("id") as string;
     const maxUse = formData.get("maxUse")
@@ -176,6 +216,7 @@ export async function editCoupon(
 
     const validateFields = couponSchema.safeParse({
       code,
+      type,
       percent,
       maxUse,
       expiresAt,
@@ -188,12 +229,35 @@ export async function editCoupon(
       };
     }
 
+    if (!Types.ObjectId.isValid(couponId)) {
+      return { success: false, message: "شناسه کوپن نامعتبر است" };
+    }
+
+    const existingCoupon = await Coupon.findById(couponId).select(
+      "type percent used",
+    );
+    if (!existingCoupon) {
+      return { success: false, message: "کوپن موردنظر پیدا نشد" };
+    }
+
+    if (
+      existingCoupon.used > 0 &&
+      (existingCoupon.type !== validateFields.data.type ||
+        existingCoupon.percent !== validateFields.data.percent)
+    ) {
+      return {
+        success: false,
+        message: "نوع و درصد کوپن استفاده‌شده قابل تغییر نیست",
+      };
+    }
+
     const coupon = await Coupon.findByIdAndUpdate(
       couponId,
       {
-        code,
-        percent,
-        maxUse,
+        code: validateFields.data.code,
+        type: validateFields.data.type,
+        percent: validateFields.data.percent,
+        maxUse: validateFields.data.maxUse ?? null,
         expiresAt,
       },
       {

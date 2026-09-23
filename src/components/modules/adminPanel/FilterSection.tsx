@@ -3,14 +3,43 @@
 import { useCallback } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import PriceFilter from "@/components/elements/PriceFilter";
+import CategoryCombobox from "@/components/elements/CategoryCombobox";
 
 interface Category {
   name: string;
   _id: string;
+  parentId?: string | null;
 }
 
 interface FilterSectionProps {
   categoryList: Category[];
+}
+
+function getHierarchicalCategories(
+  categories: Category[],
+): Array<{ category: Category; level: number }> {
+  const childrenByParent = new Map<string, Category[]>();
+  const roots: Category[] = [];
+
+  categories.forEach((category) => {
+    if (category.parentId) {
+      const children = childrenByParent.get(category.parentId) ?? [];
+      children.push(category);
+      childrenByParent.set(category.parentId, children);
+    } else {
+      roots.push(category);
+    }
+  });
+
+  const result: Array<{ category: Category; level: number }> = [];
+  const visit = (category: Category, level: number) => {
+    result.push({ category, level });
+    (childrenByParent.get(category._id) ?? []).forEach((child) =>
+      visit(child, level + 1),
+    );
+  };
+  roots.forEach((root) => visit(root, 0));
+  return result;
 }
 
 function FilterSection({ categoryList }: FilterSectionProps) {
@@ -63,20 +92,14 @@ function FilterSection({ categoryList }: FilterSectionProps) {
           <label className="text-xs font-bold text-gray-400 dark:text-gray-300 mr-1 uppercase">
             دسته بندی
           </label>
-          <div className="relative">
-            <select
-              className={selectTagStyle}
-              value={searchParams.get("category") ?? ""}
-              onChange={(e) => filterChangeHandler("category", e.target.value)}
-            >
-              <option value="">همه محصولات</option>
-              {categoryList?.map((i) => (
-                <option key={i._id} value={i._id}>
-                  {i.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CategoryCombobox
+            id="product-category-filter"
+            categories={categoryList}
+            value={searchParams.get("category") ?? ""}
+            emptyLabel="همه محصولات"
+            onChange={(nextValue) => filterChangeHandler("category", nextValue)}
+            className="shadow-md rounded-xl"
+          />
         </div>
 
         {/* وضعیت نمایش و موجودی (گروه شده در یک ستون برای نظم بیشتر) */}

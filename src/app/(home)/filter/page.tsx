@@ -28,10 +28,33 @@ interface FilterPageProps {
 
 interface FilterQuery {
   isActive: boolean;
-  category?: string;
+  category?: string | { $in: string[] };
   discount?: number | { $gt?: number };
   stock?: number | { $gt?: number };
   price?: { $gte?: number; $lte?: number };
+}
+
+interface CategoryNode {
+  _id: string;
+  parentId?: string | null;
+  name: string;
+}
+
+async function getCategoryDescendantIds(categoryId: string): Promise<string[]> {
+  const ids = new Set<string>([categoryId]);
+  let frontier = [categoryId];
+
+  while (frontier.length > 0) {
+    const children = await Category.find({ parentId: { $in: frontier } })
+      .select("_id")
+      .lean();
+    frontier = children
+      .map((child) => String(child._id))
+      .filter((childId) => !ids.has(childId));
+    frontier.forEach((childId) => ids.add(childId));
+  }
+
+  return [...ids];
 }
 
 export default function Filter({ searchParams }: FilterPageProps) {
@@ -65,7 +88,10 @@ async function FilterContent({ searchParams }: FilterPageProps) {
 
     const query: FilterQuery = { isActive: true };
 
-    if (category) query.category = category;
+    const selectedCategoryIds = category
+      ? await getCategoryDescendantIds(category)
+      : [];
+    if (selectedCategoryIds.length > 0) query.category = { $in: selectedCategoryIds };
     if (isActive) query.isActive = isActive === "true";
     if (hasDiscount === "true") query.discount = { $gt: 0 };
     if (hasDiscount === "false") query.discount = 0;
@@ -109,7 +135,7 @@ async function FilterContent({ searchParams }: FilterPageProps) {
 
       Product.countDocuments(query),
 
-      Category.find().select("name"),
+      Category.find().select("name parentId").sort({ name: 1 }),
 
       // شمارش محصولات به ازای هر دسته‌بندی (بر اساس سایر فیلترهای فعال)
       Product.aggregate([
@@ -143,9 +169,22 @@ async function FilterContent({ searchParams }: FilterPageProps) {
     const totalPages = Math.ceil(totalCount / limit);
 
     // تبدیل نتایج aggregate به آبجکت‌های ساده key-value برای دسترسی راحت‌تر در کلاینت
-    const categoryCountsMap = categoryCounts.reduce<Record<string, number>>(
+    const rawCategoryCounts = categoryCounts.reduce<Record<string, number>>(
       (acc, item) => {
         if (item._id) acc[item._id.toString()] = item.count;
+        return acc;
+      },
+      {},
+    );
+
+    const categoryNodes = serialize(categoryList) as CategoryNode[];
+    const categoryCountsMap = categoryNodes.reduce<Record<string, number>>(
+      (acc, categoryNode) => {
+        const descendantIds = getDescendantIdsFromNodes(categoryNode._id, categoryNodes);
+        acc[categoryNode._id] = descendantIds.reduce(
+          (count, descendantId) => count + (rawCategoryCounts[descendantId] || 0),
+          0,
+        );
         return acc;
       },
       {},
@@ -188,4 +227,20 @@ async function FilterContent({ searchParams }: FilterPageProps) {
     console.error("Database error:", error);
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه فیلتر محصولات" />;
   }
+}
+
+function getDescendantIdsFromNodes(categoryId: string, nodes: CategoryNode[]): string[] {
+  const ids = new Set<string>([categoryId]);
+  let frontier = [categoryId];
+
+  while (frontier.length > 0) {
+    const nextFrontier = nodes
+      .filter((node) => node.parentId && frontier.includes(String(node.parentId)))
+      .map((node) => node._id)
+      .filter((id) => !ids.has(id));
+    nextFrontier.forEach((id) => ids.add(id));
+    frontier = nextFrontier;
+  }
+
+  return [...ids];
 }

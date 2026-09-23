@@ -12,7 +12,7 @@ interface FilterAccordionProps {
 export default function FilterAccordion({
   title,
   children,
-  defaultOpen = true,
+  defaultOpen = false,
 }: FilterAccordionProps) {
   const [isOpen, setIsOpen] = useState<boolean>(defaultOpen);
 

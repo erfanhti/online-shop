@@ -1,11 +1,13 @@
 "use server";
 
 import Category from "@/models/Category";
+import Product from "@/models/Product";
 import connectDB from "@/utils/connectDB";
 import { categorySchema } from "@/lib/validation";
 import { revalidatePath } from "next/cache";
 import { isAuthError, isMongoDuplicateError } from "@/utils/errorHelpers";
 import z from "zod";
+import { Types } from "mongoose";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import { SimpleActionResult } from "@/types/basicTypes";
 
@@ -33,7 +35,10 @@ export async function addCategory(
 
     const name = formData.get("name") as string;
     const slug = name.toString().toLowerCase().replace(/\s+/g, "-");
-    const form = { name, slug };
+    const parentIdValue = formData.get("parentId");
+    const parentId =
+      typeof parentIdValue === "string" && parentIdValue ? parentIdValue : null;
+    const form = { name, slug, parentId };
 
     const validateFields = categorySchema.safeParse(form);
 
@@ -45,8 +50,16 @@ export async function addCategory(
       };
     }
 
+    if (parentId && !Types.ObjectId.isValid(parentId)) {
+      return { success: false, message: "دسته والد نامعتبر است" };
+    }
+    if (parentId && !(await Category.exists({ _id: parentId }))) {
+      return { success: false, message: "دسته والد پیدا نشد" };
+    }
+
     await Category.create(form);
     revalidatePath("/panel/category");
+    revalidatePath("/api/categories");
 
     return { success: true, message: "دسته بندی با موفقیت ایجاد شد" };
   } catch (error) {
@@ -82,8 +95,24 @@ export async function deleteCategory(id: string): Promise<SimpleActionResult> {
     await connectDB();
     await requireAdmin();
 
-    await Category.findByIdAndDelete(id);
+    if (!Types.ObjectId.isValid(id)) {
+      return { success: false, message: "شناسه دسته‌بندی نامعتبر است" };
+    }
+    const hasProducts = await Product.exists({ category: id });
+    const hasChildren = await Category.exists({ parentId: id });
+    if (hasProducts || hasChildren) {
+      return {
+        success: false,
+        message: hasChildren
+          ? "این دسته زیرمجموعه دارد و قابل حذف نیست"
+          : "این دسته محصول دارد و قابل حذف نیست",
+      };
+    }
+    const deleted = await Category.findByIdAndDelete(id);
+    if (!deleted)
+      return { success: false, message: "دسته‌بندی مورد نظر پیدا نشد" };
     revalidatePath("/panel/category");
+    revalidatePath("/api/categories");
     return { success: true, message: "دسته بندی با موفقیت حذف شد" };
   } catch (error) {
     console.error("Delete Category Error:", error);
@@ -113,8 +142,11 @@ export async function editCategory(
     const name = formData.get("name") as string;
     const slug = name.toString().toLowerCase().replace(/\s+/g, "-");
     const categoryId = formData.get("id") as string;
+    const parentIdValue = formData.get("parentId");
+    const parentId =
+      typeof parentIdValue === "string" && parentIdValue ? parentIdValue : null;
 
-    const form = { name, slug };
+    const form = { name, slug, parentId };
 
     const validateFields = categorySchema.safeParse(form);
 
@@ -126,11 +158,48 @@ export async function editCategory(
       };
     }
 
+    if (!Types.ObjectId.isValid(categoryId)) {
+      return { success: false, message: "دسته‌بندی مورد نظر نامعتبر است" };
+    }
+    if (parentId && !Types.ObjectId.isValid(parentId)) {
+      return { success: false, message: "دسته والد نامعتبر است" };
+    }
+    if (parentId === categoryId) {
+      return { success: false, message: "یک دسته نمی‌تواند والد خودش باشد" };
+    }
+    if (parentId && !(await Category.exists({ _id: parentId }))) {
+      return { success: false, message: "دسته والد پیدا نشد" };
+    }
+
+    let ancestorId = parentId;
+    const visitedAncestorIds = new Set<string>();
+    while (ancestorId) {
+      if (visitedAncestorIds.has(ancestorId)) {
+        return {
+          success: false,
+          message: "ساختار دسته‌بندی فعلی دارای چرخه است و قابل ویرایش نیست",
+        };
+      }
+      visitedAncestorIds.add(ancestorId);
+
+      if (ancestorId === categoryId) {
+        return {
+          success: false,
+          message: "ایجاد چرخه در ساختار دسته‌بندی مجاز نیست",
+        };
+      }
+      const ancestor = await Category.findById(ancestorId)
+        .select("parentId")
+        .lean();
+      ancestorId = ancestor?.parentId ? String(ancestor.parentId) : null;
+    }
+
     const category = await Category.findByIdAndUpdate(
       categoryId,
       {
         name,
         slug,
+        parentId,
       },
       {
         new: true,
@@ -142,6 +211,7 @@ export async function editCategory(
       return { success: false, message: "دسته بندی مورد نظر پیدا نشد" };
 
     revalidatePath("/panel/category");
+    revalidatePath("/api/categories");
 
     return {
       success: true,

@@ -11,14 +11,16 @@ import {
   editCategory,
 } from "@/actions/categoryActions";
 import type { ICategory } from "@/models/Category";
+import { flattenCategoryOptions } from "@/utils/categoryTree";
 
 interface EditCategoryModalProps {
   categoryList: ICategory[];
+  allCategories: ICategory[];
 }
 
 const initialState: CategoryActionState = { success: false, message: "" };
 
-function EditCategoryModal({ categoryList }: EditCategoryModalProps) {
+function EditCategoryModal({ categoryList, allCategories }: EditCategoryModalProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -93,7 +95,27 @@ function EditCategoryModal({ categoryList }: EditCategoryModalProps) {
               placeholder="مثلاً: لوازم دیجیتال"
               className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
             />
-            <InputError error={state?.errors?.name} />
+          <InputError error={state?.errors?.name} />
+          </div>
+          <div className="flex flex-col gap-2 mt-4">
+            <label htmlFor="parentId" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              دسته والد <span className="text-xs text-gray-400">(اختیاری)</span>
+            </label>
+            <select
+              name="parentId"
+              id="parentId"
+              defaultValue={category?.parentId ?? ""}
+              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+            >
+              <option value="">بدون دسته والد (دسته اصلی)</option>
+              {flattenCategoryOptions(allCategories, categoryId ?? undefined).map(
+                ({ category: item, level }) => (
+                  <option key={item._id} value={item._id}>
+                    {"— ".repeat(level)}{item.name}
+                  </option>
+                ),
+              )}
+            </select>
           </div>
           <input type="hidden" name="id" value={categoryId} />
 

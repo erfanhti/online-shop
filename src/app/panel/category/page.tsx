@@ -2,14 +2,11 @@ import CategoryPage from "@/components/templates/adminPanelPages/CategoryPage";
 import ErrorPage from "@/components/templates/ErrorPage";
 import Category from "@/models/Category";
 import connectDB from "@/utils/connectDB";
-import { paginationData } from "@/utils/paginationData";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
-interface CategoryPageProps {
-  searchParams: Promise<{ page?: string | string[] }>;
-}
+interface CategoryPageProps { searchParams: Promise<{ page?: string | string[] }>; }
 
 export default function CategoryManage({ searchParams }: CategoryPageProps) {
   return (
@@ -25,23 +22,16 @@ async function CategoryManageContent({ searchParams }: CategoryPageProps) {
   try {
     await connectDB();
 
-    const { currentPage, skip, limit } = await paginationData(searchParams, 10);
-
-    const totalCategories = await Category.countDocuments();
-
-    const totalPages = Math.ceil(totalCategories / limit);
-
-    const paginatedCategories = await Category.find()
-      .skip(skip)
-      .limit(limit)
+    const categories = await Category.find().sort({ name: 1 }).lean();
+    const allCategories = await Category.find()
+      .select("_id name parentId")
+      .sort({ name: 1 })
       .lean();
 
     return (
       <CategoryPage
-        categoryList={JSON.parse(JSON.stringify(paginatedCategories))}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalCategories={totalCategories}
+        categoryList={JSON.parse(JSON.stringify(categories))}
+        allCategories={JSON.parse(JSON.stringify(allCategories))}
       />
     );
   } catch (error) {

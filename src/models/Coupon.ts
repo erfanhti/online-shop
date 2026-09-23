@@ -1,8 +1,11 @@
 import { model, models, Schema } from "mongoose";
 
+export type CouponType = "percentage" | "free_shipping";
+
 export interface ICoupon {
   _id: string;
   code: string;
+  type: CouponType;
   percent: number;
   maxUse: number | null;
   used: number;
@@ -20,6 +23,12 @@ const couponSchema = new Schema<ICoupon>(
       unique: true,
       uppercase: true,
       trim: true,
+    },
+    type: {
+      type: String,
+      enum: ["percentage", "free_shipping"],
+      default: "percentage",
+      required: true,
     },
     percent: { type: Number, required: true, min: 1, max: 100 },
     maxUse: { type: Number, default: null, min: 1 },

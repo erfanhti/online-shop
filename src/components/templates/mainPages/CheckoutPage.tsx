@@ -36,6 +36,7 @@ interface CheckoutUser {
 }
 
 interface Discount {
+  type: "percentage" | "free_shipping";
   percent: number;
   code: string;
 }
@@ -87,7 +88,8 @@ export default function CheckoutPage({
   const selectedShippingOption = initialShippingMethods?.find(
     (m) => m.value === shippingMethod,
   );
-  const shippingCost = selectedShippingOption?.price || 0;
+  const shippingCost =
+    discount?.type === "free_shipping" ? 0 : selectedShippingOption?.price || 0;
 
   const totalItemsCount = items.reduce((acc, item) => acc + item.quantity, 0);
   const totalProductsPrice = items.reduce(
@@ -97,7 +99,7 @@ export default function CheckoutPage({
     0,
   );
 
-  const discountAmount = discount
+  const discountAmount = discount?.type === "percentage"
     ? Math.round((totalProductsPrice * discount.percent) / 100)
     : 0;
 
@@ -134,9 +136,17 @@ export default function CheckoutPage({
     startTransition(async () => {
       if (!couponCode.trim()) return;
       const result = await validateCoupon(couponCode);
-      if (result.valid === true && result.percent && result.code) {
-        setDiscount({ percent: result.percent, code: result.code });
-        toast.success(`کد تخفیف ${e2p(result.percent)}٪ اعمال شد`);
+      if (result.valid === true && result.type && result.code) {
+        setDiscount({
+          type: result.type ?? "percentage",
+          percent: result.percent ?? 0,
+          code: result.code,
+        });
+        toast.success(
+          result.type === "free_shipping"
+            ? "کد ارسال رایگان اعمال شد"
+            : `کد تخفیف ${e2p(result.percent ?? 0)}٪ اعمال شد`,
+        );
       } else if (result.valid === false && result.message) {
         toast.error(result.message);
         setDiscount(null);
@@ -383,7 +393,11 @@ export default function CheckoutPage({
                 </div>
                 {discount && (
                   <div className="flex justify-between text-green-600">
-                    <span>تخفیف ({sp(discount.percent)}٪)</span>
+                    <span>
+                      {discount.type === "free_shipping"
+                        ? "ارسال رایگان"
+                        : `تخفیف (${sp(discount.percent)}٪)`}
+                    </span>
                     <span className="font-bold">
                       {sp(discountAmount)} تومان
                     </span>

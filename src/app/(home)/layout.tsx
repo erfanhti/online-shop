@@ -2,7 +2,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { getCartCount } from "@/utils/getCartCount";
 import { CartProvider } from "@/context/CartContext";
-import { Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
 import type { ReactNode } from "react";
 import LayoutSkeleton from "@/components/skeletons/LayoutSkeleton";
 
@@ -37,9 +37,7 @@ function CartShell({ children, cartCount, header }: CartShellProps) {
   return (
     <CartProvider cartData={cartCount}>
       {header}
-      <ViewTransition>
-        <main className="grow">{children}</main>
-      </ViewTransition>
+      <main className="grow">{children}</main>
     </CartProvider>
   );
 }

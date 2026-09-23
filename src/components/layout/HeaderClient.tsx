@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Store,
   Menu,
@@ -173,7 +173,7 @@ export default function HeaderClient({ session }: HeaderClientProps) {
               باز کردن منوی دسته‌بندی باعث بسته شدن کل سایدبار نشود 
             */}
             <div className="mb-2">
-              <CategoryDropDownMenu />
+              <CategoryDropDownMenu closeMenu={closeMenu} />
             </div>
 
             <nav className="flex flex-col gap-1.5 mt-2 border-t border-gray-100 dark:border-gray-800 pt-4">

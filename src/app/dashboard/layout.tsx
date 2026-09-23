@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import UserDashboardLayout from "@/components/layout/UserDashboardLayout";
 import connectDB from "@/utils/connectDB";
 import User_Shop from "@/models/User";
-import { Suspense, ViewTransition } from "react";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import LayoutSkeleton from "@/components/skeletons/LayoutSkeleton";
 
@@ -17,7 +17,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <Suspense fallback={<LayoutSkeleton variant="dashboard" />}>
       <AuthenticatedDashboard>
-        <ViewTransition>{children}</ViewTransition>
+        {children}
       </AuthenticatedDashboard>
     </Suspense>
   );

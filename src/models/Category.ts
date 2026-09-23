@@ -4,6 +4,7 @@ export interface ICategory {
   _id: string;
   name: string;
   slug: string;
+  parentId?: string | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -17,6 +18,12 @@ const categorySchema = new Schema<ICategory>(
       unique: true,
       lowercase: true,
       trim: true,
+    },
+    parentId: {
+      type: Schema.Types.ObjectId,
+      ref: "Category",
+      default: null,
+      index: true,
     },
   },
   { timestamps: true },
