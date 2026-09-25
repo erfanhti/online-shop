@@ -6,17 +6,15 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
-interface CategoryPageProps { searchParams: Promise<{ page?: string | string[] }>; }
-
-export default function CategoryManage({ searchParams }: CategoryPageProps) {
+export default function CategoryManage() {
   return (
     <Suspense fallback={<PageSkeleton variant="table" />}>
-      <CategoryManageContent searchParams={searchParams} />
+      <CategoryManageContent />
     </Suspense>
   );
 }
 
-async function CategoryManageContent({ searchParams }: CategoryPageProps) {
+async function CategoryManageContent() {
   await connection();
 
   try {

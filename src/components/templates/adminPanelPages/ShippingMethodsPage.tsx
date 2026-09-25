@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import InputError from "@/components/elements/InputError";
 import ConfirmModal from "@/components/modules/modals/ConfirmModal";
 import DeleteButton from "@/components/elements/DeleteButton";
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import { SquarePen } from "lucide-react";
@@ -14,6 +14,7 @@ import {
   type ShippingMethodActionState,
 } from "@/actions/ShippingMethodActions";
 import type { IShippingMethod } from "@/models/ShippingMethod";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface ShippingMethodsPageProps {
   shippingMethods: IShippingMethod[];
@@ -23,6 +24,7 @@ const initialState: ShippingMethodActionState = {
   message: "",
   success: false,
   errors: {},
+  actionId: null,
 };
 
 export default function ShippingMethodsPage({
@@ -39,13 +41,7 @@ export default function ShippingMethodsPage({
 
   const methodId = searchParams.get("methodId");
 
-  useEffect(() => {
-    if (state.success === true && state.message) {
-      toast.success(state.message, { duration: 2000 });
-    } else if (state.success === false && state.message) {
-      toast.error(state.message, { duration: 2000 });
-    }
-  }, [state]);
+  useActionToast(state);
 
   const deleteShippingMethodHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);

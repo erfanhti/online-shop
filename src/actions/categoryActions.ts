@@ -20,12 +20,12 @@ export interface CategoryActionState {
   message: string;
   errors?: CategoryFormErrors;
   existCategory?: boolean;
+  actionId?: string | null;
 }
 
 //////////////////
 //Create Category
-
-export async function addCategory(
+async function addCategoryInternal(
   _previousState: CategoryActionState,
   formData: FormData,
 ): Promise<CategoryActionState> {
@@ -34,11 +34,19 @@ export async function addCategory(
     await requireAdmin();
 
     const name = formData.get("name") as string;
+
     const slug = name.toString().toLowerCase().replace(/\s+/g, "-");
+
     const parentIdValue = formData.get("parentId");
+
     const parentId =
       typeof parentIdValue === "string" && parentIdValue ? parentIdValue : null;
-    const form = { name, slug, parentId };
+
+    const form = {
+      name,
+      slug,
+      parentId,
+    };
 
     const validateFields = categorySchema.safeParse(form);
 
@@ -51,17 +59,27 @@ export async function addCategory(
     }
 
     if (parentId && !Types.ObjectId.isValid(parentId)) {
-      return { success: false, message: "دسته والد نامعتبر است" };
+      return {
+        success: false,
+        message: "دسته والد نامعتبر است",
+      };
     }
+
     if (parentId && !(await Category.exists({ _id: parentId }))) {
-      return { success: false, message: "دسته والد پیدا نشد" };
+      return {
+        success: false,
+        message: "دسته والد پیدا نشد",
+      };
     }
 
     await Category.create(form);
-    revalidatePath("/panel/category");
-    revalidatePath("/api/categories");
 
-    return { success: true, message: "دسته بندی با موفقیت ایجاد شد" };
+    revalidatePath("/panel/category");
+
+    return {
+      success: true,
+      message: "دسته بندی با موفقیت ایجاد شد",
+    };
   } catch (error) {
     console.error("Add Category Error:", error);
 
@@ -85,6 +103,14 @@ export async function addCategory(
       message: "خطایی در سرور رخ داد لطفا دوباره تلاش کنید",
     };
   }
+}
+
+export async function addCategory(
+  previousState: CategoryActionState,
+  formData: FormData,
+): Promise<CategoryActionState> {
+  const result = await addCategoryInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }
 
 //////////////////
@@ -131,7 +157,7 @@ export async function deleteCategory(id: string): Promise<SimpleActionResult> {
 //////////////////
 //Edit Category
 
-export async function editCategory(
+async function editCategoryInternal(
   _previousState: CategoryActionState,
   formData: FormData,
 ): Promise<CategoryActionState> {
@@ -239,4 +265,12 @@ export async function editCategory(
       message: "خطایی در فرآیند ویرایش دسته بندی رخ داد!",
     };
   }
+}
+
+export async function editCategory(
+  previousState: CategoryActionState,
+  formData: FormData,
+): Promise<CategoryActionState> {
+  const result = await editCategoryInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }

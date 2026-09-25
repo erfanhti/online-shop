@@ -1,7 +1,6 @@
 "use client";
 
 import InputError from "@/components/elements/InputError";
-import toast from "react-hot-toast";
 import { Loader2, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
@@ -12,13 +11,14 @@ import {
 } from "@/actions/categoryActions";
 import type { ICategory } from "@/models/Category";
 import { flattenCategoryOptions } from "@/utils/categoryTree";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface EditCategoryModalProps {
   categoryList: ICategory[];
   allCategories: ICategory[];
 }
 
-const initialState: CategoryActionState = { success: false, message: "" };
+const initialState: CategoryActionState = { success: false, message: "", actionId: null };
 
 function EditCategoryModal({ categoryList, allCategories }: EditCategoryModalProps) {
   const router = useRouter();
@@ -36,16 +36,15 @@ function EditCategoryModal({ categoryList, allCategories }: EditCategoryModalPro
 
   const category = categoryList?.find((i) => i._id === categoryId);
 
+  useActionToast(state, 1500);
+
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
     if (state.success === true&& state.message) {
-      toast.success(state.message, { duration: 1500 });
       closeModal();
-    } else if (state.success === false && state.message) {
-      toast.error(state.message, { duration: 2000 });
     }
   }, [state]);
 

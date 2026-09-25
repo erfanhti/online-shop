@@ -12,6 +12,7 @@ export interface SignupActionState {
   success: boolean;
   message: string;
   errors?: AuthFormErrors;
+  actionId?: string | null;
 }
 
 interface SignupApiResponse {
@@ -20,7 +21,7 @@ interface SignupApiResponse {
   error?: string;
 }
 
-async function signupHandler(
+async function signupHandlerInternal(
   _previousState: SignupActionState | null | undefined,
   formData: FormData,
 ): Promise<SignupActionState | undefined> {
@@ -50,6 +51,14 @@ async function signupHandler(
   } catch (error: unknown) {
     return { success: false, message: (error as { data?: { error?: string } } | null)?.data?.error ?? "خطایی رخ داد" };
   }
+}
+
+async function signupHandler(
+  previousState: SignupActionState | null | undefined,
+  formData: FormData,
+): Promise<SignupActionState | undefined> {
+  const result = await signupHandlerInternal(previousState, formData);
+  return result ? { ...result, actionId: crypto.randomUUID() } : undefined;
 }
 
 export { signupHandler };

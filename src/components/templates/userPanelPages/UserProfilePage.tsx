@@ -3,7 +3,6 @@
 import { useActionState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { User, Lock, Save } from "lucide-react";
-import toast from "react-hot-toast";
 import { e2p } from "@/utils/replaceNumbers";
 import type { IUser } from "@/models/User";
 import {
@@ -12,6 +11,7 @@ import {
   type ProfileActionState,
   type PasswordActionState,
 } from "@/actions/profileActions";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface ProfilePageProps {
   user: IUser;
@@ -23,12 +23,14 @@ const initialProfileState: ProfileActionState = {
   errors: {},
   updatedEmail: "",
   updatedName: "",
+  actionId: null,
 };
 
 const initialPasswordState: PasswordActionState = {
   success: false,
   message: "",
   errors: {},
+  actionId: null,
 };
 
 export default function ProfilePage({ user }: ProfilePageProps) {
@@ -44,25 +46,18 @@ export default function ProfilePage({ user }: ProfilePageProps) {
     FormData
   >(updatePassword, initialPasswordState);
 
+  useActionToast(profileState);
+  useActionToast(passwordState);
+
   useEffect(() => {
     if (profileState.success === true && profileState.message) {
-      toast.success(profileState.message);
       // آپدیت session بدون نیاز به refresh صفحه
       update({
         name: profileState.updatedName,
         email: profileState.updatedEmail,
       });
-    } else if (profileState.success === false && profileState.message) {
-      toast.error(profileState.message);
     }
   }, [profileState]);
-
-  useEffect(() => {
-    if (passwordState.success === true && passwordState.message)
-      toast.success(passwordState.message);
-    else if (passwordState.success === false && passwordState.message)
-      toast.error(passwordState.message);
-  }, [passwordState]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-full">

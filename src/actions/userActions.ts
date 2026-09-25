@@ -20,12 +20,13 @@ export interface UserActionState {
   success: boolean;
   message: string;
   errors?: UserFormErrors;
+  actionId?: string | null;
 }
 
 /////////////////
 //Edit User
 
-export async function editUser(
+async function editUserInternal(
   _previousState: UserActionState,
   formData: FormData,
 ): Promise<UserActionState> {
@@ -87,6 +88,14 @@ export async function editUser(
 
     return { success: false, message: "خطایی در برقرای با سرور رخ داده است !" };
   }
+}
+
+export async function editUser(
+  previousState: UserActionState,
+  formData: FormData,
+): Promise<UserActionState> {
+  const result = await editUserInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }
 
 //////////////////

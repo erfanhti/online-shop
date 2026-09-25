@@ -1,6 +1,5 @@
 "use client";
 
-import toast from "react-hot-toast";
 import InputError from "@/components/elements/InputError";
 import { sp } from "@/utils/replaceNumbers";
 import { Loader2, Wallet as WalletIcon, X, Plus, Minus } from "lucide-react";
@@ -12,6 +11,7 @@ import {
   adminAdjustWallet,
   getUserWallet,
 } from "@/actions/walletActions";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface EditUserWalletModalProps {
   userId: string;
@@ -20,7 +20,7 @@ interface EditUserWalletModalProps {
 
 type WalletActionType = "add" | "deduct";
 
-const initialState: AdminWalletActionState = { success: false, message: "" };
+const initialState: AdminWalletActionState = { success: false, message: "", actionId: null };
 
 function EditUserWalletModal({ userId, userName }: EditUserWalletModalProps) {
   const router = useRouter();
@@ -36,6 +36,8 @@ function EditUserWalletModal({ userId, userName }: EditUserWalletModalProps) {
     AdminWalletActionState,
     FormData
   >(adminAdjustWallet, initialState);
+
+  useActionToast(state, 1500);
 
   useEffect(() => {
     setMounted(true);
@@ -58,10 +60,7 @@ function EditUserWalletModal({ userId, userName }: EditUserWalletModalProps) {
 
   useEffect(() => {
     if (state.success === true && state.message) {
-      toast.success(state.message, { duration: 1500 });
       if (typeof state.newBalance === "number") setBalance(state.newBalance);
-    } else if (state.success === false && state.message) {
-      toast.error(state.message, { duration: 2500 });
     }
   }, [state]);
 

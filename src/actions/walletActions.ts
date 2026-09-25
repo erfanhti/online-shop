@@ -31,12 +31,14 @@ export interface WalletChargeActionState {
   errors?: WalletChargeFormErrors;
   redirect?: boolean;
   paymentUrl?: string;
+  actionId?: string | null;
 }
 
 export interface AdminWalletActionState {
   success: boolean;
   message: string;
   errors?: AdminWalletFormErrors;
+  actionId?: string | null;
   newBalance?: number;
 }
 
@@ -240,7 +242,7 @@ export async function getMyWalletTransactions({
 // ─────────────────────────────────────────
 // کاربر: درخواست شارژ کیف پول از طریق زرین‌پال
 // ─────────────────────────────────────────
-export async function requestWalletCharge(
+async function requestWalletChargeInternal(
   _previousState: WalletChargeActionState,
   formData: FormData,
 ): Promise<WalletChargeActionState> {
@@ -335,7 +337,7 @@ export async function getUserWallet(
 // ─────────────────────────────────────────
 // ادمین: افزایش/کاهش دستی موجودی کیف پول کاربر
 // ─────────────────────────────────────────
-export async function adminAdjustWallet(
+async function adminAdjustWalletInternal(
   _previousState: AdminWalletActionState,
   formData: FormData,
 ): Promise<AdminWalletActionState> {
@@ -411,4 +413,20 @@ export async function adminAdjustWallet(
       message: "خطایی در فرآیند تغییر موجودی کیف پول رخ داد",
     };
   }
+}
+
+export async function requestWalletCharge(
+  previousState: WalletChargeActionState,
+  formData: FormData,
+): Promise<WalletChargeActionState> {
+  const result = await requestWalletChargeInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
+}
+
+export async function adminAdjustWallet(
+  previousState: AdminWalletActionState,
+  formData: FormData,
+): Promise<AdminWalletActionState> {
+  const result = await adminAdjustWalletInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }

@@ -20,6 +20,7 @@ export interface ForgotPasswordActionState {
   success: boolean;
   message: string;
   errors?: ForgotPasswordFormErrors;
+  actionId?: string | null;
 }
 
 export interface ResetPasswordActionState {
@@ -27,6 +28,7 @@ export interface ResetPasswordActionState {
   message: string;
   errors?: ResetPasswordFormErrors;
   expired?: boolean;
+  actionId?: string | null;
 }
 
 const RESET_TOKEN_EXPIRY_MS = 15 * 60 * 1000; // ۱۵ دقیقه
@@ -34,7 +36,7 @@ const RESET_TOKEN_EXPIRY_MS = 15 * 60 * 1000; // ۱۵ دقیقه
 // ─────────────────────────────────────────
 // مرحله ۱: درخواست لینک بازیابی
 // ─────────────────────────────────────────
-export async function requestPasswordReset(
+async function requestPasswordResetInternal(
   _previousState: ForgotPasswordActionState | null | undefined,
   formData: FormData,
 ): Promise<ForgotPasswordActionState> {
@@ -92,6 +94,14 @@ export async function requestPasswordReset(
   }
 }
 
+export async function requestPasswordReset(
+  previousState: ForgotPasswordActionState | null | undefined,
+  formData: FormData,
+): Promise<ForgotPasswordActionState> {
+  const result = await requestPasswordResetInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
+}
+
 // ─────────────────────────────────────────
 // مرحله ۲: بررسی اعتبار توکن (برای نمایش/عدم نمایش فرم)
 // ─────────────────────────────────────────
@@ -120,7 +130,7 @@ export async function verifyResetToken(
 // ─────────────────────────────────────────
 // مرحله ۳: ثبت رمز عبور جدید
 // ─────────────────────────────────────────
-export async function resetPassword(
+async function resetPasswordInternal(
   token: string,
   _previousState: ResetPasswordActionState | null | undefined,
   formData: FormData,
@@ -177,4 +187,13 @@ export async function resetPassword(
       message: "خطایی در سرور رخ داد، لطفا دوباره تلاش کنید",
     };
   }
+}
+
+export async function resetPassword(
+  token: string,
+  previousState: ResetPasswordActionState | null | undefined,
+  formData: FormData,
+): Promise<ResetPasswordActionState> {
+  const result = await resetPasswordInternal(token, previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }

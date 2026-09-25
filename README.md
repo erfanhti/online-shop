@@ -247,3 +247,12 @@ npx tsc --noEmit
 ## مجوز
 
 در حال حاضر مجوز مستقلی برای این پروژه تعریف نشده است. در صورت انتشار عمومی، نوع مجوز استفاده را مشخص کنید.
+## Toast و نتایج Server Action
+
+در فرم‌هایی که با `useActionState` و Server Action کار می‌کنند، نتیجه‌ی action باید یک `actionId` یکتا داشته باشد؛ این شناسه در پاسخ‌های موفق، validation و خطا تولید می‌شود.
+
+کامپوننت‌های کلاینت برای نمایش پیام از `src/hooks/useActionToast.ts` استفاده می‌کنند. این hook شناسه‌های مصرف‌شده را در `sessionStorage` نگه می‌دارد تا اگر Next.js نتیجه‌ی قبلی را به‌دلیل Router Cache، navigation یا remount دوباره در اختیار کامپوننت قرار داد، toast تکراری نمایش داده نشود.
+
+علت این الگو این است که مقدار `useActionState` یک state پایدار است و event یک‌بارمصرف نیست. وابسته کردن مستقیم toast به `useEffect` می‌تواند بعد از برگشت به مسیر، همان پیام را دوباره نمایش دهد.
+
+`useActionToast` فقط مسئول toast است؛ redirect، بستن modal، بروزرسانی session و سایر side effectها باید در effect یا handler مستقل خودشان باقی بمانند. actionهایی که toast را مستقیماً داخل event handler نمایش می‌دهند، به این الگو نیاز ندارند.

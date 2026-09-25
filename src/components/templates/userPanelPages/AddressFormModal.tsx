@@ -1,13 +1,13 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import toast from "react-hot-toast";
 import { X, Save } from "lucide-react";
 import {
   addAddress,
   AddressActionState,
   updateAddress,
 } from "@/actions/profileActions";
+import { useActionToast } from "@/hooks/useActionToast";
 import type { IAddress } from "@/models/User";
 
 interface AddressFormModalProps {
@@ -29,6 +29,7 @@ const initialState: AddressActionState = {
   success: false,
   message: "",
   errors: {},
+  actionId: null,
 };
 
 export default function AddressFormModal({
@@ -43,12 +44,11 @@ export default function AddressFormModal({
     FormData
   >(action, initialState);
 
+  useActionToast(state);
+
   useEffect(() => {
     if (state.success === true && state.message) {
-      toast.success(state.message);
       onClose();
-    } else if (state.success === false && state.message) {
-      toast.error(state.message);
     }
   }, [state]);
 

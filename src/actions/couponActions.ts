@@ -20,6 +20,7 @@ export interface CouponActionState {
   success: boolean;
   message: string;
   errors?: CouponFormErrors;
+  actionId?: string | null;
 }
 
 interface ValidateCouponResult {
@@ -31,7 +32,7 @@ interface ValidateCouponResult {
 }
 
 // ---- ادمین: ساخت کوپن ----
-export async function createCoupon(
+async function createCouponInternal(
   _previousState: CouponActionState,
   formData: FormData,
 ): Promise<CouponActionState> {
@@ -41,9 +42,7 @@ export async function createCoupon(
 
     const code = formData.get("code")?.toString().toUpperCase().trim();
     const type = formData.get("type")?.toString() || "percentage";
-    const percent = type === "free_shipping"
-      ? 1
-      : formData.get("percent");
+    const percent = type === "free_shipping" ? 1 : formData.get("percent");
     const expiresAt = (formData.get("expiresAt") as string) || null;
     const maxUse = formData.get("maxUse")
       ? Number(formData.get("maxUse"))
@@ -64,7 +63,12 @@ export async function createCoupon(
       };
     }
 
-    const { code: validatedCode, type: validatedType, percent: validatedPercent, maxUse: validatedMaxUse } = validateFields.data;
+    const {
+      code: validatedCode,
+      type: validatedType,
+      percent: validatedPercent,
+      maxUse: validatedMaxUse,
+    } = validateFields.data;
     await Coupon.create({
       code: validatedCode,
       type: validatedType,
@@ -99,6 +103,14 @@ export async function createCoupon(
   }
 }
 
+export async function createCoupon(
+  previousState: CouponActionState,
+  formData: FormData,
+): Promise<CouponActionState> {
+  const result = await createCouponInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
+}
+
 // ---- ادمین: حذف کوپن ----
 export async function deleteCoupon(id: string): Promise<SimpleActionResult> {
   try {
@@ -112,16 +124,6 @@ export async function deleteCoupon(id: string): Promise<SimpleActionResult> {
     const coupon = await Coupon.findById(id);
     if (!coupon) {
       return { success: false, message: "کوپن موردنظر پیدا نشد" };
-    }
-
-    if (coupon.used > 0) {
-      coupon.isActive = false;
-      await coupon.save();
-      revalidatePath("/panel/coupons");
-      return {
-        success: true,
-        message: "کوپن استفاده‌شده حذف نشد و غیرفعال شد",
-      };
     }
 
     await coupon.deleteOne();
@@ -138,6 +140,39 @@ export async function deleteCoupon(id: string): Promise<SimpleActionResult> {
     }
 
     return { success: false, message: "خطایی در فرآیند حذف کد تخفیف رخ داد!" };
+  }
+}
+
+export async function toggleCouponStatus(
+  id: string,
+  isActive: boolean,
+): Promise<SimpleActionResult> {
+  try {
+    await connectDB();
+    await requireAdmin();
+    if (!Types.ObjectId.isValid(id)) {
+      return { success: false, message: "شناسه کوپن نامعتبر است" };
+    }
+    const coupon = await Coupon.findByIdAndUpdate(
+      id,
+      { $set: { isActive } },
+      { new: true, runValidators: true },
+    );
+    if (!coupon) return { success: false, message: "کوپن موردنظر پیدا نشد" };
+    revalidatePath("/panel/coupons");
+    return {
+      success: true,
+      message: isActive ? "کوپن فعال شد" : "کوپن غیرفعال شد",
+    };
+  } catch (error) {
+    console.error("Toggle Coupon Status Error:", error);
+    if (isAuthError(error)) {
+      return {
+        success: false,
+        message: "شما دسترسی لازم برای این عملیات را ندارید",
+      };
+    }
+    return { success: false, message: "تغییر وضعیت کوپن انجام نشد" };
   }
 }
 
@@ -195,7 +230,7 @@ export async function validateCoupon(
 
 // ---- کاربر: ویرایش کد تخفیف ----
 
-export async function editCoupon(
+async function editCouponInternal(
   _previousState: CouponActionState,
   formData: FormData,
 ): Promise<CouponActionState> {
@@ -205,9 +240,7 @@ export async function editCoupon(
 
     const code = formData.get("code")?.toString().toUpperCase().trim();
     const type = formData.get("type")?.toString() || "percentage";
-    const percent = type === "free_shipping"
-      ? 1
-      : formData.get("percent");
+    const percent = type === "free_shipping" ? 1 : formData.get("percent");
     const expiresAt = (formData.get("expiresAt") as string) || null;
     const couponId = formData.get("id") as string;
     const maxUse = formData.get("maxUse")
@@ -221,6 +254,7 @@ export async function editCoupon(
       maxUse,
       expiresAt,
     });
+
     if (!validateFields.success) {
       return {
         success: false,
@@ -233,9 +267,8 @@ export async function editCoupon(
       return { success: false, message: "شناسه کوپن نامعتبر است" };
     }
 
-    const existingCoupon = await Coupon.findById(couponId).select(
-      "type percent used",
-    );
+    const existingCoupon =
+      await Coupon.findById(couponId).select("type percent used");
     if (!existingCoupon) {
       return { success: false, message: "کوپن موردنظر پیدا نشد" };
     }
@@ -301,4 +334,12 @@ export async function editCoupon(
       message: "خطایی در فرآیند ویرایش کد تخفیف رخ داد!",
     };
   }
+}
+
+export async function editCoupon(
+  previousState: CouponActionState,
+  formData: FormData,
+): Promise<CouponActionState> {
+  const result = await editCouponInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }

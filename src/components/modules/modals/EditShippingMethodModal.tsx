@@ -1,7 +1,6 @@
 "use client";
 
 import InputError from "@/components/elements/InputError";
-import toast from "react-hot-toast";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import { Loader2, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -12,12 +11,13 @@ import {
   type ShippingMethodActionState,
   editShippingMethod,
 } from "@/actions/ShippingMethodActions";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface EditShippingMethodModalProps {
   methods: IShippingMethod[];
 }
 
-const initialState: ShippingMethodActionState = { success: false, message: "" };
+const initialState: ShippingMethodActionState = { success: false, message: "", actionId: null };
 
 function EditShippingMethodModal({ methods }: EditShippingMethodModalProps) {
   const router = useRouter();
@@ -34,16 +34,15 @@ function EditShippingMethodModal({ methods }: EditShippingMethodModalProps) {
 
   const method = methods?.find((i) => i._id === methodId);
 
+  useActionToast(state, 1500);
+
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
     if (state.success === true && state.message) {
-      toast.success(state.message, { duration: 1500 });
       closeModal();
-    } else if (state.success === false && state.message) {
-      toast.error(state.message, { duration: 2000 });
     }
   }, [state]);
 

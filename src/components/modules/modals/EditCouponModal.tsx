@@ -5,7 +5,6 @@ import { p2e } from "@/utils/replaceNumbers";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import toast from "react-hot-toast";
 import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import gregorian from "react-date-object/calendars/gregorian";
@@ -14,12 +13,13 @@ import transition from "react-element-popper/animations/transition";
 import { Loader2, X } from "lucide-react";
 import { type CouponActionState, editCoupon } from "@/actions/couponActions";
 import type { ICoupon } from "@/models/Coupon";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface EditCouponModalProps {
   coupons: ICoupon[];
 }
 
-const initialState: CouponActionState = { success: false, message: "" };
+const initialState: CouponActionState = { success: false, message: "", actionId: null };
 
 function EditCouponModal({ coupons }: EditCouponModalProps) {
   const router = useRouter();
@@ -41,6 +41,8 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
 
   const coupon = coupons?.find((i) => i._id === couponId);
 
+  useActionToast(state, 1500);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -51,10 +53,7 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
 
   useEffect(() => {
     if (state.success === true && state.message) {
-      toast.success(state.message, { duration: 1500 });
       closeModal();
-    } else if (state.success === false && state.message) {
-      toast.error(state.message, { duration: 2000 });
     }
   }, [state]);
 

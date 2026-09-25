@@ -3,9 +3,9 @@
 import { useActionState, useEffect } from "react";
 import { requestPasswordReset } from "@/actions/passwordResetActions";
 import Link from "next/link";
-import toast from "react-hot-toast";
 import InputError from "../../elements/InputError";
 import type { ForgotPasswordActionState } from "@/actions/passwordResetActions";
+import { useActionToast } from "@/hooks/useActionToast";
 
 function ForgotPasswordPage() {
   const [state, formAction, isPending] = useActionState<
@@ -16,12 +16,11 @@ function ForgotPasswordPage() {
     null,
   );
 
+  useActionToast(state ?? { success: false, message: "", actionId: null }, 3000);
+
   useEffect(() => {
     if (!state) return;
     if (state.success === true) {
-      toast.success(state.message, { duration: 3000 });
-    } else if (state.success === false && !state.errors) {
-      toast.error(state.message);
     }
   }, [state]);
 

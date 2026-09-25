@@ -210,6 +210,7 @@ interface CreateOrderValidationError {
   success: false;
   message: string;
   errors?: z.inferFormattedError<typeof checkoutSchema>;
+  actionId?: string | null;
 }
 
 interface CreateOrderSuccess {
@@ -218,11 +219,12 @@ interface CreateOrderSuccess {
   paymentUrl?: string;
   orderId: string;
   orderNumber: string;
+  actionId?: string | null;
 }
 
 export type CreateOrderResult = CreateOrderValidationError | CreateOrderSuccess;
 
-export async function createOrder(
+async function createOrderInternal(
   selectedAddressId: string,
   _prev: CreateOrderResult | null,
   formData: FormData,
@@ -583,6 +585,15 @@ export async function createOrder(
       message: "خطا در ایجاد سفارش. لطفاً دوباره تلاش کنید",
     };
   }
+}
+
+export async function createOrder(
+  selectedAddressId: string,
+  previousState: CreateOrderResult | null,
+  formData: FormData,
+): Promise<CreateOrderResult> {
+  const result = await createOrderInternal(selectedAddressId, previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }
 
 // ─────────────────────────────────────────

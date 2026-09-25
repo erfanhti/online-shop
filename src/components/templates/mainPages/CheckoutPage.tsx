@@ -6,6 +6,7 @@ import { e2p, sp } from "@/utils/replaceNumbers";
 import { createOrder, type CreateOrderResult } from "@/actions/orderActions";
 import { validateCoupon } from "@/actions/couponActions";
 import toast from "react-hot-toast";
+import { useActionToast } from "@/hooks/useActionToast";
 import {
   MapPin,
   Truck,
@@ -54,6 +55,7 @@ const initialState: CreateOrderResult = {
   message: "",
   success: false,
   errors: undefined,
+  actionId: null,
 };
 
 export default function CheckoutPage({
@@ -83,6 +85,8 @@ export default function CheckoutPage({
     CreateOrderResult,
     FormData
   >(createOrderWithData, initialState);
+
+  useActionToast(state);
 
   // Derived States (محاسبات)
   const selectedShippingOption = initialShippingMethods?.find(
@@ -126,8 +130,6 @@ export default function CheckoutPage({
       } else {
         router.push(`/order/${state.orderId}?orderNum=${state.orderNumber}`); // پرداخت درب منزل
       }
-    } else if (state.success === false && state.message) {
-      toast.error(state.message || "خطایی رخ داد");
     }
   }, [state, router]);
 

@@ -5,14 +5,14 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { editUser, type UserActionState } from "@/actions/userActions";
 import { X } from "lucide-react";
-import toast from "react-hot-toast";
 import type { IUser } from "@/models/User";
+import { useActionToast } from "@/hooks/useActionToast";
 
 type EditUserModalProps = Pick<IUser, "name" | "email" | "role"> & {
   userId: string;
 };
 
-const initialState: UserActionState = { success: false, message: "" };
+const initialState: UserActionState = { success: false, message: "", actionId: null };
 
 const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
   const router = useRouter();
@@ -25,16 +25,15 @@ const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
     FormData
   >(editUser, initialState);
 
+  useActionToast(state, 1500);
+
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
     if (state.success === true && state.message) {
-      toast.success(state.message, { duration: 1500 });
       closeModal();
-    } else if (state.success === false && state.message) {
-      toast.error(state.message, { duration: 2000 });
     }
   }, [state]);
 

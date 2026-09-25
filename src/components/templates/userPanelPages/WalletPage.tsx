@@ -5,6 +5,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { sp, e2p } from "@/utils/replaceNumbers";
 import InputError from "@/components/elements/InputError";
 import toast from "react-hot-toast";
+import { useActionToast } from "@/hooks/useActionToast";
 import type { IWalletTransaction } from "@/models/WalletTransaction";
 import {
   requestWalletCharge,
@@ -65,6 +66,7 @@ const initialState: WalletChargeActionState = {
   errors: {},
   redirect: false,
   paymentUrl: "",
+  actionId: null,
 };
 
 const QUICK_AMOUNTS = [100000, 200000, 500000, 1000000, 5000000];
@@ -84,6 +86,8 @@ export default function WalletPage({
     WalletChargeActionState,
     FormData
   >(requestWalletCharge, initialState);
+
+  useActionToast(state, 2500);
 
   const [transactionsData, setTransactionsData] = useState({
     transactions: initialTransactions,
@@ -118,8 +122,6 @@ export default function WalletPage({
   useEffect(() => {
     if (state.success === true && state.redirect && state.paymentUrl) {
       window.location.href = state.paymentUrl;
-    } else if (state.success === false && state.message) {
-      toast.error(state.message, { duration: 2500 });
     }
   }, [state]);
 

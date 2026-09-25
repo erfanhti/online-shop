@@ -61,6 +61,16 @@ No test/lint script is defined in `package.json`. If you need to verify types, r
 - Make sure any new Server Action returns a well-defined type (e.g. `SimpleActionResult` or a specific interface) — never `any`.
 - Preserve the typing of files you edit and add proper new types instead of downgrading anything to `any`.
 
+## Toast and Server Action Results
+
+When a Client Component displays a toast from a `useActionState` result, the result must include a unique `actionId?: string | null`. The Server Action should generate that id for every invocation, including validation and error responses.
+
+Use `src/hooks/useActionToast.ts` to display these messages. It records consumed action ids in session storage so a result preserved by Next.js navigation or Router Cache is not displayed again after remounting.
+
+Keep redirects, session updates, modal closing, and other business side effects in their existing effects; `useActionToast` is responsible only for toast notifications. Actions that display a toast directly inside an event handler do not need this `actionId` flow.
+
+The `actionId` exists because `useActionState` stores the last action result; that result is state, not a one-time event. Next.js navigation and cached segments can preserve and replay that state, which otherwise causes duplicate toasts.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

@@ -17,10 +17,11 @@ export interface ShippingMethodActionState {
   success: boolean;
   message: string;
   errors?: ShippingMethodFormErrors;
+  actionId?: string | null;
 }
 
 // ---- ادمین: ساخت روش های ارسال ----
-export async function createShippingMethod(
+async function createShippingMethodInternal(
   _previousState: ShippingMethodActionState,
   formData: FormData,
 ): Promise<ShippingMethodActionState> {
@@ -67,6 +68,14 @@ export async function createShippingMethod(
   }
 }
 
+export async function createShippingMethod(
+  previousState: ShippingMethodActionState,
+  formData: FormData,
+): Promise<ShippingMethodActionState> {
+  const result = await createShippingMethodInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
+}
+
 // ---- ادمین: لیست روش های ارسال ----
 export async function getMethods() {
   try {
@@ -110,7 +119,7 @@ export async function deleteShippingMethod(
 }
 
 // ---- ادمین: ویرایش روش ارسال ----
-export async function editShippingMethod(
+async function editShippingMethodInternal(
   _previousState: ShippingMethodActionState,
   formData: FormData,
 ): Promise<ShippingMethodActionState> {
@@ -183,4 +192,12 @@ export async function editShippingMethod(
       message: "خطایی در فرآیند ویرایش روش ارسال رخ داد!",
     };
   }
+}
+
+export async function editShippingMethod(
+  previousState: ShippingMethodActionState,
+  formData: FormData,
+): Promise<ShippingMethodActionState> {
+  const result = await editShippingMethodInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }

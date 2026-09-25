@@ -3,10 +3,10 @@
 import { useActionState, useEffect } from "react";
 import { signupHandler } from "@/actions/authAction";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import Link from "next/link";
 import { e2p } from "@/utils/replaceNumbers";
 import InputError from "../../elements/InputError";
+import { useActionToast } from "@/hooks/useActionToast";
 
 function SignupPage() {
   const [state, formAction, isPending] = useActionState(
@@ -15,14 +15,15 @@ function SignupPage() {
   );
   const router = useRouter();
 
+  useActionToast(state ?? { success: false, message: "", actionId: null }, 1500);
+
   useEffect(() => {
     if (!state) return;
 
     if (state.success === true) {
-      toast.success(state.message, { duration: 1500 });
       const timer = setTimeout(() => router.push("/signin"), 1600);
       return () => clearTimeout(timer);
-    } else if (state.success === false) toast.error(state.message);
+    }
   }, [state, router]);
 
   return (

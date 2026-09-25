@@ -1,7 +1,7 @@
 "use client";
 
-import { type CouponActionState, createCoupon } from "@/actions/couponActions";
-import { useActionState, useEffect, useState } from "react";
+import { type CouponActionState, createCoupon, toggleCouponStatus } from "@/actions/couponActions";
+import { useActionState, useState } from "react";
 import { e2p, p2e } from "@/utils/replaceNumbers";
 import toast from "react-hot-toast";
 import InputError from "@/components/elements/InputError";
@@ -15,8 +15,9 @@ import persian_fa from "react-date-object/locales/persian_fa";
 import transition from "react-element-popper/animations/transition";
 import Pagination from "@/components/modules/Pagination";
 import EditCouponModal from "@/components/modules/modals/EditCouponModal";
-import { SquarePen } from "lucide-react";
+import { Power, SquarePen } from "lucide-react";
 import type { ICoupon } from "@/models/Coupon";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface CouponsPageProps {
   coupons: ICoupon[];
@@ -29,6 +30,7 @@ const initialState: CouponActionState = {
   success: false,
   message: "",
   errors: {},
+  actionId: null,
 };
 
 export default function CouponsPage({
@@ -45,18 +47,13 @@ export default function CouponsPage({
     CouponActionState,
     FormData
   >(createCoupon, initialState);
+  const [isToggling, setIsToggling] = useState<string | null>(null);
 
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  useEffect(() => {
-    if (state.success === true && state.message) {
-      toast.success(state.message, { duration: 2000 });
-    } else if (state.success === false && state.message) {
-      toast.error(state.message, { duration: 2000 });
-    }
-  }, [state]);
+  useActionToast(state);
 
   const deleteCouponHandler = (id: string) => {
     const params = new URLSearchParams(window.location.search);
@@ -72,6 +69,18 @@ export default function CouponsPage({
     router.replace(`${pathname}?${params.toString()}`, {
       scroll: false,
     });
+  };
+
+  const toggleCouponHandler = async (coupon: ICoupon) => {
+    setIsToggling(coupon._id);
+    const result = await toggleCouponStatus(coupon._id, !coupon.isActive);
+    setIsToggling(null);
+    if (result.success) {
+      toast.success(result.message);
+      router.refresh();
+    } else {
+      toast.error(result.message);
+    }
   };
 
   const isExpired = (c: ICoupon) =>
@@ -260,6 +269,15 @@ export default function CouponsPage({
                     </div>
                   </div>
                   <div className="flex items-center justify-center gap-2 [&_button]:cursor-pointer">
+                    <button
+                      type="button"
+                      onClick={() => toggleCouponHandler(coupon)}
+                      disabled={isToggling === coupon._id}
+                      className={`p-1.5 rounded-lg transition-colors disabled:opacity-50 ${coupon.isActive ? "text-green-600 hover:bg-green-100 dark:hover:bg-green-700/60 dark:hover:text-green-300" : "text-orange-600 hover:bg-orange-100 dark:hover:bg-orange-700/60 dark:hover:text-orange-300"}`}
+                      title={coupon.isActive ? "غیرفعال کردن" : "فعال کردن"}
+                    >
+                      <Power size={21} />
+                    </button>
                     <button
                       onClick={() => editCouponHandler(coupon._id)}
                       className="p-1.5 text-sky-600 dark:hover:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-700/60 rounded-lg transition-colors"

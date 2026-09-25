@@ -5,11 +5,11 @@ import InputText from "@/components/modules/adminPanel/InputText";
 import SpecList from "@/components/modules/adminPanel/SpecList";
 import InputError from "@/components/elements/InputError";
 import { editProduct, type ProductActionState } from "@/actions/productActions";
-import toast from "react-hot-toast";
 import { v4 as uuidv4 } from "uuid";
 import { useRouter } from "next/navigation";
 import type { ICategory } from "@/models/Category";
 import type { IProduct } from "@/models/Product";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface EditProductPageProps {
   product: IProduct;
@@ -30,6 +30,7 @@ const initialState: ProductActionState = {
   success: false,
   message: "",
   errors: {},
+  actionId: null,
 };
 
 function EditProductPage({ product, categoryList }: EditProductPageProps) {
@@ -51,13 +52,13 @@ function EditProductPage({ product, categoryList }: EditProductPageProps) {
     if (product.specs.length > 0) setSpecRows(product.specs);
   }, [product.images, product.specs]);
 
+  useActionToast(state, 1500);
+
   useEffect(() => {
     if (state?.success === true && state?.message) {
-      toast.success(state.message, { duration: 1500 });
       const timer = setTimeout(() => router.push("/panel/products"), 1600);
       return () => clearTimeout(timer);
-    } else if (state.success === false && state?.message)
-      toast.error(state.message, { duration: 2000 });
+    }
   }, [state]);
 
   return (

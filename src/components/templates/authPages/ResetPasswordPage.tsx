@@ -3,11 +3,11 @@
 import { useActionState, useEffect } from "react";
 import { resetPassword } from "@/actions/passwordResetActions";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import InputError from "../../elements/InputError";
 import type { ResetPasswordActionState } from "@/actions/passwordResetActions";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface ResetPasswordPageProps {
   token: string;
@@ -28,15 +28,14 @@ function ResetPasswordPage({
     null,
   );
 
+  useActionToast(state ?? { success: false, message: "", actionId: null }, 1500);
+
   useEffect(() => {
     if (!state) return;
 
     if (state.success === true) {
-      toast.success(state.message, { duration: 1500 });
       const timer = setTimeout(() => router.push("/signin"), 1600);
       return () => clearTimeout(timer);
-    } else if (state.success === false) {
-      toast.error(state.message);
     }
   }, [state, router]);
 

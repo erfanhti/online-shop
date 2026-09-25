@@ -22,6 +22,7 @@ export interface ProductActionState {
   message: string;
   errors?: ProductFormErrors;
   existProduct?: boolean;
+  actionId?: string | null;
 }
 
 // ─────────────────────────────────────────
@@ -29,7 +30,7 @@ export interface ProductActionState {
 //////////////////////
 //Create Product
 
-export async function addProduct(
+async function addProductInternal(
   _previousState: ProductActionState,
   formData: FormData,
 ): Promise<ProductActionState> {
@@ -114,6 +115,14 @@ export async function addProduct(
   }
 }
 
+export async function addProduct(
+  previousState: ProductActionState,
+  formData: FormData,
+): Promise<ProductActionState> {
+  const result = await addProductInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
+}
+
 //////////////////////
 //Delete Product
 
@@ -144,7 +153,7 @@ export async function deleteProduct(id: string): Promise<SimpleActionResult> {
 /////////////////
 //Edit Product
 
-export async function editProduct(
+async function editProductInternal(
   _previousState: ProductActionState,
   formData: FormData,
 ): Promise<ProductActionState> {
@@ -219,4 +228,12 @@ export async function editProduct(
     }
     return { success: false, message: "خطایی در برقرای با سرور رخ داده است !" };
   }
+}
+
+export async function editProduct(
+  previousState: ProductActionState,
+  formData: FormData,
+): Promise<ProductActionState> {
+  const result = await editProductInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }

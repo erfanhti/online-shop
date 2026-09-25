@@ -26,18 +26,21 @@ export interface ProfileActionState {
   errors?: ProfileFormErrors;
   updatedName?: string;
   updatedEmail?: string;
+  actionId?: string | null;
 }
 
 export interface PasswordActionState {
   success: boolean;
   message: string;
   errors?: PasswordFormErrors;
+  actionId?: string | null;
 }
 
 export interface AddressActionState {
   success: boolean;
   message: string;
   errors?: AddressFormErrors;
+  actionId?: string | null;
 }
 
 interface SimpleActionResult {
@@ -59,7 +62,7 @@ function unauthenticated(): SimpleActionResult {
   };
 }
 
-export async function updateProfile(
+async function updateProfileInternal(
   _previousState: ProfileActionState,
   formData: FormData,
 ): Promise<ProfileActionState> {
@@ -128,7 +131,15 @@ export async function updateProfile(
   }
 }
 
-export async function updatePassword(
+export async function updateProfile(
+  previousState: ProfileActionState,
+  formData: FormData,
+): Promise<ProfileActionState> {
+  const result = await updateProfileInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
+}
+
+async function updatePasswordInternal(
   _previousState: PasswordActionState,
   formData: FormData,
 ): Promise<PasswordActionState> {
@@ -186,11 +197,19 @@ export async function updatePassword(
   }
 }
 
+export async function updatePassword(
+  previousState: PasswordActionState,
+  formData: FormData,
+): Promise<PasswordActionState> {
+  const result = await updatePasswordInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
+}
+
 // ─────────────────────────────────────────
 // افزودن آدرس جدید
 // ─────────────────────────────────────────
 
-export async function addAddress(
+async function addAddressInternal(
   _previousState: AddressActionState,
   formData: FormData,
 ): Promise<AddressActionState> {
@@ -239,11 +258,19 @@ export async function addAddress(
   }
 }
 
+export async function addAddress(
+  previousState: AddressActionState,
+  formData: FormData,
+): Promise<AddressActionState> {
+  const result = await addAddressInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
+}
+
 // ─────────────────────────────────────────
 // ویرایش آدرس موجود
 // ─────────────────────────────────────────
 
-export async function updateAddress(
+async function updateAddressInternal(
   _previousState: AddressActionState,
   formData: FormData,
 ): Promise<AddressActionState> {
@@ -293,6 +320,14 @@ export async function updateAddress(
       message: "خطایی در ویرایش آدرس رخ داد",
     };
   }
+}
+
+export async function updateAddress(
+  previousState: AddressActionState,
+  formData: FormData,
+): Promise<AddressActionState> {
+  const result = await updateAddressInternal(previousState, formData);
+  return { ...result, actionId: crypto.randomUUID() };
 }
 
 // حذف آدرس

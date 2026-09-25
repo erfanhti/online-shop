@@ -4,12 +4,12 @@ import InputList from "@/components/modules/adminPanel/InputList";
 import InputText from "@/components/modules/adminPanel/InputText";
 import SpecList from "@/components/modules/adminPanel/SpecList";
 import InputError from "@/components/elements/InputError";
-import toast from "react-hot-toast";
 import { addProduct, type ProductActionState } from "@/actions/productActions";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { v4 as uuidv4 } from "uuid";
 import type { ICategory } from "@/models/Category";
+import { useActionToast } from "@/hooks/useActionToast";
 
 interface AddProductPageProps {
   categoryList: ICategory[];
@@ -29,6 +29,7 @@ const initialState: ProductActionState = {
   success: false,
   message: "",
   errors: {},
+  actionId: null,
 };
 
 function AddProductPage({ categoryList }: AddProductPageProps) {
@@ -44,13 +45,12 @@ function AddProductPage({ categoryList }: AddProductPageProps) {
     { id: uuidv4(), url: "" },
   ]);
 
+  useActionToast(state, 1500);
   useEffect(() => {
     if (state.success && state.message) {
-      toast.success(state.message, { duration: 1500 });
       const timer = setTimeout(() => router.push("/panel/products"), 1600);
       return () => clearTimeout(timer);
-    } else if (!state.success && state.message)
-      toast.error(state.message, { duration: 2000 });
+    }
   }, [state, router]);
 
   return (
