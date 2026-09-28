@@ -4,7 +4,11 @@ import { X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-function SearchInput() {
+interface SearchInputProps {
+  placeholder?: string;
+}
+
+function SearchInput({ placeholder = "جستجوی نام محصول ..." }: SearchInputProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathName = usePathname();
@@ -56,8 +60,8 @@ function SearchInput() {
       <input
         type="text"
         dir="rtl"
-        placeholder="جستجوی نام محصول ..."
         value={searchValue}
+        placeholder={placeholder}
         onChange={(e) => setSearchValue(e.target.value)}
         className="block w-full px-11! py-3 bg-white border border-slate-200 rounded-xl text-sm placeholder:text-gray-400 placeholder:text-sm focus:outline-none focus:ring-2 focus:ring-sky-600/30 focus:border-sky-600 shadow-md transition-all text-slate-700 dark:border-gray-500"
       />

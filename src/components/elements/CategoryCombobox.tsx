@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 export interface CategoryComboboxItem {
@@ -137,13 +137,22 @@ function CategoryCombobox({
 
       {isOpen && (
         <div className="absolute right-0 top-full z-50 mt-1 w-full rounded-lg border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-600 dark:bg-gray-800">
-          <input
-            autoFocus
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={placeholder}
-            className="mb-2 w-full rounded-md border border-gray-200 bg-gray-50 p-2 text-sm outline-none focus:border-sky-500 dark:border-gray-600 dark:bg-gray-700! dark:text-white"
-          />
+          <div className="relative">
+            <input
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={placeholder}
+              className="mb-2 w-full rounded-md border border-gray-200 bg-gray-50 p-2 text-sm outline-none focus:border-sky-500 dark:border-gray-600 dark:bg-gray-700! dark:text-white"
+            />
+            {query && (
+              <X
+                onClick={() => setQuery("")}
+                size={18}
+                className="absolute left-2 top-4 text-gray-500 dark:text-gray-300 cursor-pointer"
+              />
+            )}
+          </div>
           <div className="max-h-60 overflow-y-auto" role="listbox">
             <button
               type="button"

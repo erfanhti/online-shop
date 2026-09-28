@@ -18,9 +18,16 @@ interface EditCategoryModalProps {
   allCategories: ICategory[];
 }
 
-const initialState: CategoryActionState = { success: false, message: "", actionId: null };
+const initialState: CategoryActionState = {
+  success: false,
+  message: "",
+  actionId: null,
+};
 
-function EditCategoryModal({ categoryList, allCategories }: EditCategoryModalProps) {
+function EditCategoryModal({
+  categoryList,
+  allCategories,
+}: EditCategoryModalProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -43,7 +50,7 @@ function EditCategoryModal({ categoryList, allCategories }: EditCategoryModalPro
   }, []);
 
   useEffect(() => {
-    if (state.success === true&& state.message) {
+    if (state.success === true && state.message) {
       closeModal();
     }
   }, [state]);
@@ -78,12 +85,9 @@ function EditCategoryModal({ categoryList, allCategories }: EditCategoryModalPro
           </h3>
         </div>
 
-        <form action={formAction}>
+        <form action={formAction} className="space-y-5">
           <div className="flex flex-col gap-2">
-            <label
-              htmlFor="name"
-              className="text-sm font-medium text-gray-700 dark:text-gray-300 "
-            >
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 ">
               نام دسته‌بندی
             </label>
             <input
@@ -94,10 +98,10 @@ function EditCategoryModal({ categoryList, allCategories }: EditCategoryModalPro
               placeholder="مثلاً: لوازم دیجیتال"
               className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
             />
-          <InputError error={state?.errors?.name} />
+            <InputError error={state?.errors?.name} />
           </div>
-          <div className="flex flex-col gap-2 mt-4">
-            <label htmlFor="parentId" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               دسته والد <span className="text-xs text-gray-400">(اختیاری)</span>
             </label>
             <select
@@ -107,18 +111,20 @@ function EditCategoryModal({ categoryList, allCategories }: EditCategoryModalPro
               className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
             >
               <option value="">بدون دسته والد (دسته اصلی)</option>
-              {flattenCategoryOptions(allCategories, categoryId ?? undefined).map(
-                ({ category: item, level }) => (
-                  <option key={item._id} value={item._id}>
-                    {"— ".repeat(level)}{item.name}
-                  </option>
-                ),
-              )}
+              {flattenCategoryOptions(
+                allCategories,
+                categoryId ?? undefined,
+              ).map(({ category: item, level }) => (
+                <option key={item._id} value={item._id}>
+                  {"— ".repeat(level)}
+                  {item.name}
+                </option>
+              ))}
             </select>
           </div>
           <input type="hidden" name="id" value={categoryId} />
 
-          <div className="flex gap-3 mt-2">
+          <div className="flex gap-3 mt-6">
             <button
               type="submit"
               disabled={isPending}

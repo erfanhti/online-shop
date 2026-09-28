@@ -2,12 +2,14 @@ import type { IProduct } from "@/models/Product";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import Image from "next/image";
 import Link from "next/link";
+import type { ICategory } from "@/models/Category";
 
 interface ProductDetailsPageProps {
   product: IProduct;
+  categories: ICategory[];
 }
 
-function ProductDetailsPage({ product }: ProductDetailsPageProps) {
+function ProductDetailsPage({ product, categories }: ProductDetailsPageProps) {
   if (!product) {
     return (
       <div className="flex justify-center items-center h-64 font-vazir">
@@ -33,6 +35,19 @@ function ProductDetailsPage({ product }: ProductDetailsPageProps) {
     _id,
   } = product;
 
+  const categoryById = new Map(categories.map((item) => [item._id, item]));
+  const categoryParts: string[] = [];
+  let currentCategory = product.category as unknown as ICategory | null;
+  const visitedCategories = new Set<string>();
+  while (currentCategory && !visitedCategories.has(currentCategory._id)) {
+    categoryParts.unshift(currentCategory.name);
+    visitedCategories.add(currentCategory._id);
+    currentCategory = currentCategory.parentId
+      ? categoryById.get(currentCategory.parentId) ?? null
+      : null;
+  }
+  const categoryPath = categoryParts.join(" / ") || "بدون دسته‌بندی";
+
   return (
     <div className="bg-gray-50 dark:bg-gray-700 min-h-screen dir-rtl text-right font-vazir">
       {/* هدر صفحه */}
@@ -43,6 +58,9 @@ function ProductDetailsPage({ product }: ProductDetailsPageProps) {
           </h1>
           <p className="text-gray-500 text-sm mt-1">
             مشاهده و مدیریت اطلاعات کالا در سیستم
+          </p>
+          <p className="mt-2 text-sm font-medium text-sky-600">
+            دسته‌بندی: {categoryPath}
           </p>
         </div>
         <div className="flex gap-3">

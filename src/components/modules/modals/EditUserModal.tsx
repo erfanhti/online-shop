@@ -114,7 +114,7 @@ const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
             </select>
           </div>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 mt-4">
             <button
               type="submit"
               disabled={isPending}

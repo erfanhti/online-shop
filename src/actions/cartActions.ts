@@ -150,7 +150,7 @@ export async function deleteCartItem(
     revalidatePath("/cart");
     revalidatePath("/");
 
-    return { success: true, message: "محصول با موفقیت حذف شد" };
+    return { success: true, message: "محصول با موفقیت از سبد خرید حذف شد" };
   } catch (error) {
     console.error("Delete Cart Item Error:", error);
     return { success: false, message: "مشکل در حذف محصول" };

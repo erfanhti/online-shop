@@ -26,6 +26,26 @@ type ProductWithCategory = Omit<IProduct, "category"> & {
   category: ICategory | null;
 };
 
+function getCategoryPath(
+  category: ICategory | null,
+  categories: ICategory[],
+): string {
+  if (!category) return "بدون دسته‌بندی";
+
+  const categoryById = new Map(categories.map((item) => [item._id, item]));
+  const path: string[] = [];
+  let current: ICategory | undefined = category;
+  const visited = new Set<string>();
+
+  while (current && !visited.has(current._id)) {
+    path.unshift(current.name);
+    visited.add(current._id);
+    current = current.parentId ? categoryById.get(current.parentId) : undefined;
+  }
+
+  return path.join(" / ");
+}
+
 interface ProductsPageProps {
   productList: ProductWithCategory[];
   categoryList: ICategory[];
@@ -54,7 +74,7 @@ function ProductsPage({
   };
 
   return (
-    <div className="relative">
+    <div>
       <SearchInput />
       <FilterSection categoryList={categoryList} />
 
@@ -127,7 +147,7 @@ function ProductsPage({
                     </td>
                     <td>
                       <span className="bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-gray-300 px-2 py-1 rounded-lg ">
-                        {p.category?.name}
+                        {getCategoryPath(p.category, categoryList)}
                       </span>
                     </td>
                     <td className="text-sky-600 dark:text-sky-500 font-bold">

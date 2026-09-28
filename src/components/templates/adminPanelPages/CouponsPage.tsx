@@ -100,12 +100,13 @@ export default function CouponsPage({
           </h2>
           <form action={formAction} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label htmlFor="code" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 کد تخفیف
               </label>
               <input
                 type="text"
                 name="code"
+                id="code"
                 placeholder="مثلاً: SUMMER20"
                 className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
               />
@@ -113,11 +114,12 @@ export default function CouponsPage({
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label htmlFor="type" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 نوع کد تخفیف
               </label>
               <select
                 name="type"
+                id="type"
                 value={couponType}
                 onChange={(event) =>
                   setCouponType(
@@ -132,12 +134,13 @@ export default function CouponsPage({
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label htmlFor="percent" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 درصد تخفیف
               </label>
               <input
                 type="number"
                 name="percent"
+                id="percent"
                 min="1"
                 max="100"
                 disabled={couponType === "free_shipping"}
@@ -148,12 +151,13 @@ export default function CouponsPage({
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label htmlFor="maxUse" className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 حداکثر استفاده (اختیاری)
               </label>
               <input
                 type="number"
                 name="maxUse"
+                id="maxUse"
                 min="1"
                 placeholder="بدون محدودیت"
                 className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"

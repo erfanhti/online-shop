@@ -3,7 +3,7 @@
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { use, useTransition } from "react";
-import { ImageIcon, ShoppingCartIcon, Trash2 } from "lucide-react";
+import { ImageIcon, Minus, Plus, ShoppingCartIcon, Trash2 } from "lucide-react";
 import { CartContext } from "@/context/CartContext";
 import { sp } from "@/utils/replaceNumbers";
 import {
@@ -189,25 +189,29 @@ export default function CartPage({ cartData }: CartPageProps) {
                     disabled={
                       isPending || item.quantity >= item.productId.stock
                     }
-                    className="p-3 dark:text-gray-300 transition hover:bg-gray-200 dark:hover:bg-gray-700 rounded-r-lg disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    className="p-3 dark:text-gray-300 transition hover:bg-gray-200 dark:hover:bg-gray-600 rounded-r-lg disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    +
+                    <Plus size={18} />
                   </button>
 
-                  <span className="w-10 text-center font-medium dark:text-gray-300">
+                  <span className="w-10 text-center font-bold dark:text-gray-300">
                     {item.quantity.toLocaleString("fa-IR")}
                   </span>
 
                   <button
                     onClick={() => decreaseQuantity(item.productId._id)}
                     disabled={isPending}
-                    className={`p-3 transition rounded-l-lg disabled:opacity-50 dark:hover:bg-gray-700 cursor-pointer ${
+                    className={`p-3 transition rounded-l-lg disabled:opacity-50 dark:hover:bg-gray-600 cursor-pointer ${
                       item.quantity === 1
                         ? "text-red-400 hover:bg-red-50"
                         : "dark:text-gray-300 hover:bg-gray-200"
                     }`}
                   >
-                    {item.quantity === 1 ? <Trash2 size={18} /> : "-"}
+                    {item.quantity === 1 ? (
+                      <Trash2 size={18} />
+                    ) : (
+                      <Minus size={18} />
+                    )}
                   </button>
                 </div>
 

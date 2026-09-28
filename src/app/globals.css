@@ -2,6 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* Existing values are preserved; semantic tokens reference the current UI. */
   --background: #353535;
   --foreground: #e8e8e8;
   --input-bg: #f4f4f4;
@@ -31,7 +32,7 @@ select {
   border: none;
   outline: none;
   border-radius: 12px;
-  transition: all 0.3s;
+  transition: all 0.4s;
 }
 
 /* =========================

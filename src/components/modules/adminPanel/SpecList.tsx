@@ -46,8 +46,8 @@ function SpecList({ specRows, setSpecRows }: SpecListProps) {
       </label>
 
       {/* بنر راهنمای کوچک */}
-      <div className="bg-sky-50/50 dark:bg-gray-800/50 p-3 rounded-xl border border-sky-100 dark:border-gray-800 flex gap-4 text-[11px] text-sky-700 dark:text-sky-400 mb-2">
-        <span className="font-bold">راهنما:</span>
+      <div className="bg-sky-50/50 dark:bg-gray-800/50 p-3 rounded-xl border border-sky-100 dark:border-sky-800 flex gap-4 text-[11px] text-sky-700 dark:text-sky-400 mb-2">
+        <span className="font-bold">مثال:</span>
         <span>مشخصه: رنگ</span>
         <span>|</span>
         <span>توضیحات: آبی اقیانوسی</span>

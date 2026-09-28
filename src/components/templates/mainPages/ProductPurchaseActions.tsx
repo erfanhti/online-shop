@@ -7,6 +7,7 @@ import AddToCartButton from "@/components/modules/mainPage/AddToCartButton";
 import { deleteCartItem } from "@/actions/cartActions";
 import { e2p } from "@/utils/replaceNumbers";
 import type { IProduct } from "@/models/Product";
+import toast from "react-hot-toast";
 
 interface HomeProduct extends Omit<IProduct, "category"> {
   category: {
@@ -32,7 +33,10 @@ export default function ProductPurchaseActions({
   const handleRemoveFromCart = () => {
     startCartTransition(async () => {
       const res = await deleteCartItem(product._id);
-      if (res?.success) setIsInCart(false);
+      if (res.success === true && res.message) {
+        setIsInCart(false);
+        toast.success(res.message);
+      } else if (res.success === false && res.message) toast.error(res.message);
     });
   };
 

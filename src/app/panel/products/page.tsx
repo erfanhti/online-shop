@@ -7,11 +7,12 @@ import { paginationData } from "@/utils/paginationData";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
+import { Types } from "mongoose";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 interface ProductsQuery {
-  category?: string | { $in: string[] };
+  category?: string | Types.ObjectId | { $in: Types.ObjectId[] };
   isActive?: boolean;
   discount?: number | { $gt: number };
   stock?: number | { $gt: number };
@@ -72,7 +73,9 @@ async function ProductsContent({ searchParams }) {
         parentIds = childIds;
       }
 
-      query.category = { $in: Array.from(categoryIds) };
+      query.category = {
+        $in: Array.from(categoryIds).map((id) => new Types.ObjectId(id)),
+      };
     }
     if (isActive) query.isActive = isActive === "true";
     if (hasDiscount === "true") query.discount = { $gt: 0 };
@@ -109,7 +112,7 @@ async function ProductsContent({ searchParams }) {
           },
         ]),
 
-        Category.find().select("name parentId").sort({ name: 1 }),
+        Category.find().select("_id name parentId").sort({ name: 1 }),
       ]);
 
     const dbStats = statsAggregation[0] || {

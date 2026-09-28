@@ -118,7 +118,7 @@ export default function CategoryForm({
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-sky-700 py-3 font-bold text-white transition hover:bg-sky-600 disabled:bg-gray-500"
+        className="w-full mt-2 rounded-xl bg-sky-700 py-3 font-bold text-white transition hover:bg-sky-600 disabled:bg-gray-500 cursor-pointer disabled:cursor-not-allowed"
       >
         {isPending
           ? "در حال ارسال اطلاعات"

@@ -1,6 +1,7 @@
 import ErrorPage from "@/components/templates/ErrorPage";
 import ProductDetailsPage from "@/components/templates/adminPanelPages/ProductDetailsPage";
 import Product from "@/models/Product";
+import Category from "@/models/Category";
 import connectDB from "@/utils/connectDB";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -24,14 +25,19 @@ async function ProductDetailsContent({ params }) {
 
     await connectDB();
 
-    const product = await Product.findById(id).populate(
-      "salesHistory.orderId",
-      "_id",
-    );
+    const [product, categories] = await Promise.all([
+      Product.findById(id)
+        .populate("category")
+        .populate("salesHistory.orderId", "_id"),
+      Category.find().select("_id name parentId").lean(),
+    ]);
 
     return (
       <div>
-        <ProductDetailsPage product={JSON.parse(JSON.stringify(product))} />
+        <ProductDetailsPage
+          product={JSON.parse(JSON.stringify(product))}
+          categories={JSON.parse(JSON.stringify(categories))}
+        />
       </div>
     );
   } catch (error) {
