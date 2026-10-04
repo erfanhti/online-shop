@@ -61,6 +61,9 @@ const userSchema = new Schema<IUser>({
   updatedAt: { type: Date, default: () => Date.now() },
 });
 
+userSchema.index({ createdAt: 1 });
+userSchema.index({ role: 1 });
+
 const User_Shop = models.User_Shop || model<IUser>("User_Shop", userSchema);
 
 export default User_Shop;

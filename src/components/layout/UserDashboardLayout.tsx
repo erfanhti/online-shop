@@ -16,7 +16,10 @@ import {
   Store,
   MapPin,
   Wallet,
+  MessageSquare,
+  UserStar,
 } from "lucide-react";
+import NotificationBell from "@/components/modules/notifications/NotificationBell";
 
 interface NavItem {
   href: string;
@@ -29,6 +32,7 @@ interface DashboardUser {
   name: string;
   email: string;
   createdAt: string;
+  role: "USER" | "ADMIN";
 }
 
 interface UserDashboardLayoutProps {
@@ -43,6 +47,11 @@ const navItems: NavItem[] = [
   { href: "/dashboard/address", label: "آدرس های من", icon: MapPin },
   { href: "/dashboard/profile", label: "ویرایش پروفایل", icon: User },
   { href: "/dashboard/favorites", label: "علاقه‌مندی‌ها", icon: Heart },
+  {
+    href: "/dashboard/tickets",
+    label: "تیکت‌های پشتیبانی",
+    icon: MessageSquare,
+  },
 ];
 
 export default function UserDashboardLayout({
@@ -83,10 +92,20 @@ export default function UserDashboardLayout({
               <Store className="w-4 h-4" />
               فروشگاه
             </Link>
+            {user?.role === "ADMIN" && (
+              <Link
+                href="/panel"
+                className="hover:text-sky-600 transition-colors flex items-center gap-1"
+              >
+                <UserStar className="w-4 h-4" />
+                پنل ادمین
+              </Link>
+            )}
           </nav>
         </div>
 
         <div className="hidden md:flex gap-4 items-center">
+          <NotificationBell />
           <ThemeHandler />
           <SignOutButton />
         </div>

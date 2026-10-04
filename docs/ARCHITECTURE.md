@@ -11,6 +11,7 @@ This document describes the architecture that exists in the repository today. It
 - Tailwind CSS with a mobile-first RTL interface.
 - Zarinpal for sandbox payments, Cloudinary for product images, Resend and React Email for email delivery.
 - `@/` is the source alias used by internal imports.
+- Cache Components is enabled through `cacheComponents: true` in `next.config.ts`. Routes should produce a prerenderable static shell and stream request-time content through React Suspense boundaries.
 
 ## Application Surfaces
 
@@ -61,6 +62,30 @@ JSON.parse(JSON.stringify(data))
 ```
 
 This converts ObjectIds and Dates to values that can safely cross the server/client boundary.
+
+### Cache Components, Suspense, and loading UI
+
+With Cache Components enabled, request-time reads can block prerendering. Keep route entry points thin and render the data-dependent portion inside a nested async Server Component wrapped with `<Suspense>`:
+
+```tsx
+export default function Page({ searchParams }: PageProps) {
+  return (
+    <Suspense fallback={<PageSkeleton variant="list" />}>
+      <PageContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function PageContent({ searchParams }: PageProps) {
+  await connection();
+  const params = await searchParams;
+  // request-time reads and database queries stay here
+}
+```
+
+Apply the same pattern to `params`, `searchParams`, `cookies()`, `headers()`, and other request-time work. Do not await these values at the page or layout root when doing so would make the entire route block. For dynamic layouts, use `LayoutSkeleton`; for page content, use the closest existing `PageSkeleton` variant. Skeletons live under `src/components/skeletons`, are RTL-aware, responsive, and should approximate the final content shape to reduce layout shift.
+
+Prefer a real Suspense boundary and a matching skeleton over adding `export const instant = false`. An `instant = false` opt-out is an explicit exception for a route whose blocking behavior is intentional and must be documented; it is not the normal migration pattern.
 
 Use `Promise.all` for independent database reads. `connectDB()` is idempotent and should be called by the server page or action that performs the query.
 

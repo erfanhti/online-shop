@@ -34,7 +34,7 @@ async function AuthenticatedDashboard({ children }: DashboardLayoutProps) {
   await connectDB();
 
   const user = await User_Shop.findById(session.user.id)
-    .select("name email createdAt")
+    .select("name email createdAt role")
     .lean();
 
   return (

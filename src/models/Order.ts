@@ -234,6 +234,7 @@ const orderSchema = new Schema<IOrder>(
 
 orderSchema.index({ userId: 1, createdAt: -1 });
 orderSchema.index({ status: 1 });
+orderSchema.index({ createdAt: 1, paymentStatus: 1, status: 1 });
 orderSchema.index(
   { userId: 1, checkoutKey: 1 },
   {

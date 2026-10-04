@@ -80,3 +80,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Cache Components and loading boundaries
+
+`next.config.ts` enables `cacheComponents: true`. New routes must keep request-time work behind a nested React `Suspense` boundary so the route can prerender a static shell and stream dynamic content.
+
+- Reads of `cookies()`, `headers()`, `connection()`, `params`, and `searchParams` that may block prerendering belong in a nested async Server Component rendered inside `<Suspense>`. Pass promise-based `params`/`searchParams` into that component instead of awaiting them at the page or layout root.
+- Every streaming boundary needs a meaningful Persian fallback. Reuse `PageSkeleton` or `LayoutSkeleton` from `src/components/skeletons`; add a new variant only when the existing page shapes do not fit. Keep skeletons RTL-aware, responsive, and accessible with `aria-hidden` where appropriate.
+- Prefer fixing the boundary with `Suspense` and a matching skeleton. Do not add `export const instant = false` as a default workaround; use it only for an intentional, documented route opt-out.

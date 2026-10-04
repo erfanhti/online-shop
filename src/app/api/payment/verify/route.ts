@@ -8,6 +8,7 @@ import { verifyPayment } from "@/utils/zarinpal";
 import { applyStockAndCoupon } from "@/actions/orderActions";
 import { sendOrderConfirmationEmail } from "@/actions/emailActions";
 import { runTransaction } from "@/utils/dbTransaction";
+import { createNotification } from "@/utils/createNotification";
 
 const redirect = (path: string) =>
   NextResponse.redirect(`${process.env.NEXT_PUBLIC_BASE_URL}${path}`);
@@ -144,6 +145,37 @@ export async function GET(req: Request) {
       );
       return redirect(`/payment/failed?orderId=${orderId}&status=review`);
     }
+    const admins = await User_Shop.find({ role: "ADMIN" }).select("_id").lean();
+    await Promise.all(admins.map((admin) => createNotification({
+      recipientId: admin._id.toString(),
+      type: "payment_received",
+      title: "پرداخت جدید دریافت شد",
+      message: `سفارش ${pendingOrder.orderNumber}`,
+      href: `/panel/orders/${orderId}`,
+      entityType: "order",
+      entityId: orderId,
+      eventKey: `payment-received:${orderId}:${admin._id.toString()}`,
+    })));
+    await Promise.all(admins.map((admin) => createNotification({
+      recipientId: admin._id.toString(),
+      type: "new_order",
+      title: "سفارش جدید ثبت شد",
+      message: `سفارش ${pendingOrder.orderNumber}`,
+      href: `/panel/orders/${orderId}`,
+      entityType: "order",
+      entityId: orderId,
+      eventKey: `new-order:${orderId}:${admin._id.toString()}`,
+    })));
+    await createNotification({
+      recipientId: pendingOrder.userId.toString(),
+      type: "payment_received",
+      title: "پرداخت با موفقیت انجام شد",
+      message: `پرداخت سفارش ${pendingOrder.orderNumber} تأیید شد.`,
+      href: `/order/${orderId}`,
+      entityType: "order",
+      entityId: orderId,
+      eventKey: `payment-received-user:${orderId}`,
+    });
     try {
       const user = await User_Shop.findById(pendingOrder.userId)
         .select("email")

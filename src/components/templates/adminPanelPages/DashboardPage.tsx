@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import {
   ShoppingBag,
@@ -75,15 +75,32 @@ function useAnalyticsSection<T>(
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
   const [data, setData] = useState(initialData);
+  const [error, setError] = useState<string | null>(null);
   const [isLoading, startTransition] = useTransition();
+  const requestIdRef = useRef(0);
+
+  const loadData = (request: () => Promise<T>) => {
+    const requestId = ++requestIdRef.current;
+    setError(null);
+    startTransition(async () => {
+      try {
+        const result = await request();
+        if (requestId === requestIdRef.current) {
+          setData(result);
+        }
+      } catch (error) {
+        console.error("Dashboard analytics error:", error);
+        if (requestId === requestIdRef.current) {
+          setError("دریافت اطلاعات این نمودار با خطا مواجه شد.");
+        }
+      }
+    });
+  };
 
   const handlePeriodChange = (p: string) => {
     setPeriod(p);
     if (p === "custom") return;
-    startTransition(async () => {
-      const result = await fetchFn(p);
-      setData(result);
-    });
+    loadData(() => fetchFn(p));
   };
 
   const handleCustomChange = (type: "start" | "end", val: string) => {
@@ -92,10 +109,7 @@ function useAnalyticsSection<T>(
     if (type === "start") setCustomStart(val);
     if (type === "end") setCustomEnd(val);
     if (newStart && newEnd) {
-      startTransition(async () => {
-        const result = await fetchFn("custom", newStart, newEnd);
-        setData(result);
-      });
+      loadData(() => fetchFn("custom", newStart, newEnd));
     }
   };
 
@@ -105,6 +119,7 @@ function useAnalyticsSection<T>(
     customEnd,
     data,
     isLoading,
+    error,
     handlePeriodChange,
     handleCustomChange,
   };
@@ -208,6 +223,7 @@ export default function DashboardPage({
       <ChartSection
         title="آنالیز سفارشات"
         loading={orders.isLoading}
+        error={orders.error}
         extra={
           <PeriodSelector
             period={orders.period}
@@ -225,6 +241,7 @@ export default function DashboardPage({
       <ChartSection
         title="آنالیز کاربران"
         loading={users.isLoading}
+        error={users.error}
         extra={
           <PeriodSelector
             period={users.period}
@@ -242,13 +259,14 @@ export default function DashboardPage({
       <ChartSection
         title="آنالیز محصولات و دسته‌بندی‌ها"
         loading={products.isLoading}
+        error={products.error}
         extra={
           <PeriodSelector
-            period={orders.period}
-            onChange={orders.handlePeriodChange}
-            customStart={orders.customStart}
-            customEnd={orders.customEnd}
-            onCustomChange={orders.handleCustomChange}
+            period={products.period}
+            onChange={products.handlePeriodChange}
+            customStart={products.customStart}
+            customEnd={products.customEnd}
+            onCustomChange={products.handleCustomChange}
           />
         }
       >

@@ -52,7 +52,7 @@ export default function ProductsChart({ data }: ProductsChartProps) {
               <BarChart
                 data={data.categoryStats}
                 layout="vertical"
-                margin={{ top: 5, right: 20, left: 60, bottom: 5 }}
+                margin={{ top: 5, right: 20, left: 8, bottom: 5 }}
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
@@ -72,7 +72,9 @@ export default function ProductsChart({ data }: ProductsChartProps) {
                   tickMargin={4}
                   textAnchor="start"
                   tickLine={false}
-                  width={15}
+                  width={100}
+                  
+                  interval={0}
                 />
                 <Tooltip content={<RTLTooltip />} />
 
@@ -83,9 +85,9 @@ export default function ProductsChart({ data }: ProductsChartProps) {
                   maxBarSize={20}
                   fill="#0084d1"
                 >
-                  {data.categoryStats.map((_, index) => (
+                  {data.categoryStats.map((entry, index) => (
                     <Cell
-                      key={index}
+                      key={entry.name || `category-${index}`}
                       fill={CHART_COLORS[index % CHART_COLORS.length]}
                     />
                   ))}
@@ -112,9 +114,9 @@ export default function ProductsChart({ data }: ProductsChartProps) {
                 cornerRadius={4}
                 dataKey="value"
               >
-                {data.stockDistribution.map((_, index) => (
+                  {data.stockDistribution.map((entry, index) => (
                   <Cell
-                    key={index}
+                      key={entry.name || `stock-${index}`}
                     fill={STOCK_COLORS[index % STOCK_COLORS.length]}
                     stroke="none"
                   />

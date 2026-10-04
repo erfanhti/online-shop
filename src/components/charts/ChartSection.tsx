@@ -7,6 +7,7 @@ interface ChartSectionProps {
   title: string;
   children: ReactNode;
   loading?: boolean;
+  error?: string | null;
   extra?: ReactNode;
 }
 
@@ -14,6 +15,7 @@ export default function ChartSection({
   title,
   children,
   loading = false,
+  error = null,
   extra,
 }: ChartSectionProps) {
   return (
@@ -25,7 +27,18 @@ export default function ChartSection({
         </h2>
         {extra}
       </div>
-      {loading ? <ChartSkeleton /> : children}
+      {loading ? (
+        <ChartSkeleton />
+      ) : error ? (
+        <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-red-100 bg-red-50 p-6 text-center dark:border-red-900/40 dark:bg-red-900/10">
+          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            برای دریافت دوباره، بازهٔ زمانی را تغییر دهید.
+          </p>
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 }

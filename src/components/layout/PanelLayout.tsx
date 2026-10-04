@@ -17,8 +17,11 @@ import {
   Percent,
   ShoppingBag,
   Truck,
+  MessageSquare,
   Store,
+  UserIcon,
 } from "lucide-react";
+import NotificationBell from "@/components/modules/notifications/NotificationBell";
 
 interface NavItem {
   href: string;
@@ -44,6 +47,7 @@ const navItems: NavItem[] = [
     label: "مدیریت روش های ارسال ",
     icon: Truck,
   },
+  { href: "/panel/tickets", label: "مدیریت تیکت‌ها", icon: MessageSquare },
 ];
 
 function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
@@ -81,10 +85,18 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
               <Store className="w-4 h-4" />
               فروشگاه
             </Link>
+            <Link
+              href="/dashboard"
+              className="hover:text-sky-600 transition-colors flex items-center gap-1"
+            >
+              <UserIcon className="w-4 h-4" />
+              پنل کاربری
+            </Link>
           </nav>
         </div>
 
         <div className="hidden md:flex gap-4 items-center">
+          <NotificationBell />
           <ThemeHandler />
           <SignOutButton />
         </div>

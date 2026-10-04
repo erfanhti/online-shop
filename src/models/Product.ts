@@ -133,6 +133,10 @@ productSchema.virtual("savedAmount").get(function (this: IProduct) {
   return (this.price * this.discount) / 100;
 });
 
+productSchema.index({ category: 1 });
+productSchema.index({ stock: 1 });
+productSchema.index({ isActive: 1 });
+
 const Product = models.Product || model<IProduct>("Product", productSchema);
 
 export default Product;

@@ -24,6 +24,7 @@ import type { IProduct } from "@/models/Product";
 import { runTransaction } from "@/utils/dbTransaction";
 import type { ClientSession } from "mongoose";
 import { escapeRegex } from "@/utils/sanitizeRegex";
+import { createNotification } from "@/utils/createNotification";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -35,6 +36,20 @@ interface GetOrdersParams {
 }
 
 type PopulatedCart = ICart<HydratedDocument<IProduct>>;
+
+async function notifyOrderAdmins(orderId: string, orderNumber: string, type: "new_order" | "payment_received") {
+  const admins = await User_Shop.find({ role: "ADMIN" }).select("_id").lean();
+  await Promise.all(admins.map((admin) => createNotification({
+    recipientId: admin._id.toString(),
+    type,
+    title: type === "new_order" ? "سفارش جدید دریافت شد" : "پرداخت جدید دریافت شد",
+    message: `سفارش ${orderNumber}`,
+    href: `/panel/orders/${orderId}`,
+    entityType: "order",
+    entityId: orderId,
+    eventKey: `${type}:${orderId}:${admin._id.toString()}`,
+  })));
+}
 
 // ─────────────────────────────────────────
 // Admin: لیست سفارشات با فیلتر و صفحه‌بندی
@@ -182,6 +197,17 @@ export async function updateOrderStatus(
     }
 
     await order.save();
+
+    await createNotification({
+      recipientId: order.userId.toString(),
+      type: "order_status_changed",
+      title: "وضعیت سفارش به‌روزرسانی شد",
+      message: `وضعیت سفارش ${order.orderNumber}: ${status}`,
+      href: `/order/${order._id.toString()}`,
+      entityType: "order",
+      entityId: order._id.toString(),
+      eventKey: `order-status:${order._id.toString()}:${status}:${order.updatedAt?.getTime() ?? Date.now()}`,
+    });
 
     revalidatePath("/panel/orders");
     revalidatePath("/dashboard/orders");
@@ -494,6 +520,8 @@ async function createOrderInternal(
 
       revalidatePath("/dashboard/orders");
       revalidatePath("/dashboard/wallet");
+      await notifyOrderAdmins(order._id.toString(), order.orderNumber, "new_order");
+      await notifyOrderAdmins(order._id.toString(), order.orderNumber, "payment_received");
 
       return {
         success: true,

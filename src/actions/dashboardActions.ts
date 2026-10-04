@@ -51,18 +51,25 @@ function getDateRange(
       start.setHours(0, 0, 0, 0);
       break;
     case "custom":
-    case "custom":
-      if (customStart) {
-        start = new Date(customStart);
+      if (customStart && customEnd) {
+        start = new Date(`${customStart}T00:00:00`);
+        end = new Date(`${customEnd}T23:59:59.999`);
+      } else if (customStart) {
+        start = new Date(`${customStart}T00:00:00`);
       } else {
         start = new Date(now);
         start.setMonth(start.getMonth() - 1);
+        start.setHours(0, 0, 0, 0);
       }
       break;
     default:
       start = new Date(now);
       start.setDate(now.getDate() - 29);
       start.setHours(0, 0, 0, 0);
+  }
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
+    throw new Error("بازهٔ زمانی انتخاب‌شده معتبر نیست");
   }
 
   return { start, end };
@@ -83,6 +90,44 @@ function getGroupFormat(period: string) {
     default:
       return { format: "%Y-%m-%d", unit: "day" };
   }
+}
+
+function getExpectedLabels(period: string, start: Date, end: Date) {
+  if (period === "daily") {
+    return Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, "0")}:00`);
+  }
+
+  const labels: string[] = [];
+  const cursor = new Date(start);
+  cursor.setHours(0, 0, 0, 0);
+
+  if (period === "yearly") {
+    cursor.setDate(1);
+    while (cursor <= end) {
+      labels.push(`${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`);
+      cursor.setMonth(cursor.getMonth() + 1);
+    }
+    return labels;
+  }
+
+  while (cursor <= end) {
+    labels.push(`${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`);
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return labels;
+}
+
+function completeTimeSeries(
+  period: string,
+  start: Date,
+  end: Date,
+  rows: Array<{ _id: string; count: number; revenue?: number }>,
+) {
+  const rowByLabel = new Map(rows.map((row) => [row._id, row]));
+  return getExpectedLabels(period, start, end).map((label) => {
+    const row = rowByLabel.get(label);
+    return { label, count: row?.count ?? 0, revenue: row?.revenue ?? 0 };
+  });
 }
 
 // ─── 1. Overview Stats ────────────────────────────────────────────────────────
@@ -208,7 +253,20 @@ export async function getOrdersAnalytics(
               },
             },
             count: { $sum: 1 },
-            revenue: { $sum: "$totalPrice" },
+            revenue: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $ne: ["$status", "cancelled"] },
+                      { $eq: ["$paymentStatus", "paid"] },
+                    ],
+                  },
+                  "$totalPrice",
+                  0,
+                ],
+              },
+            },
           },
         },
         { $sort: { _id: 1 } },
@@ -244,9 +302,11 @@ export async function getOrdersAnalytics(
     cancelled: "لغو شده",
   };
 
+  const completeOrdersTimeSeries = completeTimeSeries(period, start, end, timeSeriesData);
+
   return serialize({
-    timeSeries: timeSeriesData.map((d) => ({
-      label: d._id,
+    timeSeries: completeOrdersTimeSeries.map((d) => ({
+      label: d.label,
       سفارشات: d.count,
       درآمد: d.revenue,
     })),
@@ -328,9 +388,11 @@ export async function getUsersAnalytics(
     ]),
   ]);
 
+  const completeUsersTimeSeries = completeTimeSeries(period, start, end, timeSeriesData);
+
   return serialize({
-    timeSeries: timeSeriesData.map((d) => ({
-      label: d._id,
+    timeSeries: completeUsersTimeSeries.map((d) => ({
+      label: d.label,
       کاربران: d.count,
     })),
     roleDistribution: roleDistribution.map((d) => ({
@@ -387,6 +449,7 @@ export async function getProductsAnalytics(
           },
         },
         { $sort: { value: -1 } },
+        { $limit: 10 },
       ]),
       Order.aggregate([
         {

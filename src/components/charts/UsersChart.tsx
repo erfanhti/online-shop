@@ -108,9 +108,9 @@ export default function UsersChart({ data }: UsersChartProps) {
                   cornerRadius={4}
                   dataKey="value"
                 >
-                  {data.roleDistribution.map((_, index) => (
+                  {data.roleDistribution.map((entry, index) => (
                     <Cell
-                      key={index}
+                      key={entry.name || `role-${index}`}
                       fill={ROLE_COLORS[index % ROLE_COLORS.length]}
                       stroke="none"
                     />
@@ -144,7 +144,7 @@ export default function UsersChart({ data }: UsersChartProps) {
           <div className="space-y-2">
             {data.topBuyers.map((buyer, i) => (
               <div
-                key={i}
+                key={buyer.email || `buyer-${i}`}
                 className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
               >
                 <div className="flex items-center gap-3">

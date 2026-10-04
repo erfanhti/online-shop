@@ -7,6 +7,8 @@ import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { isMongoDuplicateError } from "@/utils/errorHelpers";
+import User_Shop from "@/models/User";
+import { createNotification } from "@/utils/createNotification";
 
 // ─────────────────────────────────────────
 interface SubmitReviewResult {
@@ -77,6 +79,18 @@ export async function submitReview(
         rating: Math.round(stats[0].avgRating * 10) / 10,
       });
     }
+
+    const admins = await User_Shop.find({ role: "ADMIN" }).select("_id").lean();
+    await Promise.all(admins.map((admin) => createNotification({
+      recipientId: admin._id.toString(),
+      type: "new_review",
+      title: "نظر جدید ثبت شد",
+      message: "یک نظر جدید برای محصول ثبت شده است.",
+      href: `/panel/products/${productId}`,
+      entityType: "review",
+      entityId: productId,
+      eventKey: `review-created:${productId}:${user.user.id}:${admin._id.toString()}`,
+    })));
 
     revalidatePath(`/product/${productId}`);
 

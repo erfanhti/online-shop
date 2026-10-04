@@ -108,7 +108,7 @@ export default function OrdersChart({ data }: OrdersChartProps) {
                 >
                   {data.statusDistribution.map((entry, index) => (
                     <Cell
-                      key={index}
+                      key={entry.key}
                       fill={
                         PIE_COLORS_STATUS[entry.key] ||
                         CHART_COLORS[index % CHART_COLORS.length]

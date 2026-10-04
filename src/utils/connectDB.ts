@@ -11,6 +11,9 @@ import Review from "@/models/Review";
 import WalletTransaction from "@/models/WalletTransaction";
 import Wishlist from "@/models/Wishlist";
 import ShippingMethod from "@/models/ShippingMethod";
+import Ticket from "@/models/Ticket";
+import TicketMessage from "@/models/TicketMessage";
+import Notification from "@/models/Notification";
 
 const models = [
   Category,
@@ -24,6 +27,9 @@ const models = [
   WalletTransaction,
   Wishlist,
   ShippingMethod,
+  Ticket,
+  TicketMessage,
+  Notification,
 ];
 
 async function connectDB() {
