@@ -83,7 +83,7 @@ function SigninPage({ callbackUrl }: SigninPageProps) {
       <h2 className="text-4xl font-bold text-sky-600">فرم ورود </h2>
       <form
         action={formAction}
-        className="flex flex-col gap-2 min-w-full max-w-xl [&_input]:bg-gray-300/50 [&_input]:p-3 [&_input]:rounded-lg [&_input]:focus:outline-none [&_input]:dark:bg-gray-600! [&_input]:dark:text-gray-300! [&_input]:focus:ring-1 [&_input]:focus:ring-sky-600 [&_input]:transition-all [&_input]:duration-300"
+        className="flex flex-col gap-2 min-w-full max-w-xl"
       >
         <label htmlFor="email" className="dark:text-gray-300">
           ایمیل

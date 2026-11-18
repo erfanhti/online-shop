@@ -80,7 +80,7 @@ export default function ShippingMethodsPage({
                 type="text"
                 name="value"
                 placeholder="مثلا : express"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+                className="w-full"
               />
 
               <InputError error={state?.errors?.value} />
@@ -95,7 +95,7 @@ export default function ShippingMethodsPage({
                 type="text"
                 name="label"
                 placeholder="مثلا : ارسال سریع"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+                className="w-full"
               />
 
               <InputError error={state?.errors?.label} />
@@ -111,7 +111,7 @@ export default function ShippingMethodsPage({
                 name="price"
                 min="0"
                 placeholder={e2p(`مثلا ${sp(200000)} تومان`)}
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+                className="w-full"
               />
 
               <InputError error={state?.errors?.price} />
@@ -126,7 +126,7 @@ export default function ShippingMethodsPage({
                 type="text"
                 name="time"
                 placeholder="مثلا ۲ تا ۳ روز کاری"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+                className="w-full"
               />
 
               <InputError error={state?.errors?.time} />

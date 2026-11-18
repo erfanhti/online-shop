@@ -51,9 +51,6 @@ function InputText({
   categoryList,
   defaultValue,
 }: InputTextProps) {
-  const baseInputStyle =
-    "outline-none transition-all p-2 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-1 focus:ring-sky-500 dark:bg-gray-700! dark:text-white";
-
   return (
     <>
       {["text", "textarea"].includes(type) && (
@@ -74,7 +71,6 @@ function InputText({
               rows={rows ?? 3}
               placeholder={placeholder}
               defaultValue={defaultValue ?? ""}
-              className={baseInputStyle}
             />
           ) : (
             <input
@@ -83,7 +79,6 @@ function InputText({
               name={name}
               placeholder={placeholder}
               defaultValue={defaultValue ?? ""}
-              className={baseInputStyle}
             />
           )}
         </div>
@@ -112,7 +107,6 @@ function InputText({
                 max={maxLimit}
                 placeholder={placeholder}
                 defaultValue={defaultValue ?? ""}
-                className={baseInputStyle}
               />
             </div>
           );
@@ -139,12 +133,7 @@ function InputText({
               // label={label}
             />
           ) : (
-            <select
-              id={id}
-              name={name}
-              defaultValue={defaultValue ?? ""}
-              className={baseInputStyle}
-            >
+            <select id={id} name={name} defaultValue={defaultValue ?? ""}>
               {name === "category" && (
                 <>
                   <option value="">انتخاب دسته‌بندی</option>

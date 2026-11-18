@@ -10,7 +10,7 @@
 }
 
 html.dark {
-  --input-bg: #1e2939;
+  --input-bg: #364153;
   --input-text: #d1d5dc;
 }
 
@@ -32,7 +32,14 @@ select {
   border: none;
   outline: none;
   border-radius: 12px;
-  transition: all 0.4s;
+  transition: all 0.3s ease-in;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  box-shadow: 0 0 0 1px #0ea5e9;
 }
 
 /* =========================

@@ -1,5 +1,12 @@
 import { Store, Users, ShieldCheck } from "lucide-react";
 import PublicInfoPage from "@/components/templates/mainPages/PublicInfoPage";
+import { createPageMetadata } from "@/utils/metadata";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = createPageMetadata(
+  "درباره ما",
+  "با نکست شاپ و تجربه خرید آنلاین ساده، مطمئن و مشتری‌محور آن آشنا شوید.",
+);
 
 export default function AboutPage() {
   return (

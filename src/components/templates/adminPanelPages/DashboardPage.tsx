@@ -14,7 +14,9 @@ import {
   getOrdersAnalytics,
   getUsersAnalytics,
   getProductsAnalytics,
+  getPaymentMethodsAnalytics,
 } from "@/actions/dashboardActions";
+import type { PaymentMethodsAnalyticsData } from "@/actions/dashboardActions";
 
 // chart primitives
 import ChartSection from "@/components/charts/ChartSection";
@@ -27,6 +29,7 @@ import UsersChart from "@/components/charts/UsersChart";
 import type { UsersChartProps } from "@/components/charts/UsersChart";
 import ProductsChart from "@/components/charts/ProductsChart";
 import type { ProductsChartProps } from "@/components/charts/ProductsChart";
+import PaymentMethodsChart from "@/components/charts/PaymentMethodsChart";
 
 // standalone UI blocks
 import StatCard from "@/components/modules/adminPanel/DashboardStatCard";
@@ -59,6 +62,7 @@ interface DashboardPageProps {
   initialOrdersData: OrdersAnalyticsData;
   initialUsersData: UsersAnalyticsData;
   initialProductsData: ProductsAnalyticsData;
+  initialPaymentMethodsData: PaymentMethodsAnalyticsData;
   initialCoupons: CouponsData;
 }
 
@@ -131,6 +135,7 @@ export default function DashboardPage({
   initialOrdersData,
   initialUsersData,
   initialProductsData,
+  initialPaymentMethodsData,
   initialCoupons,
 }: DashboardPageProps) {
   const orders = useAnalyticsSection<OrdersAnalyticsData>(
@@ -144,6 +149,10 @@ export default function DashboardPage({
   const products = useAnalyticsSection<ProductsAnalyticsData>(
     initialProductsData,
     getProductsAnalytics,
+  );
+  const paymentMethods = useAnalyticsSection<PaymentMethodsAnalyticsData>(
+    initialPaymentMethodsData,
+    getPaymentMethodsAnalytics,
   );
 
   return (
@@ -235,6 +244,24 @@ export default function DashboardPage({
         }
       >
         <OrdersChart data={orders.data} />
+      </ChartSection>
+
+      {/* ── Payment methods analytics ── */}
+      <ChartSection
+        title="روش‌های پرداخت سفارش‌ها"
+        loading={paymentMethods.isLoading}
+        error={paymentMethods.error}
+        extra={
+          <PeriodSelector
+            period={paymentMethods.period}
+            onChange={paymentMethods.handlePeriodChange}
+            customStart={paymentMethods.customStart}
+            customEnd={paymentMethods.customEnd}
+            onCustomChange={paymentMethods.handleCustomChange}
+          />
+        }
+      >
+        <PaymentMethodsChart data={paymentMethods.data} />
       </ChartSection>
 
       {/* ── Users analytics ── */}

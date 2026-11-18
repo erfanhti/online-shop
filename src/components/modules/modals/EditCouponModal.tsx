@@ -96,7 +96,7 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
               name="code"
               defaultValue={coupon?.code}
               placeholder="مثلاً: SUMMER20"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
             <InputError error={state?.errors?.code} />
           </div>
@@ -113,7 +113,7 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
                   event.target.value as "percentage" | "free_shipping",
                 )
               }
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             >
               <option value="percentage">تخفیف درصدی</option>
               <option value="free_shipping">ارسال رایگان</option>
@@ -132,7 +132,7 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
               max="100"
               disabled={couponType === "free_shipping"}
               placeholder="مثلاً: 20"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
             <InputError error={state?.errors?.percent} />
           </div>
@@ -147,7 +147,7 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
               defaultValue={coupon?.maxUse ?? undefined}
               min="1"
               placeholder="بدون محدودیت"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
             <InputError error={state?.errors?.maxUse} />
           </div>
@@ -160,7 +160,7 @@ function EditCouponModal({ coupons }: EditCouponModalProps) {
             <DatePicker
               calendar={persian}
               locale={persian_fa}
-              inputClass="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              inputClass="w-full"
               containerClassName="w-full"
               animations={[transition()]}
               onChange={(date) => {

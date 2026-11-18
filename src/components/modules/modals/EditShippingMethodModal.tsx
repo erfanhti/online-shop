@@ -86,7 +86,7 @@ function EditShippingMethodModal({ methods }: EditShippingMethodModalProps) {
               name="value"
               defaultValue={method?.value}
               placeholder="مثلا : express"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
 
             <InputError error={state?.errors?.value} />
@@ -102,7 +102,7 @@ function EditShippingMethodModal({ methods }: EditShippingMethodModalProps) {
               name="label"
               defaultValue={method?.label}
               placeholder="مثلا : ارسال سریع"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
 
             <InputError error={state?.errors?.label} />
@@ -119,7 +119,7 @@ function EditShippingMethodModal({ methods }: EditShippingMethodModalProps) {
               defaultValue={method?.price}
               min="0"
               placeholder={e2p(`مثلا ${sp(200000)} تومان`)}
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
 
             <InputError error={state?.errors?.price} />
@@ -135,7 +135,7 @@ function EditShippingMethodModal({ methods }: EditShippingMethodModalProps) {
               name="time"
               defaultValue={method?.time}
               placeholder="مثلا ۲ تا ۳ روز کاری"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
 
             <InputError error={state?.errors?.time} />

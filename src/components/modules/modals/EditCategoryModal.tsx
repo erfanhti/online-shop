@@ -96,7 +96,7 @@ function EditCategoryModal({
               id="name"
               defaultValue={category?.name}
               placeholder="مثلاً: لوازم دیجیتال"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
             <InputError error={state?.errors?.name} />
           </div>
@@ -108,7 +108,7 @@ function EditCategoryModal({
               name="parentId"
               id="parentId"
               defaultValue={category?.parentId ?? ""}
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             >
               <option value="">بدون دسته والد (دسته اصلی)</option>
               {flattenCategoryOptions(

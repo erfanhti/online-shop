@@ -35,6 +35,11 @@ const models = [
 async function connectDB() {
   if (mongoose.connections[0].readyState) return;
 
+  const mongoUri = process.env.MONGODB_URI || process.env.MONGO_LOCAL;
+  if (!mongoUri) {
+    throw new Error("MongoDB connection string is not configured");
+  }
+
   mongoose.set("strictQuery", false);
 
   for (const model of models) {
@@ -43,7 +48,7 @@ async function connectDB() {
     }
   }
 
-  await mongoose.connect(process.env.MONGO_LOCAL as string);
+  await mongoose.connect(mongoUri);
 
   console.log("connected to DB");
 }

@@ -11,11 +11,53 @@ import Wishlist from "@/models/Wishlist";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
 import { connection } from "next/server";
+import type { Metadata } from "next";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 interface ProductDetailsPageProps {
   params: Promise<{ productId: string[] }>;
+}
+
+export async function generateMetadata({
+  params,
+}: ProductDetailsPageProps): Promise<Metadata> {
+  const { productId } = await params;
+  const id = productId[0];
+
+  try {
+    await connectDB();
+    const product = await Product.findOne({ _id: id, isActive: true })
+      .select("name description images")
+      .lean();
+
+    if (!product) {
+      return {
+        title: "محصول پیدا نشد",
+        description: "محصول موردنظر در نکست شاپ پیدا نشد.",
+      };
+    }
+
+    const description = product.description.slice(0, 155);
+    const imageUrl = product.images[0]?.url;
+
+    return {
+      title: product.name,
+      description,
+      openGraph: {
+        title: product.name,
+        description,
+        type: "website",
+        ...(imageUrl ? { images: [{ url: imageUrl, alt: product.name }] } : {}),
+      },
+    };
+  } catch (error) {
+    console.error("Product metadata error:", error);
+    return {
+      title: "جزئیات محصول",
+      description: "مشاهده جزئیات و خرید محصولات در نکست شاپ.",
+    };
+  }
 }
 
 export default function ProductDetailsPage({

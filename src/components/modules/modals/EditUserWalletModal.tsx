@@ -152,7 +152,7 @@ function EditUserWalletModal({ userId, userName }: EditUserWalletModalProps) {
               name="amount"
               min="1"
               placeholder="مثلا: 100000"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
             <InputError error={state?.errors?.amount} />
           </div>
@@ -165,7 +165,7 @@ function EditUserWalletModal({ userId, userName }: EditUserWalletModalProps) {
               type="text"
               name="description"
               placeholder="مثلا: جبران خسارت مرجوعی"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+              className="w-full"
             />
           </div>
 

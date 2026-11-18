@@ -47,6 +47,7 @@ async function AdminTicketDetailPageContent({
         totalPages={data.totalPages}
         isAdmin
         admins={admins}
+        userName={data.userName}
       />
     );
   } catch (error) {

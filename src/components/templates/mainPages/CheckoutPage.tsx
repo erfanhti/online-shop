@@ -22,7 +22,7 @@ import type { IProduct } from "@/models/Product";
 
 interface CheckoutCartItem {
   _id: string;
-  productId: IProduct;
+  productId: IProduct | null;
   quantity: number;
 }
 
@@ -65,7 +65,10 @@ export default function CheckoutPage({
   walletBalance,
 }: CheckoutPageProps) {
   const router = useRouter();
-  const items = cartData.items ?? [];
+  const items = (cartData.items ?? []).filter(
+    (item): item is CheckoutCartItem & { productId: IProduct } =>
+      item.productId !== null,
+  );
   const initialValue = initialShippingMethods?.[0].value ?? "";
 
   // States
@@ -103,9 +106,10 @@ export default function CheckoutPage({
     0,
   );
 
-  const discountAmount = discount?.type === "percentage"
-    ? Math.round((totalProductsPrice * discount.percent) / 100)
-    : 0;
+  const discountAmount =
+    discount?.type === "percentage"
+      ? Math.round((totalProductsPrice * discount.percent) / 100)
+      : 0;
 
   const finalPayableAmount = totalProductsPrice + shippingCost - discountAmount;
 
@@ -343,7 +347,7 @@ export default function CheckoutPage({
                       placeholder="کد تخفیف"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
-                      className="w-full border border-gray-300 dark:border-gray-700 rounded-lg p-2 focus:ring-1 focus:ring-sky-600 outline-none transition-all dark:bg-gray-800"
+                      className="w-full"
                     />
                   </div>
                   <button
@@ -365,7 +369,7 @@ export default function CheckoutPage({
                     name="notes"
                     placeholder="توضیحات بیشتر درباره سفارش..."
                     rows={3}
-                    className="w-full border border-gray-300 dark:border-gray-700 rounded-lg p-2 focus:ring-1 focus:ring-sky-600 outline-none transition-all dark:bg-gray-800"
+                    className="w-full"
                   />
                 </div>
               </div>

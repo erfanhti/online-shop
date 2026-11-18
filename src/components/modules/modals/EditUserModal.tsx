@@ -12,7 +12,11 @@ type EditUserModalProps = Pick<IUser, "name" | "email" | "role"> & {
   userId: string;
 };
 
-const initialState: UserActionState = { success: false, message: "", actionId: null };
+const initialState: UserActionState = {
+  success: false,
+  message: "",
+  actionId: null,
+};
 
 const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
   const router = useRouter();
@@ -82,7 +86,7 @@ const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
               id="name"
               type="text"
               defaultValue={name}
-              className="w-full px-4 py-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all dark:text-gray-300 dark:bg-gray-700!"
+              className="w-full"
               placeholder="نام کاربر را وارد کنید..."
             />
           </div>
@@ -96,7 +100,7 @@ const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
               type="email"
               value={email}
               readOnly
-              className="w-full px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 dark:text-gray-300 cursor-not-allowed outline-none dark:bg-gray-700! "
+              className="w-full"
             />
           </div>
 
@@ -104,11 +108,7 @@ const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
             <label className="text-sm font-semibold text-gray-600 dark:text-gray-300 mr-1">
               نقش کاربری
             </label>
-            <select
-              name="role"
-              defaultValue={role}
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-sky-500 outline-none transition-all dark:bg-gray-700! dark:text-gray-300"
-            >
+            <select name="role" defaultValue={role} className="w-full">
               <option value="USER">کاربر عادی</option>
               <option value="ADMIN">مدیر سیستم (ادمین)</option>
             </select>

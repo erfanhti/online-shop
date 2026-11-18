@@ -11,12 +11,12 @@ function ForgotPasswordPage() {
   const [state, formAction, isPending] = useActionState<
     ForgotPasswordActionState | null | undefined,
     FormData
-  >(
-    requestPasswordReset,
-    null,
-  );
+  >(requestPasswordReset, null);
 
-  useActionToast(state ?? { success: false, message: "", actionId: null }, 3000);
+  useActionToast(
+    state ?? { success: false, message: "", actionId: null },
+    3000,
+  );
 
   useEffect(() => {
     if (!state) return;
@@ -41,10 +41,7 @@ function ForgotPasswordPage() {
           </p>
         </div>
       ) : (
-        <form
-          action={formAction}
-          className="flex flex-col gap-2 min-w-full max-w-xl [&_input]:bg-gray-300/50 [&_input]:p-3 [&_input]:rounded-lg [&_input]:focus:outline-none [&_input]:dark:bg-gray-600! [&_input]:dark:text-gray-300! [&_input]:focus:ring-1 [&_input]:focus:ring-sky-600 [&_input]:transition-all [&_input]:duration-300"
-        >
+        <form action={formAction} className="flex flex-col gap-2 max-w-xl">
           <label htmlFor="email" className="dark:text-gray-300">
             ایمیل
           </label>

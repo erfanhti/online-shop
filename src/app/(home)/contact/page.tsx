@@ -1,5 +1,12 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import PublicInfoPage from "@/components/templates/mainPages/PublicInfoPage";
+import { createPageMetadata } from "@/utils/metadata";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = createPageMetadata(
+  "تماس با ما",
+  "برای دریافت راهنمایی و پشتیبانی خرید آنلاین با تیم نکست شاپ در ارتباط باشید.",
+);
 
 
 export default function ContactPage() {

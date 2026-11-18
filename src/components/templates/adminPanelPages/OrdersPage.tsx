@@ -231,7 +231,7 @@ export default function OrdersPage({
           defaultValue={currentSearch}
           placeholder="جستجو با شماره سفارش، نام یا شماره تلفن..."
           onKeyDown={handleSearchKeyDown}
-          className="flex-1 rounded-xl border p-3 text-sm outline-none transition-all focus:ring-1 focus:ring-sky-500 dark:bg-gray-700!"
+          className="flex-1"
         />
 
         <button

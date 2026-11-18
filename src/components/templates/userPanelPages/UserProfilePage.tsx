@@ -129,7 +129,6 @@ export default function ProfilePage({ user }: ProfilePageProps) {
               name="gender"
               defaultValue={user?.gender ?? ""}
               disabled={isProfilePending}
-              className="p-3 rounded-xl border border-gray-200 dark:border-gray-600! dark:bg-gray-700! dark:text-gray-200"
             >
               <option value="">انتخاب نشده</option>
               <option value="male">مرد</option>
@@ -225,11 +224,7 @@ function Field({
         type={type}
         defaultValue={defaultValue}
         disabled={disabled}
-        className={`p-3 rounded-xl border text-sm outline-none transition-all focus:ring-1 dark:bg-gray-700! dark:text-gray-200! disabled:opacity-60 ${
-          error
-            ? "border-red-400 focus:ring-red-400"
-            : "border-gray-200 dark:border-gray-600 focus:ring-sky-500 focus:border-sky-500"
-        }`}
+        className="w-full"
       />
     </div>
   );

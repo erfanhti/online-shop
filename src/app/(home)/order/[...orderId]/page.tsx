@@ -2,6 +2,13 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "ثبت سفارش",
+  description: "نمایش وضعیت ثبت و پرداخت سفارش در نکست شاپ.",
+  robots: { index: false, follow: false },
+};
 
 export const instant = false;
 

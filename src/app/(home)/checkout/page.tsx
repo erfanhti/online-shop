@@ -12,6 +12,14 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { cleanUserCart } from "@/utils/cleanUserCart";
+
+export const metadata: Metadata = {
+  title: "تکمیل سفارش",
+  description: "آدرس، روش ارسال و شیوه پرداخت سفارش خود را انتخاب کنید.",
+  robots: { index: false, follow: false },
+};
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -33,9 +41,16 @@ async function CheckoutContent() {
   if (!userId) {
     redirect("/signin?callbackUrl=/checkout");
   }
+  await cleanUserCart(userId);
   const cartData = await Cart.findOne({ userId }).populate("items.productId");
 
   if (!cartData || cartData.items.length === 0) {
+    redirect("/cart");
+  }
+
+  const validItems = cartData.items.filter((item) => item.productId !== null);
+  if (validItems.length === 0) {
+    await Cart.findByIdAndUpdate(cartData._id, { $set: { items: [] } });
     redirect("/cart");
   }
 
@@ -50,7 +65,7 @@ async function CheckoutContent() {
     return (
       <div>
         <CheckoutPage
-          cartData={serialize(cartData)}
+          cartData={serialize({ ...cartData.toObject(), items: validItems })}
           userData={serialize(userData)}
           shippingMethods={serialize(shippingMethods)}
           walletBalance={walletDoc?.balance || 0}

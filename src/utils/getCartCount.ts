@@ -15,23 +15,26 @@ async function fetchData(): Promise<number> {
       return 0;
     }
 
-    const userCart = await Cart.findOne({ userId });
+    const userCart = await Cart.findOne({ userId }).populate({
+      path: "items.productId",
+      model: "Product",
+      select: "_id",
+    });
 
     if (!userCart) {
       return 0;
     }
 
     const cartCount: number = userCart.items.reduce(
-      (sum: number, item: { quantity: number }) => sum + item.quantity,
+      (sum: number, item: { quantity: number; productId?: unknown }) =>
+        item.productId ? sum + item.quantity : sum,
       0,
     );
 
     return cartCount;
   } catch (error) {
     console.error("Get Cart Count Error:", error);
-    throw new Error(
-      "خطا در اتصال به سرور یا پایگاه داده لطفا دوباره تلاش کنید",
-    );
+    throw new Error("خطا در شمارش محصولات سبد خرید لطفا دوباره تلاش کنید");
   }
 }
 

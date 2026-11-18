@@ -321,6 +321,69 @@ export async function getOrdersAnalytics(
 }
 
 // ─── 3. Users Analytics ───────────────────────────────────────────────────────
+export interface PaymentMethodsAnalyticsData {
+  paymentMethodDistribution: Array<{
+    name: string;
+    value: number;
+    key: "card" | "wallet";
+  }>;
+  totalOrders: number;
+}
+
+export async function getPaymentMethodsAnalytics(
+  period = "monthly",
+  customStart?: string,
+  customEnd?: string,
+): Promise<PaymentMethodsAnalyticsData> {
+  await requireAdmin();
+  await connectDB();
+
+  const { start, end } = getDateRange(period, customStart, customEnd);
+
+  const paymentMethodStats = await Order.aggregate<{
+    _id: "card" | "wallet";
+    count: number;
+  }>([
+    {
+      $match: {
+        createdAt: { $gte: start, $lte: end },
+        paymentMethod: { $in: ["card", "wallet"] },
+      },
+    },
+    {
+      $group: {
+        _id: "$paymentMethod",
+        count: { $sum: 1 },
+      },
+    },
+  ]);
+
+  const countByMethod = new Map(
+    paymentMethodStats.map((item) => [item._id, item.count]),
+  );
+
+  const paymentMethodDistribution: PaymentMethodsAnalyticsData["paymentMethodDistribution"] = [
+    {
+      name: "کارت بانکی",
+      value: countByMethod.get("card") ?? 0,
+      key: "card",
+    },
+    {
+      name: "کیف پول",
+      value: countByMethod.get("wallet") ?? 0,
+      key: "wallet",
+    },
+  ];
+
+  return serialize({
+    paymentMethodDistribution,
+    totalOrders: paymentMethodDistribution.reduce(
+      (total, item) => total + item.value,
+      0,
+    ),
+  });
+}
+
 export async function getUsersAnalytics(
   period = "monthly",
   customStart?: string,

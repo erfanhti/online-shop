@@ -1,36 +1,36 @@
 "use client";
 
-import { createTicket } from "@/actions/ticketActions";
+import { createTicket, type TicketActionState } from "@/actions/ticketActions";
 import { Loader2, MessageSquarePlus } from "lucide-react";
-import { useState } from "react";
+import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useActionToast } from "@/hooks/useActionToast";
 
 export default function TicketCreateForm() {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
+  const initialState: TicketActionState = {
+    success: false,
+    message: "",
+    actionId: null,
+  };
+  const [state, formAction, isPending] = useActionState(
+    createTicket,
+    initialState,
+  );
 
-  async function submit(formData: FormData) {
-    setPending(true);
-    setMessage("");
-    const result = await createTicket({
-      subject: String(formData.get("subject") || ""),
-      category: String(formData.get("category") || ""),
-      priority: String(formData.get("priority") || "normal") as
-        "low" | "normal" | "high" | "urgent",
-      body: String(formData.get("body") || ""),
-    });
-    setPending(false);
-    setMessage(result.message);
-    if (result.success && result.ticketId)
-      router.push(`/dashboard/tickets/${result.ticketId}`);
-  }
+  useActionToast(state);
+
+  useEffect(() => {
+    if (state.success && state.ticketId) {
+      router.push(`/dashboard/tickets/${state.ticketId}`);
+    }
+  }, [router, state.success, state.ticketId]);
 
   const inputClass =
-    "w-full outline-none transition-all p-2 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-1 focus:ring-sky-500 dark:bg-gray-700! dark:text-white";
+    "w-full";
   return (
     <form
-      action={submit}
+      action={formAction}
       className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-md dark:border-gray-700 dark:bg-gray-800"
     >
       <div className="border-b border-gray-100 px-6 py-5 dark:border-gray-700">
@@ -115,16 +115,11 @@ export default function TicketCreateForm() {
             className={`${inputClass} resize-y`}
           />
         </div>
-        {message && (
-          <p className="rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
-            {message}
-          </p>
-        )}
         <button
-          disabled={pending}
+          disabled={isPending}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 py-3.5 font-bold text-white shadow-lg hover:bg-sky-600 disabled:bg-gray-500 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition"
         >
-          {pending ? (
+          {isPending ? (
             <>
               <Loader2 size={18} className="animate-spin" />
               در حال ثبت...

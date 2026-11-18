@@ -8,6 +8,13 @@ import User_Shop from "@/models/User";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import LayoutSkeleton from "@/components/skeletons/LayoutSkeleton";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "داشبورد کاربر",
+  description: "مدیریت حساب کاربری، سفارش‌ها و علاقه‌مندی‌ها در نکست شاپ.",
+  robots: { index: false, follow: false },
+};
 
 interface DashboardLayoutProps {
   children: ReactNode;

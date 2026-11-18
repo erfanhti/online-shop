@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { XCircle } from "lucide-react";
 import { connection } from "next/server";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "پرداخت ناموفق",
+  description: "نتیجه پرداخت سفارش و راهنمای بررسی دوباره آن در نکست شاپ.",
+  robots: { index: false, follow: false },
+};
 
 interface PaymentFailedProps {
   searchParams: Promise<{

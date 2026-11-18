@@ -6,8 +6,19 @@ import type { Metadata } from "next";
 import { Providers } from "@/context/Providers";
 
 export const metadata: Metadata = {
-  title: "فروشگاه اینترنتی",
-  description: "پروژه فروشگاه اینترنتی توسعه داده شده توسط nextjs",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
+  title: {
+    default: "نکست شاپ",
+    template: "%s | نکست شاپ",
+  },
+  description: "خرید آنلاین محصولات با تجربه‌ای ساده و مطمئن در نکست شاپ",
+  openGraph: {
+    siteName: "نکست شاپ",
+    locale: "fa_IR",
+    type: "website",
+  },
 };
 
 export default async function RootLayout({

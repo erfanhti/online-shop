@@ -55,7 +55,7 @@ export default function TrackingPage() {
               name="orderNumber"
               placeholder="مثلاً: ORD-1234567890-ABCDEFG"
               defaultValue={state.success ? state.order.orderNumber : ""}
-              className="w-full pr-11! py-3 rounded-xl outline-none focus:ring-1 focus:ring-sky-500 transition-all text-sm dark:bg-gray-700! dark:text-gray-200!"
+              className="w-full pr-11!"
             />
           </div>
           <button

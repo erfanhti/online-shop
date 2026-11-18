@@ -154,7 +154,7 @@ export default function CancelOrderModal({
               disabled={isPending}
               required={cancelReason === "other"}
               placeholder="در صورت نیاز توضیحات بیشتری وارد کنید..."
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700! px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-red-400 resize-none"
+              className="w-full focus:ring-1! focus:ring-red-400! resize-none"
             />
           </div>
         </div>

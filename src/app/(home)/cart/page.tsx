@@ -6,6 +6,14 @@ import { getServerSession } from "next-auth";
 import Cart from "@/models/Cart";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import { cleanUserCart } from "@/utils/cleanUserCart";
+
+export const metadata: Metadata = {
+  title: "سبد خرید",
+  description: "محصولات انتخاب‌شده خود را در سبد خرید نکست شاپ بررسی کنید.",
+  robots: { index: false, follow: false },
+};
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
 
 export default function Cart_Page() {
@@ -24,16 +32,22 @@ async function CartContent() {
   try {
     await connectDB();
 
+    if (userId) await cleanUserCart(userId);
+
     const cart = await Cart.findOne({ userId }).populate({
       path: "items.productId",
       model: "Product",
     });
 
-    return (
-      <div>
-        <CartPage cartData={JSON.parse(JSON.stringify(cart))} />
-      </div>
-    );
+    const serializedCart = JSON.parse(JSON.stringify(cart));
+
+    if (serializedCart?.items) {
+      serializedCart.items = serializedCart.items.filter(
+        (item: { productId?: unknown }) => item.productId,
+      );
+    }
+
+    return <CartPage cartData={serializedCart} />;
   } catch (error) {
     console.error("Cart Page Error:", error);
     return <ErrorPage error="خطا در دریافت اطلاعات صفحه سبد خرید" />;

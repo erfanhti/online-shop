@@ -1,5 +1,12 @@
 import { Headphones, PackageCheck, RefreshCcw, Truck } from "lucide-react";
 import PublicInfoPage from "@/components/templates/mainPages/PublicInfoPage";
+import { createPageMetadata } from "@/utils/metadata";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = createPageMetadata(
+  "خدمات ما",
+  "ارسال سریع، پشتیبانی همراه و بسته‌بندی مطمئن از خدمات نکست شاپ هستند.",
+);
 
 
 export default function ServicesPage() {

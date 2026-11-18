@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 interface AdminUser {
   _id: string;
@@ -55,6 +56,7 @@ interface TicketThreadProps {
   totalPages?: number;
   isAdmin?: boolean;
   admins?: AdminUser[];
+  userName?: string;
 }
 
 const statuses = {
@@ -76,6 +78,7 @@ export default function TicketThread({
   totalPages = 1,
   isAdmin = false,
   admins = [],
+  userName = "\u06a9\u0627\u0631\u0628\u0631",
 }: TicketThreadProps) {
   const router = useRouter();
   const [messages, setMessages] = useState(initialMessages);
@@ -99,14 +102,22 @@ export default function TicketThread({
           timeStyle: "short",
         }).format(date);
   };
-  const inputClass =
-    "w-full outline-none transition-all p-2 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-1 focus:ring-sky-500 dark:bg-gray-700! dark:text-white";
+  const inputClass = "w-full";
+
   async function sendMessage() {
     setPending(true);
     const result = await sendTicketMessage(ticket._id, body);
     setPending(false);
-    setNotice(result.message);
+    if (result.success) toast.success(result.message);
+    else toast.error(result.message);
     if (result.success) {
+      const optimisticMessage = {
+        _id: `optimistic-${Date.now()}`,
+        body: body.trim(),
+        senderRole: isAdmin ? ("ADMIN" as const) : ("USER" as const),
+        createdAt: new Date().toISOString(),
+      };
+      setMessages((currentMessages) => [...currentMessages, optimisticMessage]);
       setBody("");
       router.refresh();
     }
@@ -115,7 +126,8 @@ export default function TicketThread({
     setPending(true);
     const result = await closeTicket(ticket._id);
     setPending(false);
-    setNotice(result.message);
+    if (result.success) toast.success(result.message);
+    else toast.error(result.message);
     if (result.success) {
       setStatus("closed");
       router.refresh();
@@ -129,7 +141,8 @@ export default function TicketThread({
       assignedAdminId: assignedAdminId || null,
     });
     setPending(false);
-    setNotice(result.message);
+    if (result.success) toast.success(result.message);
+    else toast.error(result.message);
     if (result.success) router.refresh();
   }
   async function changePage(nextPage: number) {
@@ -265,7 +278,11 @@ export default function TicketThread({
               </div>
               <div className="min-w-0">
                 <p className="mb-1 text-xs font-bold text-gray-500 dark:text-gray-400">
-                  {message.senderRole === "ADMIN" ? "پشتیبانی فروشگاه" : "شما"}
+                  {message.senderRole === "ADMIN"
+                    ? "\u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0641\u0631\u0648\u0634\u06af\u0627\u0647"
+                    : isAdmin
+                      ? userName
+                      : "\u0634\u0645\u0627"}
                 </p>
                 <p className="whitespace-pre-wrap text-sm leading-7 text-gray-700 dark:text-gray-200">
                   {message.body}

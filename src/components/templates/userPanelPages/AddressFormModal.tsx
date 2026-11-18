@@ -154,7 +154,7 @@ function FormField({
   disabled,
   as = "input",
 }: FormFieldProps) {
-  const className = `p-3 rounded-xl border text-sm outline-none transition-all focus:ring-1 dark:bg-gray-700! dark:text-gray-200! disabled:opacity-60 w-full ${
+  const className = `disabled:opacity-60 w-full ${
     error
       ? "border-red-400 focus:ring-red-400"
       : "border-gray-200 dark:border-gray-600 focus:ring-sky-500 focus:border-sky-500"

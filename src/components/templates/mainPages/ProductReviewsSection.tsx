@@ -233,7 +233,7 @@ export default function ProductReviewsSection({
               id="comment"
               rows={3}
               placeholder="تجربه خرید خود را بنویسید..."
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700! px-4 py-3 text-sm text-gray-800 dark:text-gray-200 outline-none focus:ring-1 focus:ring-sky-500 transition resize-none"
+              className="w-full resize-none"
             />
           </div>
 

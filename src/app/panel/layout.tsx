@@ -7,6 +7,13 @@ import { authOptions } from "../api/auth/[...nextauth]/route";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import LayoutSkeleton from "@/components/skeletons/LayoutSkeleton";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "پنل مدیریت",
+  description: "مدیریت محصولات، سفارش‌ها و تنظیمات فروشگاه نکست شاپ.",
+  robots: { index: false, follow: false },
+};
 
 interface PanelLayoutProps {
   children: ReactNode;

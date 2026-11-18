@@ -1,4 +1,10 @@
 import HomePage from "@/components/templates/mainPages/HomePage";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "فروشگاه آنلاین",
+  description: "خرید آنلاین محصولات متنوع با ارسال مطمئن در نکست شاپ.",
+};
 import ErrorPage from "@/components/templates/ErrorPage";
 import { getHomePageData } from "@/actions/homeActions";
 import { connection } from "next/server";

@@ -34,8 +34,7 @@ function SpecList({ specRows, setSpecRows }: SpecListProps) {
     setSpecRows((prev) => [...prev, { id: uuidv4(), key: "", value: "" }]);
   };
 
-  const inputStyle =
-    "w-full p-2.5 bg-white dark:bg-gray-700 rounded-xl text-sm border border-gray-200 dark:border-gray-600 outline-none transition-all focus:ring-1 focus:ring-sky-500 dark:text-white";
+  const inputStyle = "w-full p-3! dark:bg-gray-800!";
 
   return (
     <div className="flex flex-col gap-4">

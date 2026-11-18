@@ -315,6 +315,20 @@ async function createOrderInternal(
     if (!cart || cart.items.length === 0)
       return { success: false, message: "سبد خرید شما خالی است" };
 
+    const invalidProduct = cart.items.find(
+      (item) => !item.productId || !item.productId.isActive,
+    );
+    if (invalidProduct) {
+      await Cart.findByIdAndUpdate(cart._id, {
+        $pull: { items: { _id: invalidProduct._id } },
+      });
+      return {
+        success: false,
+        message:
+          "یکی از محصولات سبد خرید دیگر موجود نیست؛ لطفاً سبد خرید را بررسی کنید",
+      };
+    }
+
     const address = allUserAddresses?.addresses?.[0];
 
     if (!address)

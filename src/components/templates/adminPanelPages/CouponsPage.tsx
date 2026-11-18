@@ -1,6 +1,10 @@
 "use client";
 
-import { type CouponActionState, createCoupon, toggleCouponStatus } from "@/actions/couponActions";
+import {
+  type CouponActionState,
+  createCoupon,
+  toggleCouponStatus,
+} from "@/actions/couponActions";
 import { useActionState, useState } from "react";
 import { e2p, p2e } from "@/utils/replaceNumbers";
 import toast from "react-hot-toast";
@@ -100,7 +104,10 @@ export default function CouponsPage({
           </h2>
           <form action={formAction} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <label htmlFor="code" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                htmlFor="code"
+                className="text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 کد تخفیف
               </label>
               <input
@@ -108,13 +115,16 @@ export default function CouponsPage({
                 name="code"
                 id="code"
                 placeholder="مثلاً: SUMMER20"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+                className="w-full"
               />
               <InputError error={state?.errors?.code} />
             </div>
 
             <div className="flex flex-col gap-2">
-              <label htmlFor="type" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                htmlFor="type"
+                className="text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 نوع کد تخفیف
               </label>
               <select
@@ -126,7 +136,7 @@ export default function CouponsPage({
                     event.target.value as "percentage" | "free_shipping",
                   )
                 }
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+                className="w-full"
               >
                 <option value="percentage">تخفیف درصدی</option>
                 <option value="free_shipping">ارسال رایگان</option>
@@ -134,7 +144,10 @@ export default function CouponsPage({
             </div>
 
             <div className="flex flex-col gap-2">
-              <label htmlFor="percent" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                htmlFor="percent"
+                className="text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 درصد تخفیف
               </label>
               <input
@@ -145,13 +158,16 @@ export default function CouponsPage({
                 max="100"
                 disabled={couponType === "free_shipping"}
                 placeholder="مثلاً: 20"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+                className="w-full"
               />
               <InputError error={state?.errors?.percent} />
             </div>
 
             <div className="flex flex-col gap-2">
-              <label htmlFor="maxUse" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                htmlFor="maxUse"
+                className="text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 حداکثر استفاده (اختیاری)
               </label>
               <input
@@ -160,7 +176,7 @@ export default function CouponsPage({
                 id="maxUse"
                 min="1"
                 placeholder="بدون محدودیت"
-                className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+                className="w-full"
               />
               <InputError error={state?.errors?.maxUse} />
             </div>
@@ -173,7 +189,7 @@ export default function CouponsPage({
               <DatePicker
                 calendar={persian}
                 locale={persian_fa}
-                inputClass="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700!"
+                inputClass="w-full"
                 containerClassName="w-full"
                 animations={[transition()]}
                 onChange={(date) => {

@@ -2,6 +2,13 @@ import SigninPage from "@/components/templates/authPages/SigninPage";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "ورود به حساب کاربری",
+  description: "برای مشاهده سفارش‌ها و ادامه خرید وارد حساب کاربری خود شوید.",
+  robots: { index: false, follow: false },
+};
 
 export const instant = false;
 

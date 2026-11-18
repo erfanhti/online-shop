@@ -102,7 +102,7 @@ export default function HeaderSearch() {
         value={searchValue}
         onChange={handleSearchChange}
         onFocus={() => searchValue.trim() && setIsOpen(true)}
-        className="block w-full px-11! py-3 border border-slate-200 rounded-xl! text-sm placeholder:text-gray-400 placeholder:text-sm focus:bg-gray-100! focus:shadow-lg! shadow-md transition-all text-gray-700 dark:text-gray-300 dark:border-gray-500 dark:focus:bg-gray-700!"
+        className="block w-full px-11! dark:bg-gray-800! shadow-lg"
       />
       {searchValue.length > 0 && (
         <div

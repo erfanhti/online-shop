@@ -178,7 +178,7 @@ export default function WalletPage({
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="حداقل ۱۰۰,۰۰۰ تومان"
-              className="w-full p-3 rounded-xl focus:ring-1 focus:ring-sky-500 outline-none transition-all text-md border dark:bg-gray-700! dark:text-gray-200!"
+              className="w-full"
             />
             <InputError error={state?.errors?.amount} />
           </div>

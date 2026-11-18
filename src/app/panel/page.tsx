@@ -5,6 +5,7 @@ import {
   getOrdersAnalytics,
   getUsersAnalytics,
   getProductsAnalytics,
+  getPaymentMethodsAnalytics,
   getCouponsForDashboard,
 } from "@/actions/dashboardActions";
 import { connection } from "next/server";
@@ -30,12 +31,14 @@ async function PanelContent() {
       ordersAnalytics,
       usersAnalytics,
       productsAnalytics,
+      paymentMethodsAnalytics,
       couponsData,
     ] = await Promise.all([
       getOverviewStats(),
       getOrdersAnalytics("monthly"),
       getUsersAnalytics("monthly"),
       getProductsAnalytics("monthly"),
+      getPaymentMethodsAnalytics("monthly"),
       getCouponsForDashboard({ page: 1, limit: 8 }),
     ]);
 
@@ -45,6 +48,7 @@ async function PanelContent() {
         initialOrdersData={serialize(ordersAnalytics)}
         initialUsersData={serialize(usersAnalytics)}
         initialProductsData={serialize(productsAnalytics)}
+        initialPaymentMethodsData={serialize(paymentMethodsAnalytics)}
         initialCoupons={serialize(couponsData)}
       />
     );

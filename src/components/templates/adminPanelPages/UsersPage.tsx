@@ -28,7 +28,6 @@ function UsersPage({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const searchRef = useRef<HTMLInputElement>(null);
 
   const walletUserId = searchParams.get("walletUserId");
   const editUserId = searchParams.get("editUserId");
@@ -62,16 +61,6 @@ function UsersPage({
     else params.delete(key);
     params.delete("page");
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  };
-
-  const handleSearch = () => {
-    updateParam("search", p2e(searchRef.current?.value ?? "") ?? "");
-  };
-
-  const currentSearch = searchParams.get("search") ?? "";
-  const clearFilters = () => {
-    updateParam("role", "");
-    updateParam("search", "");
   };
 
   return (

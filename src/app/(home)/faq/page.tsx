@@ -1,5 +1,12 @@
 import { HelpCircle } from "lucide-react";
 import PublicInfoPage from "@/components/templates/mainPages/PublicInfoPage";
+import { createPageMetadata } from "@/utils/metadata";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = createPageMetadata(
+  "سوالات متداول",
+  "پاسخ سوالات متداول درباره سفارش، پرداخت، ارسال و بازگشت کالا در نکست شاپ.",
+);
 
 
 const questions = [

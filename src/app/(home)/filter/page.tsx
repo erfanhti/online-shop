@@ -7,10 +7,12 @@ import { paginationData } from "@/utils/paginationData";
 import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
 import { connection } from "next/server";
+import type { Metadata } from "next";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 interface FilterSearchParams {
+  search?: string;
   category?: string;
   isActive?: string;
   hasDiscount?: string;
@@ -24,6 +26,40 @@ interface FilterSearchParams {
 
 interface FilterPageProps {
   searchParams: Promise<FilterSearchParams>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: FilterPageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const search = params.search?.trim();
+  const categoryId = params.category?.trim();
+
+  let categoryName: string | undefined;
+
+  if (categoryId) {
+    try {
+      await connectDB();
+      const category = await Category.findById(categoryId).select("name").lean();
+      categoryName = category?.name;
+    } catch (error) {
+      console.error("Filter metadata error:", error);
+    }
+  }
+
+  const subject = search
+    ? `نتایج جست‌وجوی «${search}»`
+    : categoryName
+      ? `محصولات دسته «${categoryName}»`
+      : "فهرست محصولات";
+
+  return {
+    title: subject,
+    description: `${subject} را در نکست شاپ مشاهده و بررسی کنید.`,
+    ...(params.page && params.page !== "1"
+      ? { robots: { index: false, follow: true } }
+      : {}),
+  };
 }
 
 interface FilterQuery {
