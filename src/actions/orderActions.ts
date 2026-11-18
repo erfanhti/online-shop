@@ -320,7 +320,7 @@ async function createOrderInternal(
     );
     if (invalidProduct) {
       await Cart.findByIdAndUpdate(cart._id, {
-        $pull: { items: { _id: invalidProduct._id } },
+        $pull: { items: { productId: invalidProduct.productId._id } },
       });
       return {
         success: false,
