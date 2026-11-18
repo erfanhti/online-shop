@@ -35,7 +35,7 @@ const models = [
 async function connectDB() {
   if (mongoose.connections[0].readyState) return;
 
-  const mongoUri = process.env.MONGODB_URI || process.env.MONGO_LOCAL;
+  const mongoUri = process.env.MONGO_URL || process.env.MONGO_LOCAL;
   if (!mongoUri) {
     throw new Error("MongoDB connection string is not configured");
   }
