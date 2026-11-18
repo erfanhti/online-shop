@@ -1,5 +1,5 @@
 import Notification, { type NotificationType } from "@/models/Notification";
-import { publishNotification } from "@/utils/notificationBus";
+import { publishNotificationEvent } from "@/utils/upstashNotifications";
 
 interface CreateNotificationInput {
   recipientId: string;
@@ -25,7 +25,7 @@ export async function createNotification(input: CreateNotificationInput): Promis
   }
 
   if (!notification) return;
-  publishNotification({
+  await publishNotificationEvent({
     notificationId: notification._id.toString(),
     recipientId: notification.recipientId.toString(),
     type: notification.type,

@@ -14,6 +14,11 @@ export default function NotificationBell() {
       if (mounted) setCount(result.unreadCount);
     });
     const source = new EventSource("/api/notifications/stream");
+    source.addEventListener("open", () => {
+      getNotifications().then((result) => {
+        if (mounted) setCount(result.unreadCount);
+      });
+    });
     source.addEventListener("notification", () =>
       setCount((value) => value + 1),
     );
