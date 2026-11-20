@@ -53,6 +53,7 @@ interface IOrder<TProduct = mongoose.Types.ObjectId> {
   refId?: string | null;
   authority?: string | null;
   paymentExpiresAt?: Date | null;
+  archivedAt?: Date | null;
   couponCode?: string;
   notes?: string;
   cancelReason?: string;
@@ -217,6 +218,11 @@ const orderSchema = new Schema<IOrder>(
       default: null,
     },
     paymentExpiresAt: {
+      type: Date,
+      default: null,
+      index: true,
+    },
+    archivedAt: {
       type: Date,
       default: null,
       index: true,

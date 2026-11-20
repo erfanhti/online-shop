@@ -9,9 +9,45 @@ import { applyStockAndCoupon } from "@/actions/orderActions";
 import { sendOrderConfirmationEmail } from "@/actions/emailActions";
 import { runTransaction } from "@/utils/dbTransaction";
 import { createNotification } from "@/utils/createNotification";
+import type { IOrder } from "@/models/Order";
 
 const redirect = (path: string) =>
   NextResponse.redirect(`${process.env.NEXT_PUBLIC_BASE_URL}${path}`);
+
+async function markPaymentFailed(
+  order: Pick<IOrder, "_id" | "userId" | "checkoutKey">,
+  authority: string,
+): Promise<boolean> {
+  const now = new Date();
+  const update = await Order.updateOne(
+    {
+      _id: order._id,
+      status: "pending",
+      paymentStatus: "pending",
+      authority,
+    },
+    {
+      $set: {
+        status: "cancelled",
+        paymentStatus: "failed",
+        cancelReason: "other",
+        cancelDescription: "پرداخت توسط درگاه ناموفق یا لغو شد",
+      },
+      $push: { statusHistory: { status: "cancelled", changedAt: now } },
+    },
+  );
+
+  if (update.modifiedCount !== 1) return false;
+
+  if (order.checkoutKey) {
+    await Cart.updateOne(
+      { userId: order.userId, checkoutLockToken: order.checkoutKey },
+      { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
+    );
+  }
+
+  return true;
+}
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -32,7 +68,7 @@ export async function GET(req: Request) {
     });
     if (!pendingOrder) {
       const existing = await Order.findById(orderId)
-        .select("status paymentStatus refId totalPrice authority")
+        .select("status paymentStatus refId totalPrice authority userId checkoutKey paymentExpiresAt createdAt")
         .lean();
       if (existing?.paymentStatus === "paid") {
         return redirect(`/order/${orderId}?orderNum=${existing.refId ?? ""}`);
@@ -43,10 +79,27 @@ export async function GET(req: Request) {
       ) {
         return redirect(`/payment/failed?orderId=${orderId}&status=review`);
       }
+      const existingPaymentExpired = existing
+        ? existing.paymentExpiresAt
+          ? existing.paymentExpiresAt <= now
+          : existing.createdAt
+            ? new Date(existing.createdAt).getTime() + 30 * 60 * 1000 <=
+              now.getTime()
+            : false
+        : false;
+      const wasCancelledUnpaidOrder =
+        existing?.status === "cancelled" &&
+        (existing.paymentStatus === "pending" ||
+          existing.paymentStatus === "failed");
+      const wasExpiredPendingOrder =
+        existing?.status === "pending" &&
+        existing.paymentStatus === "pending" &&
+        existingPaymentExpired;
+
       if (
         status === "OK" &&
-        existing?.status === "cancelled" &&
-        existing.paymentStatus === "pending"
+        existing &&
+        (wasCancelledUnpaidOrder || wasExpiredPendingOrder)
       ) {
         if (existing.authority && existing.authority !== authority) {
           return redirect("/payment/failed");
@@ -59,8 +112,24 @@ export async function GET(req: Request) {
           await Order.updateOne(
             {
               _id: orderId,
-              status: "cancelled",
-              paymentStatus: "pending",
+              authority: existing.authority ?? null,
+              $or: [
+                {
+                  status: "cancelled",
+                  paymentStatus: { $in: ["pending", "failed"] },
+                },
+                {
+                  status: "pending",
+                  paymentStatus: "pending",
+                  $or: [
+                    { paymentExpiresAt: { $lte: now } },
+                    {
+                      paymentExpiresAt: null,
+                      createdAt: { $lte: new Date(now.getTime() - 30 * 60 * 1000) },
+                    },
+                  ],
+                },
+              ],
             },
             {
               $set: {
@@ -68,18 +137,29 @@ export async function GET(req: Request) {
                 refId: cancelledOrderPayment.refId,
                 authority,
               },
+              $unset: { archivedAt: 1 },
             },
           );
           return redirect(`/payment/failed?orderId=${orderId}&status=review`);
         }
       }
+      if (
+        status !== "OK" &&
+        existing?.status === "pending" &&
+        existing.paymentStatus === "pending"
+      ) {
+        if (existing.authority !== authority)
+          return redirect("/payment/failed");
+        await markPaymentFailed(existing, authority);
+      }
       return redirect(`/payment/failed?orderId=${orderId}`);
     }
-    if (status !== "OK") {
-      return redirect(`/payment/failed?orderId=${orderId}`);
-    }
-    if (!pendingOrder.authority || pendingOrder.authority !== authority)
+    if (pendingOrder.authority && pendingOrder.authority !== authority)
       return redirect("/payment/failed");
+    if (status !== "OK") {
+      await markPaymentFailed(pendingOrder, authority);
+      return redirect(`/payment/failed?orderId=${orderId}`);
+    }
     const result = await verifyPayment(authority, pendingOrder.totalPrice);
     if (!result.success) {
       return redirect(`/payment/failed?orderId=${orderId}`);
@@ -102,7 +182,8 @@ export async function GET(req: Request) {
         {
           _id: orderId,
           status: "cancelled",
-          paymentStatus: "pending",
+          paymentStatus: { $in: ["pending", "failed"] },
+          $or: [{ authority }, { authority: null }],
         },
         {
           $set: {
@@ -110,6 +191,7 @@ export async function GET(req: Request) {
             refId: result.refId,
             authority,
           },
+          $unset: { archivedAt: 1 },
         },
       );
       return redirect(`/payment/failed?orderId=${orderId}&status=review`);

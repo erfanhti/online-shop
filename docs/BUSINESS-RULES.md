@@ -32,6 +32,7 @@ Sources: [`Product.ts`](../src/models/Product.ts), [`Cart.ts`](../src/models/Car
 - The shipping method and its price are loaded from the database; the price submitted by the form is not trusted.
 - A new order starts with shipping status `pending` and payment status `pending`.
 - Gateway orders have a 30-minute payment deadline from creation.
+- Failed gateway orders remain retryable until their payment deadline, then are archived from the customer's order list. Their database records are retained so late successful callbacks can be reconciled.
 - For wallet payments, the balance is checked before the payment flow begins; the actual deduction uses an atomic `balance >= amount` condition.
 
 Sources: [`orderActions.ts`](../src/actions/orderActions.ts), [`validation.ts`](../src/lib/validation.ts)
@@ -45,7 +46,8 @@ Sources: [`orderActions.ts`](../src/actions/orderActions.ts), [`validation.ts`](
 - If the payment is financially successful but order fulfillment fails, the order is set to `needs_review` rather than silently losing the payment.
 - A repeated callback for an already-paid order must not reduce stock or consume the coupon again.
 - If an order was cancelled before the callback but the gateway later reports a successful payment, the payment is not fulfilled automatically; the order is marked `needs_review`.
-- If the gateway connection fails while creating the order, the newly created pending order is deleted.
+- A definitive non-success gateway callback marks the matching pending order as failed and cancelled, and releases its checkout lock. Ambiguous verification or connection failures leave the payment pending for later reconciliation.
+- If the gateway explicitly rejects a payment request, the newly created pending order may be removed. If the request outcome is ambiguous, the order is retained without an authority so a later attempt can reuse it and a callback can still be reconciled.
 
 Sources: [`payment/verify/route.ts`](../src/app/api/payment/verify/route.ts), [`orderActions.ts`](../src/actions/orderActions.ts), [`zarinpal.ts`](../src/utils/zarinpal.ts)
 
@@ -65,6 +67,7 @@ Sources: [`walletActions.ts`](../src/actions/walletActions.ts), [`wallet/verify/
 
 - Coupon codes are trimmed and converted to uppercase before validation.
 - A coupon is valid only when active, unexpired, and below its usage limit.
+- If a submitted coupon is invalid or expired at checkout, order creation stops and returns the validation message; the coupon is not silently omitted from the total.
 - `maxUse = null` means unlimited usage. Otherwise, `used` must remain below `maxUse`.
 - Initial coupon validation only calculates the discount for checkout. `used` is incremented only after payment is confirmed.
 - Coupon usage is incremented with a concurrent-safe condition so two orders cannot consume the last available usage simultaneously.
@@ -130,3 +133,13 @@ Sources: [`reviewActions.ts`](../src/actions/reviewActions.ts), [`Review.ts`](..
 - Any change to amount, stock, coupon usage, or payment status must be accompanied by the corresponding history or transaction record.
 
 Sources: [`dbTransaction.ts`](../src/utils/dbTransaction.ts), [`orderActions.ts`](../src/actions/orderActions.ts), [`payment/verify/route.ts`](../src/app/api/payment/verify/route.ts), [`wallet/verify/route.ts`](../src/app/api/wallet/verify/route.ts)
+
+## 12. Notifications
+
+- Notifications are private to their recipient. Regular users can read their ticket and order notifications, including successful payment confirmations; order creation and new-review notifications are reserved for administrators.
+- Administrators access their notification list from the panel. It includes operational notifications such as new orders, payments, reviews, and tickets.
+- Marking one notification or all notifications as read only changes notifications visible to the current user. Repeating a mark-read request does not change the original read timestamp.
+- Notification lists use a stable cursor so new notifications do not shift older entries between loads. The bell's unread count is refreshed from the database after read actions, new realtime events, and stream reconnections.
+- Notification delivery is a side effect of the primary business operation. Failure to save or publish a notification must not make an already-completed order, ticket, or review action appear to fail.
+
+Sources: [`notificationActions.ts`](../src/actions/notificationActions.ts), [`Notification.ts`](../src/models/Notification.ts), [`createNotification.ts`](../src/utils/createNotification.ts), [`NotificationBell.tsx`](../src/components/modules/notifications/NotificationBell.tsx)

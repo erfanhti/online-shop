@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useActionState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { e2p, sp } from "@/utils/replaceNumbers";
 import { createOrder, type CreateOrderResult } from "@/actions/orderActions";
 import { validateCoupon } from "@/actions/couponActions";
@@ -49,6 +50,7 @@ interface CheckoutPageProps {
   userData: CheckoutUser | null;
   shippingMethods: IShippingMethod[];
   walletBalance: number;
+  hasFailedPayment: boolean;
 }
 
 const initialState: CreateOrderResult = {
@@ -63,6 +65,7 @@ export default function CheckoutPage({
   userData,
   shippingMethods: initialShippingMethods,
   walletBalance,
+  hasFailedPayment,
 }: CheckoutPageProps) {
   const router = useRouter();
   const items = (cartData.items ?? []).filter(
@@ -417,6 +420,21 @@ export default function CheckoutPage({
                   {sp(finalPayableAmount)} تومان
                 </span>
               </div>
+
+              {hasFailedPayment && (
+                <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+                  <p className="font-bold">شما یک پرداخت ناموفق داشته‌اید.</p>
+                  <p className="mt-1">
+                    برای پرداخت مجدد سفارش قبلی، به صفحه سفارشات پنل کاربری بروید.
+                  </p>
+                  <Link
+                    href="/dashboard/orders"
+                    className="mt-3 inline-flex rounded-lg bg-amber-700 px-4 py-2 font-medium text-white transition hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500"
+                  >
+                    مشاهده سفارشات و پرداخت مجدد
+                  </Link>
+                </div>
+              )}
 
               <button
                 type="submit"

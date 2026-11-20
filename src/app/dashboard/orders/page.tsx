@@ -36,16 +36,17 @@ async function DashboardContent({ searchParams }: DashboardPageProps) {
       throw new Error("لطفا ابتدا وارد شوید");
     }
 
+    await cleanupPendingOrders();
+
     const { currentPage, skip, limit } = await paginationData(searchParams, 10);
+    const userOrdersFilter = { userId, archivedAt: null };
 
     const [totalOrders, paginatedOrders] = await Promise.all([
-      Order.find({ userId }).countDocuments(),
-      Order.find({ userId }).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Order.countDocuments(userOrdersFilter),
+      Order.find(userOrdersFilter).sort({ createdAt: -1 }).skip(skip).limit(limit),
     ]);
 
     const totalPages = Math.ceil(totalOrders / limit);
-
-    await cleanupPendingOrders();
 
     return (
       <UserOrdersPage

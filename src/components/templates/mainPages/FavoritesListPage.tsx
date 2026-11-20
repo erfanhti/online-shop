@@ -34,10 +34,13 @@ export default function FavoritesListPage({
   totalProducts,
 }: FavoritesListPageProps) {
   const [products, setProducts] = useState(initialProducts);
+  const [visibleTotalProducts, setVisibleTotalProducts] =
+    useState(totalProducts);
 
   useEffect(() => {
     setProducts(initialProducts);
-  }, [initialProducts]);
+    setVisibleTotalProducts(totalProducts);
+  }, [initialProducts, totalProducts]);
 
   const handleRemoveFavorite = async (productId: string) => {
     // تغییر آنی وضعیت ظاهر (Optimistic UI Approach)
@@ -46,6 +49,7 @@ export default function FavoritesListPage({
     const result = await toggleWishlist(productId, userId);
 
     if (result.success && !result.isFavorite) {
+      setVisibleTotalProducts((count) => Math.max(0, count - 1));
       toast.success(result.message);
     } else {
       setProducts(previousProducts);
@@ -62,12 +66,12 @@ export default function FavoritesListPage({
           لیست علاقه‌مندی‌های من
         </h1>
         <span className="text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-xl font-medium">
-          {sp(totalProducts)} محصول
+          {sp(visibleTotalProducts)} محصول
         </span>
       </div>
 
       {/* حالت خالی بودن لیست */}
-      {products.length === 0 ? (
+      {visibleTotalProducts === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-8 text-center max-w-xl mx-auto shadow-sm">
           <div className="p-4 bg-red-50 dark:bg-red-950/20 rounded-full text-red-500 mb-4">
             <Heart className="w-12 h-12" />
@@ -86,6 +90,10 @@ export default function FavoritesListPage({
             <span>مشاهده فروشگاه</span>
             <ArrowRight className="w-4 h-4 rotate-180" />
           </Link>
+        </div>
+      ) : products.length === 0 ? (
+        <div className="py-16 text-center text-gray-500 dark:text-gray-400">
+          فهرست این صفحه خالی است؛ به صفحه‌ی قبلی برگردید.
         </div>
       ) : (
         /* گرید ریسپانسیو محصولات */

@@ -17,8 +17,8 @@ async function NotificationsPageContent() {
   await connection();
 
   try {
-    const { notifications } = await getNotifications();
-    return <NotificationList notifications={notifications} />;
+    const { notifications, hasMore } = await getNotifications();
+    return <NotificationList notifications={notifications} hasMore={hasMore} />;
   } catch (error) {
     return <ErrorPage
       error={

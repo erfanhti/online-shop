@@ -33,7 +33,7 @@ async function DashboardContent() {
     }
 
     const [orders, wishlist, user] = await Promise.all([
-      Order.find({ userId })
+      Order.find({ userId, archivedAt: null })
         .select("orderNumber status totalPrice createdAt")
         .sort({ createdAt: -1 })
         .lean(),

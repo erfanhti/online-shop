@@ -27,7 +27,18 @@ export interface INotification {
 const notificationSchema = new Schema<INotification>(
   {
     recipientId: { type: Schema.Types.ObjectId, ref: "User_Shop", required: true, index: true },
-    type: { type: String, required: true },
+    type: {
+      type: String,
+      enum: [
+        "ticket_created",
+        "ticket_replied",
+        "new_order",
+        "payment_received",
+        "new_review",
+        "order_status_changed",
+      ],
+      required: true,
+    },
     title: { type: String, required: true, trim: true, maxlength: 160 },
     message: { type: String, required: true, trim: true, maxlength: 500 },
     href: { type: String, required: true, trim: true, maxlength: 300 },

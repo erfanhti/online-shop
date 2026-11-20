@@ -9,7 +9,7 @@ interface LayoutSkeletonProps {
 function SkeletonBlock({ className }: { className: string }) {
   return (
     <div
-      className={`animate-pulse rounded-xl bg-gray-200 dark:bg-gray-700 ${className}`}
+      className={`animate-pulse rounded-xl bg-gray-300 dark:bg-gray-700 ${className}`}
     />
   );
 }

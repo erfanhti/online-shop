@@ -118,6 +118,7 @@ export default function TicketThread({
         createdAt: new Date().toISOString(),
       };
       setMessages((currentMessages) => [...currentMessages, optimisticMessage]);
+      setStatus(isAdmin ? "answered" : "open");
       setBody("");
       router.refresh();
     }
@@ -256,7 +257,7 @@ export default function TicketThread({
           </button>
         </div>
       )}
-      <div className="space-y-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-md dark:border-gray-700 dark:bg-gray-800">
+      <div className="space-y-4 rounded-2xl border border-gray-100 bg-white p-3 shadow-md dark:border-gray-700 dark:bg-gray-800 sm:p-5">
         <h2 className="flex items-center gap-2 border-b border-gray-100 pb-4 font-bold text-gray-800 dark:border-gray-700 dark:text-gray-200">
           <Clock3 size={18} className="text-sky-600" />
           گفت‌وگوی تیکت
@@ -266,34 +267,41 @@ export default function TicketThread({
             هنوز پیامی ثبت نشده است.
           </p>
         ) : (
-          messages.map((message) => (
+        messages.map((message) => {
+          const isOwnMessage = isAdmin
+            ? message.senderRole === "ADMIN"
+            : message.senderRole === "USER";
+          return (
             <article
               key={message._id}
-              className={`flex gap-3 rounded-2xl p-4 ${message.senderRole === "ADMIN" ? "bg-sky-50 dark:bg-sky-950/30" : "bg-gray-50 dark:bg-gray-700/60"}`}
+              className={`flex w-full ${isOwnMessage ? "justify-end" : "justify-start"}`}
             >
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${message.senderRole === "ADMIN" ? "bg-sky-600 text-white" : "bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-200"}`}
-              >
-                <UserRound size={17} />
-              </div>
-              <div className="min-w-0">
-                <p className="mb-1 text-xs font-bold text-gray-500 dark:text-gray-400">
-                  {message.senderRole === "ADMIN"
-                    ? "\u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0641\u0631\u0648\u0634\u06af\u0627\u0647"
-                    : isAdmin
-                      ? userName
-                      : "\u0634\u0645\u0627"}
-                </p>
-                <p className="whitespace-pre-wrap text-sm leading-7 text-gray-700 dark:text-gray-200">
-                  {message.body}
-                </p>
-                <p className="mt-2 flex items-center gap-1 text-[11px] text-gray-400">
-                  <Clock3 size={12} />
-                  {formatDate(message.createdAt)}
-                </p>
+              <div className={`flex max-w-[92%] min-w-0 gap-2 rounded-2xl p-3 sm:max-w-[80%] sm:gap-3 sm:p-4 ${isOwnMessage ? "flex-row-reverse bg-sky-50 dark:bg-sky-950/40" : message.senderRole === "USER" ? "bg-gray-100 dark:bg-gray-700" : "bg-gray-50 dark:bg-gray-700/60"}`}>
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-9 sm:w-9 ${message.senderRole === "ADMIN" ? "bg-sky-600 text-white" : "bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-200"}`}
+                >
+                  <UserRound size={17} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="mb-1 text-xs font-bold text-gray-500 dark:text-gray-400">
+                    {message.senderRole === "ADMIN"
+                      ? "\u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc \u0641\u0631\u0648\u0634\u06af\u0627\u0647"
+                      : isAdmin
+                        ? userName
+                        : "\u0634\u0645\u0627"}
+                  </p>
+                  <p className="whitespace-pre-wrap break-words text-sm leading-7 text-gray-700 dark:text-gray-200">
+                    {message.body}
+                  </p>
+                  <p className="mt-2 flex items-center gap-1 text-[11px] text-gray-400">
+                    <Clock3 size={12} />
+                    {formatDate(message.createdAt)}
+                  </p>
+                </div>
               </div>
             </article>
-          ))
+          );
+        })
         )}
       </div>
       {pages > 1 && (

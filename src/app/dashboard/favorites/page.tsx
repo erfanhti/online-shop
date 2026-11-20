@@ -1,5 +1,5 @@
-import mongoose from "mongoose";
 import { getServerSession } from "next-auth";
+import mongoose from "mongoose";
 
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import ErrorPage from "@/components/templates/ErrorPage";
@@ -37,71 +37,60 @@ async function FavoritesContent({ searchParams }: FavoritesPageProps) {
       return <ErrorPage error="لطفاً ابتدا وارد حساب کاربری خود شوید" />;
     }
 
-    const { currentPage, skip, limit } = await paginationData(searchParams, 8);
-
-    const result = await Wishlist.aggregate([
+    const { currentPage: requestedPage, limit } = await paginationData(searchParams, 8);
+    const wishlist = await Wishlist.findOne({ userId })
+      .select("_id products")
+      .lean();
+    const result = wishlist
+      ? await Wishlist.aggregate([
+      { $match: { _id: wishlist._id } },
+      { $unwind: "$products" },
       {
-        $match: {
-          userId: new mongoose.Types.ObjectId(userId),
+        $lookup: {
+          from: "products",
+          localField: "products",
+          foreignField: "_id",
+          as: "product",
         },
       },
-
+      { $unwind: "$product" },
       {
-        $facet: {
-          products: [
-            { $unwind: "$products" },
-            { $skip: skip },
-            { $limit: limit },
-            {
-              $lookup: {
-                from: "products",
-                localField: "products",
-                foreignField: "_id",
-                as: "product",
-              },
-            },
-
-            { $unwind: "$product" },
-            {
-              $replaceRoot: {
-                newRoot: "$product",
-              },
-            },
-            {
-              $lookup: {
-                from: "categories",
-                localField: "category",
-                foreignField: "_id",
-                as: "category",
-              },
-            },
-
-            {
-              $unwind: {
-                path: "$category",
-                preserveNullAndEmptyArrays: true,
-              },
-            },
-          ],
-
-          total: [
-            {
-              $project: {
-                totalProducts: {
-                  $size: "$products",
-                },
-              },
-            },
-          ],
+        $lookup: {
+          from: "categories",
+          localField: "product.category",
+          foreignField: "_id",
+          as: "category",
         },
       },
-    ]);
-
-    const products = result[0]?.products ?? [];
-
-    const totalProducts = result[0]?.total[0]?.totalProducts ?? 0;
-
+      {
+        $unwind: {
+          path: "$category",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $project: {
+          _id: "$product._id",
+          name: "$product.name",
+          description: "$product.description",
+          price: "$product.price",
+          discount: "$product.discount",
+          brand: "$product.brand",
+          images: "$product.images",
+          stock: "$product.stock",
+          category: {
+            _id: "$category._id",
+            name: "$category.name",
+          },
+        },
+      },
+    ])
+      : [];
+    const totalProducts = result.length;
     const totalPages = Math.ceil(totalProducts / limit);
+    const currentPage = Math.min(requestedPage, Math.max(1, totalPages));
+    const skip = (currentPage - 1) * limit;
+    const products = result.slice(skip, skip + limit);
 
     return (
       <FavoritesListPage

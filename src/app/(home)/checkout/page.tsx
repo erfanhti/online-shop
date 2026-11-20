@@ -4,6 +4,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import ErrorPage from "@/components/templates/ErrorPage";
 import CheckoutPage from "@/components/templates/mainPages/CheckoutPage";
 import Cart from "@/models/Cart";
+import Order from "@/models/Order";
 import User_Shop from "@/models/User";
 import Wallet from "@/models/Wallet";
 import connectDB from "@/utils/connectDB";
@@ -55,11 +56,18 @@ async function CheckoutContent() {
   }
 
   try {
-    const [userData, shippingMethods, walletDoc] = await Promise.all([
+    await cleanupPendingOrders();
+
+    const [userData, shippingMethods, walletDoc, hasFailedPayment] = await Promise.all([
       User_Shop.findById(userId).select("addresses"),
       getMethods(),
       Wallet.findOne({ userId }).lean(),
-      cleanupPendingOrders(),
+      Order.exists({
+        userId,
+        paymentMethod: "card",
+        paymentStatus: "failed",
+        archivedAt: null,
+      }),
     ]);
 
     return (
@@ -69,6 +77,7 @@ async function CheckoutContent() {
           userData={serialize(userData)}
           shippingMethods={serialize(shippingMethods)}
           walletBalance={walletDoc?.balance || 0}
+          hasFailedPayment={Boolean(hasFailedPayment)}
         />
       </div>
     );

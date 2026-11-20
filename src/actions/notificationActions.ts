@@ -5,42 +5,97 @@ import Notification from "@/models/Notification";
 import connectDB from "@/utils/connectDB";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
+import mongoose from "mongoose";
+import { getNotificationFilter, type NotificationUser } from "@/utils/notificationFilters";
 
 const serialize = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-async function getUserId(): Promise<string | null> {
-  const session = await getServerSession(authOptions);
-  return session?.user?.id ?? null;
+interface NotificationCursor {
+  createdAt: string;
+  id: string;
 }
 
-export async function getNotifications(page = 1) {
-  const userId = await getUserId();
-  if (!userId) return { notifications: [], unreadCount: 0, totalPages: 0 };
+async function getUser(): Promise<NotificationUser | null> {
+  const session = await getServerSession(authOptions);
+  const id = session?.user?.id;
+  if (!id || !mongoose.isValidObjectId(id)) return null;
+  return { id, role: session.user.role };
+}
+
+export async function getNotifications(cursorInput?: NotificationCursor | null) {
+  const user = await getUser();
+  if (!user) return { notifications: [], unreadCount: 0, hasMore: false };
   await connectDB();
   const limit = 20;
-  const safePage = Math.max(1, page);
-  const [notifications, unreadCount, total] = await Promise.all([
-    Notification.find({ recipientId: userId }).sort({ createdAt: -1 }).skip((safePage - 1) * limit).limit(limit).lean(),
-    Notification.countDocuments({ recipientId: userId, isRead: false }),
-    Notification.countDocuments({ recipientId: userId }),
+  const cursor =
+    cursorInput &&
+    typeof cursorInput.id === "string" &&
+    typeof cursorInput.createdAt === "string" &&
+    mongoose.isValidObjectId(cursorInput.id) &&
+    Number.isFinite(Date.parse(cursorInput.createdAt))
+      ? {
+          createdAt: new Date(cursorInput.createdAt),
+          id: new mongoose.Types.ObjectId(cursorInput.id),
+        }
+      : null;
+  const filter = getNotificationFilter(user);
+  const cursorFilter = cursor
+    ? {
+        $or: [
+          { createdAt: { $lt: cursor.createdAt } },
+          { createdAt: cursor.createdAt, _id: { $lt: cursor.id } },
+        ],
+      }
+    : {};
+  const [rows, unreadCount] = await Promise.all([
+    Notification.find({ ...filter, ...cursorFilter })
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit + 1)
+      .lean(),
+    Notification.countDocuments({ ...filter, isRead: false }),
   ]);
-  return serialize({ notifications, unreadCount, totalPages: Math.ceil(total / limit) });
+  const hasMore = rows.length > limit;
+  return serialize({
+    notifications: hasMore ? rows.slice(0, limit) : rows,
+    unreadCount,
+    hasMore,
+  });
 }
 
 export async function markNotificationRead(notificationId: string) {
-  const userId = await getUserId();
-  if (!userId) return { success: false, message: "لطفاً ابتدا وارد حساب کاربری شوید." };
+  const user = await getUser();
+  if (!user) return { success: false, message: "لطفاً ابتدا وارد حساب کاربری شوید." };
+  if (!mongoose.isValidObjectId(notificationId)) {
+    return { success: false, message: "شناسه اعلان معتبر نیست." };
+  }
   await connectDB();
-  await Notification.updateOne({ _id: notificationId, recipientId: userId }, { isRead: true, readAt: new Date() });
+  const filter = {
+    _id: new mongoose.Types.ObjectId(notificationId),
+    ...getNotificationFilter(user),
+  };
+  const result = await Notification.updateOne(
+    { ...filter, isRead: false },
+    { $set: { isRead: true, readAt: new Date() } },
+  );
+  const alreadyRead =
+    result.matchedCount === 0 &&
+    (await Notification.exists({ ...filter, isRead: true }));
   revalidatePath("/dashboard/notifications");
-  return { success: true, message: "اعلان خوانده شد." };
+  revalidatePath("/panel/notifications");
+  return result.matchedCount > 0 || Boolean(alreadyRead)
+    ? { success: true, message: "اعلان خوانده شد." }
+    : { success: false, message: "اعلان پیدا نشد." };
 }
 
 export async function markAllNotificationsRead() {
-  const userId = await getUserId();
-  if (!userId) return { success: false, message: "لطفاً ابتدا وارد حساب کاربری شوید." };
+  const user = await getUser();
+  if (!user) return { success: false, message: "لطفاً ابتدا وارد حساب کاربری شوید." };
   await connectDB();
-  await Notification.updateMany({ recipientId: userId, isRead: false }, { isRead: true, readAt: new Date() });
+  await Notification.updateMany(
+    { ...getNotificationFilter(user), isRead: false },
+    { isRead: true, readAt: new Date() },
+  );
   revalidatePath("/dashboard/notifications");
+  revalidatePath("/panel/notifications");
   return { success: true, message: "همه اعلان‌ها خوانده شدند." };
 }

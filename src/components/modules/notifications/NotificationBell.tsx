@@ -6,30 +6,48 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export default function NotificationBell() {
+interface NotificationBellProps {
+  isAdmin?: boolean;
+}
+
+export default function NotificationBell({ isAdmin = false }: NotificationBellProps) {
   const [count, setCount] = useState(0);
   useEffect(() => {
     let mounted = true;
-    getNotifications().then((result) => {
-      if (mounted) setCount(result.unreadCount);
-    });
+    let refreshGeneration = 0;
+    const refreshCount = () => {
+      const generation = ++refreshGeneration;
+      getNotifications().then((result) => {
+        if (mounted && generation === refreshGeneration) {
+          setCount(result.unreadCount);
+        }
+      }).catch((error: unknown) => {
+        console.error("Notification count refresh failed:", error);
+      });
+    };
+    const refreshLatestNotifications = () => {
+      window.dispatchEvent(new Event("notifications:refresh"));
+    };
+    refreshCount();
     const source = new EventSource("/api/notifications/stream");
     source.addEventListener("open", () => {
-      getNotifications().then((result) => {
-        if (mounted) setCount(result.unreadCount);
-      });
+      refreshCount();
+      refreshLatestNotifications();
     });
-    source.addEventListener("notification", () =>
-      setCount((value) => value + 1),
-    );
+    source.addEventListener("notification", () => {
+      refreshCount();
+      refreshLatestNotifications();
+    });
+    window.addEventListener("notifications:changed", refreshCount);
     return () => {
       mounted = false;
+      window.removeEventListener("notifications:changed", refreshCount);
       source.close();
     };
   }, []);
   return (
     <Link
-      href="/dashboard/notifications"
+      href={isAdmin ? "/panel/notifications" : "/dashboard/notifications"}
       aria-label="اعلان‌ها"
       className="group relative rounded-2xl p-2.5 shadow-md text-sky-600 dark:text-sky-400 hover:text-white hover:bg-sky-600 bg-sky-50 dark:bg-sky-950/60 transition"
     >

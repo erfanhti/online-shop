@@ -96,7 +96,7 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
         </div>
 
         <div className="hidden md:flex gap-4 items-center">
-          <NotificationBell />
+          <NotificationBell isAdmin />
           <ThemeHandler />
           <SignOutButton />
         </div>

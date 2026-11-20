@@ -332,6 +332,12 @@ export default function UserOrdersPage({
                       <span>جمع کل</span>
                       <span>{sp(order.totalPrice)} تومان</span>
                     </div>
+                    {order.paymentStatus === "failed" && (
+                      <div className="flex justify-between items-center font-bold text-gray-800 dark:text-gray-200 border-t border-gray-100 dark:border-gray-700 pt-4 mt-2">
+                        <span>پرداخت ناموفق</span>
+                        <RetryPaymentButton order={order} />
+                      </div>
+                    )}
                     {order.status !== "cancelled" &&
                       order.status === "pending" && (
                         <div className="flex justify-between items-center font-bold text-gray-800 dark:text-gray-200 border-t border-gray-100 dark:border-gray-700 pt-4 mt-2">
@@ -390,29 +396,39 @@ interface RetryPaymentButtonProps {
 function RetryPaymentButton({ order }: RetryPaymentButtonProps) {
   const [isPending, startTransition] = useTransition();
   const [expired, setExpired] = useState(false);
+  const [remainingMs, setRemainingMs] = useState(0);
   const expiresAt = order.paymentExpiresAt
     ? new Date(order.paymentExpiresAt).getTime()
     : 0;
 
   useEffect(() => {
-    const remaining = expiresAt - Date.now();
-    if (remaining <= 0) {
-      setExpired(true);
-      return;
-    }
-    const timer = window.setTimeout(() => setExpired(true), remaining);
-    return () => window.clearTimeout(timer);
+    const updateRemaining = () => {
+      const remaining = Math.max(0, expiresAt - Date.now());
+      setRemainingMs(remaining);
+      setExpired(remaining === 0);
+    };
+
+    updateRemaining();
+    const timer = window.setInterval(updateRemaining, 1000);
+    return () => window.clearInterval(timer);
   }, [expiresAt]);
 
-  const canRetry =
+  const isFailedOrder =
+    order.paymentMethod === "card" &&
+    order.paymentStatus === "failed" &&
+    order.status === "cancelled";
+  const isPendingOrder =
     order.paymentMethod === "card" &&
     order.paymentStatus === "pending" &&
     order.status === "pending" &&
-    order.paymentExpiresAt &&
-    expiresAt > Date.now() &&
-    !expired;
+    Boolean(order.paymentExpiresAt);
+  const isRetryableOrder = isFailedOrder || isPendingOrder;
 
-  if (!canRetry) return null;
+  if (!isRetryableOrder) return null;
+
+  const totalSeconds = Math.ceil(remainingMs / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
 
   const handleRetry = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -432,13 +448,25 @@ function RetryPaymentButton({ order }: RetryPaymentButtonProps) {
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleRetry}
-      disabled={isPending}
-      className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-600 hover:text-white dark:hover:bg-amber-700 shadow-md dark:shadow-none font-medium"
-    >
-      {isPending ? "در حال اتصال..." : "پرداخت مجدد"}
-    </button>
+    <div className="flex flex-col items-start gap-2">
+      {(isPendingOrder || isFailedOrder) && (
+        <p
+          className={`text-xs ${expired ? "text-red-600 dark:text-red-400" : "text-gray-500 dark:text-gray-400"}`}
+          aria-live="polite"
+        >
+          {expired
+            ? "مهلت پرداخت این سفارش به پایان رسیده است."
+            : `زمان باقی‌مانده برای پرداخت: ${e2p(`${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`)}`}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={handleRetry}
+        disabled={isPending || ((isPendingOrder || isFailedOrder) && expired)}
+        className="text-sm px-4 py-3 rounded-2xl cursor-pointer transition active:scale-95 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-600 hover:text-white dark:hover:bg-amber-700 shadow-md dark:shadow-none font-medium"
+      >
+        {isPending ? "در حال اتصال..." : "پرداخت مجدد"}
+      </button>
+    </div>
   );
 }

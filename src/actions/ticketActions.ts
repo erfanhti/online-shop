@@ -205,7 +205,7 @@ export async function sendTicketMessage(
   }
 
   const senderRole = isAdmin ? "ADMIN" : "USER";
-  await TicketMessage.create({
+  const ticketMessage = await TicketMessage.create({
     ticketId,
     senderId: user.id,
     senderRole,
@@ -235,6 +235,7 @@ export async function sendTicketMessage(
       ? { $push: { history: { $each: statusHistory } } }
       : {}),
   });
+  if (isAdmin) revalidatePath(`/panel/tickets/${ticketId}`);
 
   if (isAdmin) {
     await createNotification({
@@ -245,7 +246,7 @@ export async function sendTicketMessage(
       href: `/dashboard/tickets/${ticketId}`,
       entityType: "ticket",
       entityId: ticketId,
-      eventKey: `ticket-message:${ticketId}:${user.id}:${Date.now()}`,
+      eventKey: `ticket-message:${ticketMessage._id.toString()}`,
     });
   } else {
     await notifyAdmins({
@@ -253,7 +254,7 @@ export async function sendTicketMessage(
       title: "پاسخ جدید در تیکت دریافت شد",
       message: parsedBody.data.slice(0, 120),
       ticketId,
-      eventKey: `ticket-message:${ticketId}:${user.id}:${Date.now()}`,
+      eventKey: `ticket-message:${ticketMessage._id.toString()}`,
     });
   }
 

@@ -25,6 +25,7 @@ import { runTransaction } from "@/utils/dbTransaction";
 import type { ClientSession } from "mongoose";
 import { escapeRegex } from "@/utils/sanitizeRegex";
 import { createNotification } from "@/utils/createNotification";
+import { requestPayment } from "@/utils/zarinpal";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -36,6 +37,99 @@ interface GetOrdersParams {
 }
 
 type PopulatedCart = ICart<HydratedDocument<IProduct>>;
+
+type GatewayPaymentStartResult =
+  | { success: true; authority: string; paymentUrl: string }
+  | { success: false; definitive: boolean; message: string };
+
+async function startGatewayPayment(
+  order: Pick<IOrder, "_id" | "orderNumber" | "totalPrice">,
+): Promise<GatewayPaymentStartResult> {
+  try {
+    const result = await requestPayment(
+      order.totalPrice,
+      `پرداخت سفارش ${order.orderNumber}`,
+      order._id.toString(),
+    );
+
+    if (!result.success) {
+      return {
+        success: false,
+        definitive: result.definitive,
+        message: "درگاه درخواست پرداخت را نپذیرفت؛ دوباره تلاش کنید",
+      };
+    }
+
+    const savedOrder = await Order.findOneAndUpdate(
+      {
+        _id: order._id,
+        paymentStatus: "pending",
+        status: "pending",
+        paymentExpiresAt: { $gt: new Date() },
+        authority: null,
+      },
+      { $set: { authority: result.authority } },
+      { new: true },
+    );
+    if (savedOrder) {
+      return {
+        success: true,
+        authority: result.authority,
+        paymentUrl: result.paymentUrl,
+      };
+    }
+
+    const latestOrder = await Order.findById(order._id)
+      .select("authority paymentStatus status paymentExpiresAt")
+      .lean();
+    if (
+      latestOrder?.authority &&
+      latestOrder.paymentStatus === "pending" &&
+      latestOrder.status === "pending" &&
+      latestOrder.paymentExpiresAt &&
+      latestOrder.paymentExpiresAt > new Date()
+    ) {
+      return {
+        success: true,
+        authority: latestOrder.authority,
+        paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${latestOrder.authority}`,
+      };
+    }
+
+    return {
+      success: false,
+      definitive: false,
+      message: "نتیجه درخواست پرداخت در حال بررسی است؛ سفارش شما حفظ شده است",
+    };
+  } catch (error) {
+    console.error("Gateway payment request failed ambiguously:", error);
+    try {
+      const latestOrder = await Order.findById(order._id)
+        .select("authority paymentStatus status paymentExpiresAt")
+        .lean();
+      if (
+        latestOrder?.authority &&
+        latestOrder.paymentStatus === "pending" &&
+        latestOrder.status === "pending" &&
+        latestOrder.paymentExpiresAt &&
+        latestOrder.paymentExpiresAt > new Date()
+      ) {
+        return {
+          success: true,
+          authority: latestOrder.authority,
+          paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${latestOrder.authority}`,
+        };
+      }
+    } catch (lookupError) {
+      console.error("Could not recover gateway authority:", lookupError);
+    }
+    return {
+      success: false,
+      definitive: false,
+      message: "پاسخ درگاه دریافت نشد؛ سفارش شما حفظ شده و می‌توانید دوباره تلاش کنید",
+    };
+  }
+}
 
 async function notifyOrderAdmins(orderId: string, orderNumber: string, type: "new_order" | "payment_received") {
   const admins = await User_Shop.find({ role: "ADMIN" }).select("_id").lean();
@@ -280,24 +374,79 @@ async function createOrderInternal(
           orderNumber: previousOrder.orderNumber,
         };
       }
-      if (
-        previousOrder.paymentStatus === "pending" &&
-        previousOrder.authority
-      ) {
+
+      if (previousOrder.paymentStatus === "pending") {
+        if (previousOrder.status !== "pending") {
+          return {
+            success: false,
+            message: "وضعیت این سفارش اجازه پرداخت مجدد نمی‌دهد",
+          };
+        }
+        if (
+          !previousOrder.paymentExpiresAt ||
+          previousOrder.paymentExpiresAt.getTime() <= Date.now()
+        ) {
+          return {
+            success: false,
+            message: "مهلت پرداخت این سفارش به پایان رسیده است",
+          };
+        }
+
+        if (previousOrder.authority) {
+          return {
+            success: true,
+            redirect: true,
+            paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${previousOrder.authority}`,
+            orderId: previousOrder._id.toString(),
+            orderNumber: previousOrder.orderNumber,
+          };
+        }
+
+        const paymentStart = await startGatewayPayment(previousOrder);
+        if (!paymentStart.success) {
+          if (previousOrder.checkoutKey) {
+            await Cart.updateOne(
+              { userId, checkoutLockToken: previousOrder.checkoutKey },
+              { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
+            );
+          }
+          return { success: false, message: paymentStart.message };
+        }
         return {
           success: true,
           redirect: true,
-          paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${previousOrder.authority}`,
+          paymentUrl: paymentStart.paymentUrl,
           orderId: previousOrder._id.toString(),
           orderNumber: previousOrder.orderNumber,
         };
       }
-      return {
-        success: false,
-        message: "این درخواست پرداخت در حال پردازش است",
-      };
-    }
 
+      if (
+        previousOrder.paymentStatus === "failed" &&
+        previousOrder.status === "cancelled"
+      ) {
+        const detachedKey = await Order.updateOne(
+          {
+            _id: previousOrder._id,
+            userId,
+            checkoutKey,
+            paymentStatus: "failed",
+          },
+          { $set: { checkoutKey: null } },
+        );
+        if (detachedKey.matchedCount !== 1) {
+          return {
+            success: false,
+            message: "وضعیت پرداخت قبلی در حال تغییر است؛ دوباره تلاش کنید",
+          };
+        }
+      } else {
+        return {
+          success: false,
+          message: "این درخواست پرداخت در حال پردازش است",
+        };
+      }
+    }
     if (!selectedAddressId) {
       return { success: false, message: "لطفا یک آدرس معتبر انتخاب کنید" };
     }
@@ -387,7 +536,12 @@ async function createOrderInternal(
             (totalPrice * (couponResult.percent ?? 0)) / 100,
           );
         }
-        appliedCoupon = form.couponCode;
+        appliedCoupon = couponResult.code ?? form.couponCode.trim().toUpperCase();
+      } else {
+        return {
+          success: false,
+          message: couponResult.message ?? "کد تخفیف معتبر نیست",
+        };
       }
     }
 
@@ -401,6 +555,7 @@ async function createOrderInternal(
           { checkoutLockToken: checkoutKey },
           { checkoutLockToken: null },
           { checkoutLockToken: { $exists: false } },
+          { checkoutLockExpiresAt: null },
           { checkoutLockExpiresAt: { $lte: new Date() } },
         ],
       },
@@ -548,49 +703,60 @@ async function createOrderInternal(
     // ─── پرداخت از درگاه (زرین‌پال) ───
     try {
       order = await Order.create(orderData);
-      const { requestPayment } = await import("@/utils/zarinpal");
+      const paymentStart = await startGatewayPayment(order);
 
-      const paymentResult = await requestPayment(
-        order.totalPrice,
-        `پرداخت سفارش ${orderNumber}`,
-        order._id.toString(),
-      );
-
-      if (!paymentResult.success || !paymentResult.authority) {
-        if (order?._id) await Order.findByIdAndDelete(order._id);
+      if (!paymentStart.success) {
+        if (paymentStart.definitive) {
+          await Order.deleteOne({
+            _id: order._id,
+            paymentStatus: "pending",
+            status: "pending",
+            authority: null,
+          });
+        }
         await Cart.updateOne(
           { _id: cart._id, checkoutLockToken: checkoutKey },
           { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
         );
-        return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
-      }
-
-      const authorityUpdate = await Order.updateOne(
-        { _id: order._id, paymentStatus: "pending", status: "pending" },
-        { $set: { authority: paymentResult.authority } },
-      );
-      if (authorityUpdate.matchedCount !== 1) {
-        throw new Error("اطلاعات پرداخت نتوانست به سفارش متصل شود");
+        return { success: false, message: paymentStart.message };
       }
 
       return {
         success: true,
         redirect: true,
-        paymentUrl: paymentResult.paymentUrl,
+        paymentUrl: paymentStart.paymentUrl,
         orderId: order._id.toString(),
         orderNumber: order.orderNumber,
       };
     } catch (paymentError) {
-      console.error("requestPayment error:", paymentError);
-      if (order?._id) await Order.findByIdAndDelete(order._id);
+      console.error("Gateway payment request error:", paymentError);
+      const currentOrder = order?._id
+        ? await Order.findById(order._id)
+            .select("authority paymentStatus status paymentExpiresAt")
+            .lean()
+        : null;
       await Cart.updateOne(
         { _id: cart._id, checkoutLockToken: checkoutKey },
         { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
       );
+      if (
+        currentOrder?.authority &&
+        currentOrder.paymentStatus === "pending" &&
+        currentOrder.status === "pending" &&
+        currentOrder.paymentExpiresAt &&
+        currentOrder.paymentExpiresAt > new Date()
+      ) {
+        return {
+          success: true,
+          redirect: true,
+          paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${currentOrder.authority}`,
+          orderId: order._id.toString(),
+          orderNumber: order.orderNumber,
+        };
+      }
       return {
         success: false,
-        message:
-          "خطا در اتصال به درگاه پرداخت. اتصال اینترنت خود را بررسی کنید",
+        message: "پاسخ درگاه دریافت نشد؛ سفارش شما حفظ شده و می‌توانید دوباره تلاش کنید",
       };
     }
   } catch (error) {
@@ -664,49 +830,87 @@ export async function retryOrderPayment(
       _id: orderId,
       userId,
       paymentMethod: "card",
-      paymentStatus: "pending",
-      status: "pending",
     });
-    if (order?.authority) {
-      return {
-        success: true,
-        paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${order.authority}`,
-        message: "",
-      };
-    }
     if (!order)
       return { success: false, message: "این سفارش قابل پرداخت مجدد نیست" };
+
+    if (order.paymentStatus === "failed") {
+      if (order.status !== "cancelled")
+        return { success: false, message: "وضعیت این سفارش اجازه پرداخت مجدد نمی‌دهد" };
+      if (
+        order.archivedAt ||
+        !order.paymentExpiresAt ||
+        order.paymentExpiresAt.getTime() <= Date.now()
+      ) {
+        return {
+          success: false,
+          message: "مهلت پرداخت مجدد این سفارش به پایان رسیده است",
+        };
+      }
+
+      if (order.checkoutKey) {
+        await Cart.updateOne(
+          { userId, checkoutLockToken: order.checkoutKey },
+          { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
+        );
+      }
+
+      const retryForm = new FormData();
+      retryForm.set("checkoutKey", crypto.randomUUID());
+      retryForm.set("paymentMethod", "card");
+      retryForm.set("shippingMethod", order.shippingMethod);
+      retryForm.set("couponCode", order.couponCode ?? "");
+      retryForm.set("notes", order.notes ?? "");
+
+      const result = await createOrderInternal(
+        order.shippingAddress._id,
+        null,
+        retryForm,
+      );
+      if (!result.success) return { success: false, message: result.message };
+      if (!result.paymentUrl)
+        return { success: false, message: "لینک پرداخت سفارش جدید ساخته نشد" };
+
+      return { success: true, paymentUrl: result.paymentUrl, message: "" };
+    }
+
+    if (order.paymentStatus !== "pending" || order.status !== "pending")
+      return { success: false, message: "این سفارش قابل پرداخت مجدد نیست" };
+
     if (
       !order.paymentExpiresAt ||
       order.paymentExpiresAt.getTime() <= Date.now()
     ) {
-      await Order.deleteOne({
-        _id: order._id,
-        userId,
-        paymentStatus: "pending",
-      });
       return {
         success: false,
         message: "مهلت پرداخت این سفارش به پایان رسیده است",
       };
     }
 
-    const { requestPayment } = await import("@/utils/zarinpal");
-    const paymentResult = await requestPayment(
-      order.totalPrice,
-      `پرداخت مجدد سفارش ${order.orderNumber}`,
-      order._id.toString(),
-    );
-    if (!paymentResult.success)
-      return { success: false, message: "خطا در اتصال به درگاه پرداخت" };
+    if (order.authority) {
+      return {
+        success: true,
+        paymentUrl: `https://sandbox.zarinpal.com/pg/StartPay/${order.authority}`,
+        message: "",
+      };
+    }
 
-    const retryAuthorityUpdate = await Order.updateOne(
-      { _id: order._id, userId, paymentStatus: "pending", status: "pending" },
-      { $set: { authority: paymentResult.authority } },
-    );
-    if (retryAuthorityUpdate.matchedCount !== 1)
-      return { success: false, message: "وضعیت سفارش تغییر کرده است" };
-    return { success: true, paymentUrl: paymentResult.paymentUrl, message: "" };
+    const paymentStart = await startGatewayPayment(order);
+    if (!paymentStart.success) {
+      if (order.checkoutKey) {
+        await Cart.updateOne(
+          { userId, checkoutLockToken: order.checkoutKey },
+          { $set: { checkoutLockToken: null, checkoutLockExpiresAt: null } },
+        );
+      }
+      return { success: false, message: paymentStart.message };
+    }
+
+    return {
+      success: true,
+      paymentUrl: paymentStart.paymentUrl,
+      message: "",
+    };
   } catch (error) {
     console.error("retryOrderPayment error:", error);
     return { success: false, message: "خطا در پرداخت مجدد سفارش" };

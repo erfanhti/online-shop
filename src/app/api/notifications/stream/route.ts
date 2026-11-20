@@ -88,6 +88,7 @@ export async function GET(request: Request): Promise<Response> {
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   if (!userId) return new Response("Unauthorized", { status: 401 });
+  if (!/^[a-f\d]{24}$/i.test(userId)) return new Response("Unauthorized", { status: 401 });
 
   if (getUpstashRedisConfig()) return streamUpstashNotifications(request, userId);
   if (process.env.NODE_ENV === "production") return Response.json({ error: "Realtime notifications are not configured" }, { status: 503 });

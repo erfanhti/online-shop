@@ -18,7 +18,7 @@ function Block({ className }: { className: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-xl bg-gray-200 dark:bg-gray-800/80 ${className}`}
+      className={`animate-pulse rounded-xl bg-gray-300 dark:bg-gray-800/80 ${className}`}
     />
   );
 }

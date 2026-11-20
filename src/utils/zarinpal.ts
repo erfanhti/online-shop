@@ -18,6 +18,7 @@ interface PaymentRequestSuccess {
 
 interface PaymentRequestFailure {
   success: false;
+  definitive: boolean;
   message: string;
 }
 
@@ -51,11 +52,14 @@ export async function requestPayment(
       callback_url: `${BASE_URL}${callbackPath}?orderId=${orderId}`,
     }),
   });
+  if (!res.ok) {
+    throw new Error(`Zarinpal payment request returned HTTP ${res.status}`);
+  }
   // ... بقیه بدون تغییر
 
   const data = (await res.json()) as ZarinpalResponse;
 
-  if (data.data?.code === 100) {
+  if (data.data?.code === 100 && data.data.authority) {
     return {
       success: true,
       authority: data.data.authority as string,
@@ -63,7 +67,11 @@ export async function requestPayment(
     };
   }
 
-  return { success: false, message: "خطا در ایجاد درخواست پرداخت" };
+  return {
+    success: false,
+    definitive: typeof data.data?.code === "number",
+    message: "خطا در ایجاد درخواست پرداخت",
+  };
 }
 
 export async function verifyPayment(
@@ -79,6 +87,9 @@ export async function verifyPayment(
       authority,
     }),
   });
+  if (!res.ok) {
+    throw new Error(`Zarinpal payment verification returned HTTP ${res.status}`);
+  }
 
   const data = (await res.json()) as ZarinpalResponse;
 
