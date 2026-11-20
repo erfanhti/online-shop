@@ -848,6 +848,35 @@ export async function retryOrderPayment(
         };
       }
 
+      let retryAddressId = order.shippingAddress?._id;
+      if (!retryAddressId) {
+        const userWithAddresses = await User_Shop.findById(userId)
+          .select("addresses")
+          .lean();
+        const addresses = userWithAddresses?.addresses ?? [];
+        const matchingAddress = addresses.find(
+          (address) =>
+            address.title === order.shippingAddress.title &&
+            address.province === order.shippingAddress.province &&
+            address.city === order.shippingAddress.city &&
+            address.fullAddress === order.shippingAddress.fullAddress &&
+            address.postalCode === order.shippingAddress.postalCode &&
+            address.phoneNumber === order.shippingAddress.phoneNumber,
+        );
+        const fallbackAddress =
+          matchingAddress ??
+          addresses.find((address) => address.isDefault) ??
+          addresses[0];
+        retryAddressId = fallbackAddress?._id?.toString();
+      }
+
+      if (!retryAddressId) {
+        return {
+          success: false,
+          message: "برای پرداخت مجدد، ابتدا یک آدرس معتبر در حساب کاربری ثبت کنید",
+        };
+      }
+
       if (order.checkoutKey) {
         await Cart.updateOne(
           { userId, checkoutLockToken: order.checkoutKey },
@@ -863,7 +892,7 @@ export async function retryOrderPayment(
       retryForm.set("notes", order.notes ?? "");
 
       const result = await createOrderInternal(
-        order.shippingAddress._id,
+        retryAddressId,
         null,
         retryForm,
       );

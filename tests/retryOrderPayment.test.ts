@@ -92,7 +92,35 @@ beforeEach(() => {
   } as never);
   userModel.findOne.mockReturnValue({
     lean: vi.fn().mockResolvedValue({
-      addresses: [{ _id: "address-1", fullAddress: "Address" }],
+      addresses: [
+        {
+          _id: "address-1",
+          title: "Home",
+          province: "Province",
+          city: "City",
+          fullAddress: "Address",
+          postalCode: "12345",
+          phoneNumber: "09120000000",
+          isDefault: true,
+        },
+      ],
+    }),
+  } as never);
+  userModel.findById.mockReturnValue({
+    select: vi.fn().mockReturnThis(),
+    lean: vi.fn().mockResolvedValue({
+      addresses: [
+        {
+          _id: "address-1",
+          title: "Home",
+          province: "Province",
+          city: "City",
+          fullAddress: "Address",
+          postalCode: "12345",
+          phoneNumber: "09120000000",
+          isDefault: true,
+        },
+      ],
     }),
   } as never);
   shippingMethodModel.findOne.mockReturnValue({
@@ -107,7 +135,14 @@ beforeEach(() => {
       status: "cancelled",
       paymentExpiresAt: new Date(Date.now() + 10 * 60_000),
       checkoutKey: "old-checkout-key",
-      shippingAddress: { _id: "address-1" },
+      shippingAddress: {
+        title: "Home",
+        province: "Province",
+        city: "City",
+        fullAddress: "Address",
+        postalCode: "12345",
+        phoneNumber: "09120000000",
+      },
       shippingMethod: "post",
       couponCode: "SAVE10",
       notes: "note",

@@ -10,6 +10,9 @@
 !.yarn/releases
 !.yarn/versions
 
+# graphify output
+/graphify-out/
+
 # testing
 /coverage
 
