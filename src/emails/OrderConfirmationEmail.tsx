@@ -31,7 +31,7 @@ export default function OrderConfirmationEmail({
     refId,
   } = order;
 
-  const trackingUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/tracking`;
+  const trackingUrl = `${process.env.BASE_URL}/tracking`;
 
   return (
     <Html dir="rtl" lang="fa">

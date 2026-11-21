@@ -77,7 +77,7 @@ export async function sendResetPasswordEmail(
   token: string,
 ): Promise<EmailResult> {
   try {
-    const resetUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/reset-password/${token}`;
+    const resetUrl = `${process.env.BASE_URL}/reset-password/${token}`;
 
     const { data, error } = await resend.emails.send({
       from: FROM_EMAIL,

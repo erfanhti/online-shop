@@ -8,7 +8,7 @@ import { runTransaction } from "@/utils/dbTransaction";
 
 const redirect = (status: string) =>
   NextResponse.redirect(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/wallet?status=${status}`,
+    `${process.env.BASE_URL}/dashboard/wallet?status=${status}`,
   );
 
 export async function GET(req: Request) {

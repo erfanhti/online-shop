@@ -41,7 +41,7 @@ const id = "507f1f77bcf86cd799439011";
 
 beforeEach(() => {
   vi.clearAllMocks();
-  process.env.NEXT_PUBLIC_BASE_URL = "http://localhost:3000";
+  process.env.BASE_URL = "http://localhost:3000";
 });
 
 describe("payment verification callback", () => {

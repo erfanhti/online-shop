@@ -12,7 +12,7 @@ import { createNotification } from "@/utils/createNotification";
 import type { IOrder } from "@/models/Order";
 
 const redirect = (path: string) =>
-  NextResponse.redirect(`${process.env.NEXT_PUBLIC_BASE_URL}${path}`);
+  NextResponse.redirect(`${process.env.BASE_URL}${path}`);
 
 async function markPaymentFailed(
   order: Pick<IOrder, "_id" | "userId" | "checkoutKey">,

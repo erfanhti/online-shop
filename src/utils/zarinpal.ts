@@ -1,6 +1,6 @@
 const ZARINPAL_BASE = "https://sandbox.zarinpal.com/pg/v4/payment";
 const MERCHANT_ID = process.env.ZARINPAL_MERCHANT_ID!;
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL!;
+const BASE_URL = process.env.BASE_URL!;
 
 interface ZarinpalResponse {
   data?: {
