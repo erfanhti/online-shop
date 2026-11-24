@@ -88,7 +88,7 @@ export default function OrderStatusStepper({
 
   return (
     <div className="w-full">
-      <div className="flex items-center" dir="rtl">
+      <div className="flex w-full items-start sm:items-center" dir="rtl">
         {STEPS.map((step, index) => {
           const isDone = index < currentIndex && !isCancelled;
           const isCurrent = index === currentIndex && !isCancelled;
@@ -98,16 +98,16 @@ export default function OrderStatusStepper({
           return (
             <div
               key={step.key}
-              className="flex items-center flex-1 last:flex-none"
+              className="flex min-w-0 flex-1 items-start sm:items-center last:flex-none"
             >
               <button
                 type="button"
                 disabled={isCancelled || isPending}
                 onClick={() => handleSelect(step.key)}
-                className="flex flex-col items-center gap-2 min-w-20 group disabled:cursor-not-allowed"
+                className="group flex min-w-0 flex-col items-center gap-1.5 disabled:cursor-not-allowed sm:min-w-20 sm:gap-2"
               >
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border-2 transition-all
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all sm:h-10 sm:w-10
                     ${
                       isCurrent
                         ? "bg-sky-600 border-sky-600 text-white shadow-lg shadow-sky-200 dark:shadow-none"
@@ -119,13 +119,13 @@ export default function OrderStatusStepper({
                   `}
                 >
                   {isPending && pendingStatus === step.key ? (
-                    <Loader2 size={18} className="animate-spin" />
+                    <Loader2 size={16} className="animate-spin sm:h-4.5 sm:w-4.5" />
                   ) : (
-                    <Icon size={18} />
+                    <Icon size={16} className="sm:h-4.5 sm:w-4.5" />
                   )}
                 </div>
                 <p
-                  className={`text-xs font-bold whitespace-nowrap ${
+                  className={`px-0.5 text-center text-[10px] font-bold leading-tight sm:whitespace-nowrap sm:text-xs ${
                     isCurrent
                       ? "text-sky-600 dark:text-sky-400"
                       : isDone
@@ -136,7 +136,7 @@ export default function OrderStatusStepper({
                   {step.label}
                 </p>
                 {stepDate && (
-                  <p className="text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap -mt-1">
+                  <p className="-mt-0.5 text-center text-[9px] leading-tight text-gray-400 dark:text-gray-500 sm:-mt-1 sm:whitespace-nowrap sm:text-[10px]">
                     {e2p(new Date(stepDate).toLocaleDateString("fa-IR"))}
                   </p>
                 )}
@@ -144,7 +144,7 @@ export default function OrderStatusStepper({
 
               {index < STEPS.length - 1 && (
                 <div
-                  className={`h-1 flex-1 mx-1 rounded-full transition-all ${
+                  className={`mx-0.5 mt-4 h-1 min-w-1 flex-1 rounded-full transition-all sm:mx-1 sm:mt-0 ${
                     index < currentIndex && !isCancelled
                       ? "bg-green-500"
                       : "bg-gray-200 dark:bg-gray-700"
