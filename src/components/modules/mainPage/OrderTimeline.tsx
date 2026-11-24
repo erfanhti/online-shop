@@ -68,9 +68,9 @@ export default function OrderTimeline({
   };
 
   return (
-    <div className="w-full overflow-x-auto pb-2">
+    <div className="w-full min-w-0 pb-2">
       <div
-        className="flex items-center min-w-max md:min-w-0 md:w-full"
+        className="flex w-full items-start sm:items-center"
         dir="rtl"
       >
         {STEPS.map((step, index) => {
@@ -84,12 +84,12 @@ export default function OrderTimeline({
           return (
             <div
               key={step.key}
-              className="flex items-center flex-1 last:flex-none"
+              className="flex min-w-0 flex-1 items-start sm:items-center last:flex-none"
             >
               {/* دایره مرحله */}
-              <div className="flex flex-col items-center gap-2 min-w-20">
+              <div className="flex min-w-0 flex-col items-center gap-2 sm:min-w-20">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border-2 transition-all
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all sm:h-10 sm:w-10
                     ${
                       isCurrent
                         ? "bg-sky-600 border-sky-600 text-white shadow-lg shadow-sky-200 dark:shadow-none animate-pulse"
@@ -98,11 +98,11 @@ export default function OrderTimeline({
                           : "bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400"
                     }`}
                 >
-                  <Icon size={18} />
+                  <Icon size={16} className="sm:h-[18px] sm:w-[18px]" />
                 </div>
                 <div className="text-center">
                   <p
-                    className={`text-xs font-bold whitespace-nowrap ${
+                    className={`px-0.5 text-center text-[10px] font-bold leading-tight sm:whitespace-nowrap sm:text-xs ${
                       isCurrent
                         ? "text-sky-600 dark:text-sky-400"
                         : isDone || isPastButCancelled
@@ -113,7 +113,7 @@ export default function OrderTimeline({
                     {step.label}
                   </p>
                   {stepDate && (
-                    <p className="text-xs text-gray-400 mt-0.5 whitespace-nowrap">
+                    <p className="mt-0.5 text-[9px] leading-tight text-gray-400 sm:whitespace-nowrap sm:text-xs">
                       {e2p(new Date(stepDate).toLocaleDateString("fa-IR"))}
                     </p>
                   )}
@@ -123,7 +123,7 @@ export default function OrderTimeline({
               {/* خط اتصال بین مراحل */}
               {index < STEPS.length - 1 && (
                 <div
-                  className={`h-1 flex-1 mx-1 rounded-full transition-all ${
+                  className={`mx-0.5 mt-4 h-1 min-w-1 flex-1 rounded-full transition-all sm:mx-1 sm:mt-0 ${
                     index < currentIndex || isPastButCancelled
                       ? "bg-green-500"
                       : "bg-gray-200 dark:bg-gray-700"
@@ -137,17 +137,17 @@ export default function OrderTimeline({
         {/* نشانگر لغو در انتها */}
         {isCancelled && (
           <>
-            <div className="h-1 w-8 mx-1 rounded-full bg-red-400 shrink-0" />
-            <div className="flex flex-col items-center gap-2 min-w-20 shrink-0">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-red-500 border-2 border-red-500 text-white shadow-lg shadow-red-100 dark:shadow-none">
-                <X size={18} />
+            <div className="mx-0.5 mt-4 h-1 w-2 shrink-0 rounded-full bg-red-400 sm:mx-1 sm:mt-0 sm:w-8" />
+            <div className="flex min-w-0 shrink-0 flex-col items-center gap-2 sm:min-w-20">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-red-500 bg-red-500 text-white shadow-lg shadow-red-100 dark:shadow-none sm:h-10 sm:w-10">
+                <X size={16} className="sm:h-[18px] sm:w-[18px]" />
               </div>
               <div className="text-center">
-                <p className="text-xs font-bold text-red-600 dark:text-red-400 whitespace-nowrap">
+                <p className="px-0.5 text-center text-[10px] font-bold leading-tight text-red-600 dark:text-red-400 sm:whitespace-nowrap sm:text-xs">
                   لغو شده
                 </p>
                 {cancelledStatus?.changedAt && (
-                  <p className="text-[10px] text-gray-400 mt-0.5 whitespace-nowrap">
+                  <p className="mt-0.5 text-[9px] leading-tight text-gray-400 sm:whitespace-nowrap sm:text-[10px]">
                     {e2p(
                       new Date(cancelledStatus.changedAt).toLocaleDateString(
                         "fa-IR",
