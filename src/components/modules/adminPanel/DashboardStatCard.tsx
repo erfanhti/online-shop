@@ -43,14 +43,14 @@ export default function StatCard({
             </span>
           )}
           {subtitle && (
-            <p className="min-w-0 break-words text-left text-xs text-gray-400 dark:text-gray-500 mt-1 sm:text-right">
+            <p className="min-w-0 wrap-break-word text-left text-xs text-gray-400 dark:text-gray-500 mt-1 sm:text-right">
               {subtitle}
             </p>
           )}
         </div>
       </div>
       <div className="flex min-w-0 flex-col items-start gap-1">
-        <p className="min-w-0 break-words text-xs sm:text-sm text-gray-500 dark:text-gray-400">{title} :</p>
+        <p className="min-w-0 wrap-break-word text-xs sm:text-sm text-gray-500 dark:text-gray-400">{title} :</p>
         <h3 className="min-w-0 whitespace-nowrap text-base sm:text-2xl font-black text-gray-800 dark:text-gray-200">
           {value}
         </h3>
