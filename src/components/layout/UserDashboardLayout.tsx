@@ -77,14 +77,14 @@ export default function UserDashboardLayout({
     <div className="relative min-h-screen bg-gray-50 dark:bg-gray-700 flex flex-col">
       {/* Header */}
       <header className="fixed top-0 z-50 w-full h-20 bg-white/40 dark:bg-gray-900 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-4 md:gap-8">
           <Link
             href="/dashboard"
-            className="text-sky-700 dark:text-sky-500 font-bold text-3xl tracking-tight"
+            className="text-sky-700 dark:text-sky-500 font-bold text-2xl md:text-3xl tracking-tight"
           >
             پنل کاربری
           </Link>
-          <nav className="hidden md:flex gap-6 text-md font-medium text-gray-500 dark:text-gray-300">
+          <nav className="flex gap-2 md:gap-6 text-md font-medium text-gray-500 dark:text-gray-300">
             <Link
               href="/"
               className="hover:text-sky-600 transition-colors flex items-center gap-1"

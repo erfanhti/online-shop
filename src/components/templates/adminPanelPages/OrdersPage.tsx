@@ -21,7 +21,7 @@ interface PopulatedUser {
 
 type OrderListItem = Omit<IOrder, "userId"> & {
   _id: string;
-  userId: PopulatedUser;
+  userId: PopulatedUser | null;
 };
 
 interface OrderPageProps {
@@ -305,7 +305,7 @@ export default function OrdersPage({
                   {/* Buyer */}
                   <td>
                     <div className="font-medium text-gray-800 dark:text-gray-300">
-                      {order.userId.name}
+                      {order.userId?.name || "کاربر حذف‌شده"}
                     </div>
 
                     <div className="mt-0.5 text-sm text-gray-400">

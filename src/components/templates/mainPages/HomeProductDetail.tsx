@@ -65,8 +65,8 @@ export default function HomeProductDetail({
       <TrackProductView product={product} />
 
       {/* Breadcrumb */}
-      <div className="flex items-center justify-between">
-        <nav className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <nav className="flex min-w-0 items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
           <Link href="/" className="hover:text-sky-600 transition shrink-0">
             خانه
           </Link>
@@ -93,7 +93,7 @@ export default function HomeProductDetail({
             {product.name}
           </span>
         </nav>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 self-start sm:self-auto">
           <AddToWishlistButton
             productId={product._id}
             userId={currentUserId}

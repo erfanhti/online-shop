@@ -76,32 +76,32 @@ function ProductCard({ product }: ProductCardProps) {
           </div>
 
           {/* بخش قیمت داینامیک */}
-          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-2xl p-4 flex items-center justify-between h-18">
+          <div className="flex min-w-0 flex-col items-stretch gap-3 rounded-2xl bg-gray-50 p-3 dark:bg-gray-700/50 sm:p-4">
             {product.stock === 0 ? (
               <span className="mx-auto text-gray-400">---ناموجود---</span>
             ) : (
               <>
-                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-                  <DollarSign className="w-5 h-5" />
-                  <span className="text-xs font-medium">قیمت کالا</span>
+                <div className="flex min-w-0 items-center gap-2 text-gray-500 dark:text-gray-400">
+                  <DollarSign className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                  <span className="text-sm font-medium">قیمت کالا</span>
                 </div>
 
-                <div className="flex flex-col items-end gap-1">
+                <div className="flex min-w-0 flex-col items-start gap-2">
                   {/* اگر تخفیف داشت، قیمت اصلی را خط خورده نشان بده */}
                   {hasDiscount && (
-                    <span className="text-xs text-gray-400 dark:text-gray-500 line-through">
+                    <span className="text-sm text-gray-400 dark:text-gray-500 line-through">
                       {sp(product.price)}
                     </span>
                   )}
 
                   {/* قیمت نهایی (با یا بدون تخفیف) */}
-                  <div className="flex items-center gap-1">
+                  <div className="flex w-full min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span
-                      className={`font-black text-xl ${hasDiscount ? "text-green-600" : "text-sky-600 dark:text-sky-400"}`}
+                      className={`min-w-0 wrap-break-word font-black text-lg sm:text-xl ${hasDiscount ? "text-green-600" : "text-sky-600 dark:text-sky-400"}`}
                     >
                       {sp(product.finalPrice)}
                     </span>
-                    <span className="text-[10px] text-gray-400 dark:text-gray-500 font-bold">
+                    <span className="shrink-0 text-xs font-bold text-gray-400 dark:text-gray-500">
                       تومان
                     </span>
                   </div>

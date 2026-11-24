@@ -77,19 +77,19 @@ function HeroBanner({ slides = [] }: HeroBannerProps) {
   const currentSlide = hasSlides ? slides[activeIndex] : null;
 
   return (
-    <section className="relative w-full bg-linear-to-l overflow-hidden from-sky-700 via-sky-600 to-sky-500 dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 p-4 lg:py-10 mb-8">
+    <section className="relative mb-8 w-full overflow-hidden bg-linear-to-l from-sky-700 via-sky-600 to-sky-500 p-4 dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 sm:p-6 lg:py-10">
       <div className="pointer-events-none absolute -top-16 -left-16 w-64 h-64 bg-white/30 rounded-full blur-2xl" />
       <div className="pointer-events-none absolute -bottom-20 -right-10 w-72 h-72 bg-white/20 rounded-full blur-2xl" />
 
       <div className="relative container mx-auto px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-6 flex flex-col items-start gap-5">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+          <div className="flex min-w-0 flex-col items-start gap-4 sm:gap-5 lg:col-span-6">
             <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-xs font-bold px-3 py-1.5 rounded-full backdrop-blur-sm">
               <Sparkles className="w-3.5 h-3.5" />
               فروشگاه اینترنتی نکست شاپ
             </span>
 
-            <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">
+            <h1 className="text-2xl font-black leading-tight text-white sm:text-3xl md:text-5xl">
               خرید آسان، تحویل سریع
               <br />
               <span className="text-sky-100">
@@ -97,20 +97,20 @@ function HeroBanner({ slides = [] }: HeroBannerProps) {
               </span>
             </h1>
 
-            <p className="text-sky-50/90 text-sm md:text-base leading-relaxed max-w-lg">
+            <p className="max-w-lg text-sm leading-relaxed text-sky-50/90 md:text-base">
               هزاران محصول متنوع با کیفیت تضمین‌شده و ارسال سریع، منتظر شماست.
               همین حالا خرید خود را شروع کنید.
             </p>
 
             <Link
               href="/filter"
-              className="flex items-center gap-2 bg-white text-sky-700 font-bold px-6 py-3.5 rounded-xl hover:bg-sky-50 transition-all duration-300 shadow-lg active:scale-95"
+              className="flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 py-3.5 font-bold text-sky-700 shadow-lg transition-all duration-300 hover:bg-sky-50 active:scale-95 sm:px-6"
             >
               <ShoppingBag className="w-5 h-5" />
               مشاهده محصولات
             </Link>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
               <div className="flex items-center gap-2 text-white/90 text-xs font-medium">
                 <ShieldCheck className="w-4 h-4" />
                 پرداخت امن
@@ -124,13 +124,13 @@ function HeroBanner({ slides = [] }: HeroBannerProps) {
           </div>
 
           {hasSlides && currentSlide && (
-            <div className="lg:col-span-6">
-              <div className="relative bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-5 shadow-2xl">
+            <div className="min-w-0 lg:col-span-6">
+              <div className="relative rounded-2xl border border-white/20 bg-white/10 p-3 shadow-2xl backdrop-blur-md sm:rounded-3xl sm:p-5">
                 <Link
                   href={`/product/${currentSlide._id}`}
-                  className="flex items-center gap-5"
+                  className="flex min-w-0 items-center gap-3 sm:gap-5"
                 >
-                  <div className="relative w-28 h-28 sm:w-36 sm:h-36 shrink-0 rounded-2xl overflow-hidden bg-white/20">
+                  <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-white/20 sm:h-36 sm:w-36 sm:rounded-2xl">
                     {currentSlide.images && currentSlide.images.length > 0 ? (
                       <Image
                         src={currentSlide.images[0].url}
@@ -146,7 +146,7 @@ function HeroBanner({ slides = [] }: HeroBannerProps) {
                     )}
                   </div>
 
-                  <div className="flex flex-col gap-2 min-w-0">
+                  <div className="flex min-w-0 flex-col gap-2">
                     <span className="inline-flex w-fit items-center gap-1 bg-amber-400 text-amber-900 text-[10px] font-black px-2.5 py-1 rounded-full">
                       پرفروش‌ترین
                     </span>
@@ -156,7 +156,7 @@ function HeroBanner({ slides = [] }: HeroBannerProps) {
                     </h3>
 
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-white font-black text-xl">
+                      <span className="text-lg font-black text-white sm:text-xl">
                         {sp(currentSlide.finalPrice)}
                       </span>
 

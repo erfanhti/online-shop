@@ -22,7 +22,7 @@ interface PopulatedUser {
 
 type OrderDetail = Omit<IOrder, "userId"> & {
   _id: string;
-  userId: PopulatedUser;
+  userId: PopulatedUser | null;
 };
 
 interface OrderDetailPageProps {
@@ -239,11 +239,11 @@ export default function OrderDetailPage({ order }: OrderDetailPageProps) {
         <div className="flex flex-col gap-6">
           {/* Buyer */}
           <InfoCard title="اطلاعات خریدار">
-            <InfoRow label="نام" value={order.userId.name} />
+            <InfoRow label="نام" value={order.userId?.name || "کاربر حذف‌شده"} />
 
             <InfoRow label="تلفن" value={order.shippingAddress.phoneNumber} />
 
-            <InfoRow label="ایمیل" value={order.userId.email} />
+            <InfoRow label="ایمیل" value={order.userId?.email || "-"} />
           </InfoCard>
 
           {/* Address */}

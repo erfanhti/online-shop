@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import PageSkeleton from "@/components/skeletons/PageSkeletons";
 import { connection } from "next/server";
 import type { Metadata } from "next";
+import { Types } from "mongoose";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -146,14 +147,26 @@ async function FilterContent({ searchParams }: FilterPageProps) {
     if (sort === "sales_desc") sortQuery = { totalSold: -1 };
 
     // ─── کوئری‌های پایه برای شمارش فیلترها (بدون اعمال همون فیلتر خاص) ───
-    const baseWithoutCategory = { ...query };
-    delete baseWithoutCategory.category;
+    const countBaseQuery: {
+      isActive: boolean;
+      category?: { $in: Types.ObjectId[] };
+      price?: { $gte?: number; $lte?: number };
+    } = { isActive: true };
+    if (selectedCategoryIds.length > 0) {
+      // Aggregate does not cast string ids to ObjectIds like Product.find does.
+      countBaseQuery.category = {
+        $in: selectedCategoryIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+    if (isActive) countBaseQuery.isActive = isActive === "true";
+    if (minPrice || maxPrice) {
+      countBaseQuery.price = {};
+      if (minPrice) countBaseQuery.price.$gte = +minPrice;
+      if (maxPrice) countBaseQuery.price.$lte = +maxPrice;
+    }
 
-    const baseWithoutDiscount = { ...query };
-    delete baseWithoutDiscount.discount;
-
-    const baseWithoutStock = { ...query };
-    delete baseWithoutStock.stock;
+    const categoryCountQuery = { ...countBaseQuery };
+    delete categoryCountQuery.category;
 
     const [
       paginatedProducts,
@@ -175,13 +188,27 @@ async function FilterContent({ searchParams }: FilterPageProps) {
 
       // شمارش محصولات به ازای هر دسته‌بندی (بر اساس سایر فیلترهای فعال)
       Product.aggregate([
-        { $match: baseWithoutCategory },
+        {
+          $match: {
+            ...categoryCountQuery,
+            ...(hasDiscount === "true"
+              ? { discount: { $gt: 0 } }
+              : hasDiscount === "false"
+                ? { discount: 0 }
+                : {}),
+            ...(stock === "true"
+              ? { stock: { $gt: 0 } }
+              : stock === "false"
+                ? { stock: 0 }
+                : {}),
+          },
+        },
         { $group: { _id: "$category", count: { $sum: 1 } } },
       ]),
 
       // شمارش محصولات دارای/بدون تخفیف
       Product.aggregate([
-        { $match: baseWithoutDiscount },
+        { $match: countBaseQuery },
         {
           $group: {
             _id: { $cond: [{ $gt: ["$discount", 0] }, "true", "false"] },
@@ -192,7 +219,7 @@ async function FilterContent({ searchParams }: FilterPageProps) {
 
       // شمارش محصولات موجود/ناموجود
       Product.aggregate([
-        { $match: baseWithoutStock },
+        { $match: countBaseQuery },
         {
           $group: {
             _id: { $cond: [{ $gt: ["$stock", 0] }, "true", "false"] },
