@@ -98,7 +98,7 @@ export default function OrderTimeline({
                           : "bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-400"
                     }`}
                 >
-                  <Icon size={16} className="sm:h-[18px] sm:w-[18px]" />
+                  <Icon size={16} className="sm:h-4.5 sm:w-4.5" />
                 </div>
                 <div className="text-center">
                   <p
@@ -140,7 +140,7 @@ export default function OrderTimeline({
             <div className="mx-0.5 mt-4 h-1 w-2 shrink-0 rounded-full bg-red-400 sm:mx-1 sm:mt-0 sm:w-8" />
             <div className="flex min-w-0 shrink-0 flex-col items-center gap-2 sm:min-w-20">
               <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-red-500 bg-red-500 text-white shadow-lg shadow-red-100 dark:shadow-none sm:h-10 sm:w-10">
-                <X size={16} className="sm:h-[18px] sm:w-[18px]" />
+                <X size={16} className="sm:h-4.5 sm:w-4.5" />
               </div>
               <div className="text-center">
                 <p className="px-0.5 text-center text-[10px] font-bold leading-tight text-red-600 dark:text-red-400 sm:whitespace-nowrap sm:text-xs">
