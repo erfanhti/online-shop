@@ -94,13 +94,16 @@ export default function UserDashboardLayout({
           <SignOutButton />
         </div>
 
-        <button
-          className="md:hidden p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-xl transition-colors"
-          onClick={() => setIsOpenMenu(!isOpenMenu)}
-          aria-label="Toggle menu"
-        >
-          <Menu size={26} strokeWidth={1.5} />
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <NotificationBell />
+          <button
+            className="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-xl transition-colors"
+            onClick={() => setIsOpenMenu(!isOpenMenu)}
+            aria-label="Toggle menu"
+          >
+            <Menu size={26} strokeWidth={1.5} />
+          </button>
+        </div>
       </header>
 
       <div className="flex pt-20 h-screen overflow-hidden">

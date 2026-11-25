@@ -7,13 +7,38 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const campaigns = [
   {
-    src: "/images/banner_1.png",
-    alt: "پیشنهادهای منتخب و کالاهای دیجیتال با قیمت مناسب",
+    src: "https://res.cloudinary.com/dya1coleg/image/upload/v1795640641/1795634628317_ao0zv6.jpg",
+    alt: "بنر کمپین ویژه ۱",
     href: "/filter?hasDiscount=true&sort=discount_desc",
   },
   {
-    src: "/images/banner_2.png",
-    alt: "تخفیف محصولات دیجیتال و لوازم جانبی",
+    src: "https://res.cloudinary.com/dya1coleg/image/upload/v1795640641/1795634831751_gyywwi.jpg",
+    alt: "بنر کمپین ویژه ۲",
+    href: "/filter?hasDiscount=true&sort=discount_desc",
+  },
+  {
+    src: "https://res.cloudinary.com/dya1coleg/image/upload/v1795640639/1795634636103_dtvma2.jpg",
+    alt: "بنر کمپین ویژه ۳",
+    href: "/filter?hasDiscount=true&sort=discount_desc",
+  },
+  {
+    src: "https://res.cloudinary.com/dya1coleg/image/upload/v1795640638/1795634818779_zrjyt7.jpg",
+    alt: "بنر کمپین ویژه ۴",
+    href: "/filter?hasDiscount=true&sort=discount_desc",
+  },
+  {
+    src: "https://res.cloudinary.com/dya1coleg/image/upload/v1795640636/1795634594090_dvhknt.jpg",
+    alt: "بنر کمپین ویژه ۵",
+    href: "/filter?hasDiscount=true&sort=discount_desc",
+  },
+  {
+    src: "https://res.cloudinary.com/dya1coleg/image/upload/v1795640636/1795634865578_tawpyn.jpg",
+    alt: "بنر کمپین ویژه ۶",
+    href: "/filter?hasDiscount=true&sort=discount_desc",
+  },
+  {
+    src: "https://res.cloudinary.com/dya1coleg/image/upload/v1795640633/1795634620426_z2afmm.jpg",
+    alt: "بنر کمپین ویژه ۷",
     href: "/filter?hasDiscount=true&sort=discount_desc",
   },
 ];
@@ -33,8 +58,8 @@ export default function HomeCampaignBanners() {
   }, []);
 
   return (
-    <section aria-label="پیشنهادهای ویژه" className="hidden w-full md:block">
-      <div className="relative aspect-[1.45] w-full overflow-hidden sm:aspect-[1.6] lg:aspect-[1.8]">
+    <section aria-label="پیشنهادهای ویژه" className="w-full">
+      <div className="relative aspect-[1.8] w-full overflow-hidden rounded-lg sm:aspect-[1.6] lg:aspect-[1.8]">
         {campaigns.map((campaign, index) => (
           <Link
             key={campaign.src}

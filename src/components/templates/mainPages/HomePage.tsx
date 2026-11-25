@@ -27,20 +27,23 @@ function HomePage({
 }: HomePageProps) {
   return (
     <div>
-      <div className="container mx-auto p-4 flex flex-col gap-10 md:gap-14">
+      <div className="container mx-auto flex flex-col gap-10 p-4 md:gap-14">
         <ScrollReveal>
-          <section className="grid items-center gap-4 overflow-hidden rounded-3xl bg-linear-to-l from-sky-700 via-sky-600 to-sky-500 p-4 shadow-lg dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 sm:gap-6 sm:p-6 lg:grid-cols-[0.8fr_1.6fr] lg:gap-4 lg:p-7 xl:grid-cols-[0.75fr_1.75fr]">
-            <div className="flex flex-col items-start gap-3 text-right sm:gap-4 lg:pr-2">
+          <section className="flex flex-col gap-4 overflow-hidden rounded-3xl bg-linear-to-l from-sky-700 via-sky-600 to-sky-500 p-4 shadow-lg dark:from-sky-900 dark:via-sky-800 dark:to-sky-700 sm:gap-6 sm:p-6 lg:grid lg:grid-cols-[0.8fr_1.6fr] lg:items-center lg:gap-4 lg:p-7 xl:grid-cols-[0.75fr_1.75fr]">
+            <div className="order-2 flex flex-col items-start gap-3 text-right sm:gap-4 lg:order-1 lg:pr-2">
               <span className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">
                 فروشگاه اینترنتی نکست شاپ
               </span>
               <h1 className="text-2xl font-black leading-tight text-white sm:text-3xl xl:text-4xl">
                 خرید آسان، تحویل سریع
                 <br />
-                <span className="text-sky-100">بهترین محصولات با بهترین قیمت</span>
+                <span className="text-sky-100">
+                  بهترین محصولات با بهترین قیمت
+                </span>
               </h1>
               <p className="max-w-xl text-sm leading-7 text-sky-50/90 sm:text-base">
-                هزاران محصول متنوع با کیفیت تضمین‌شده و ارسال سریع، منتظر شماست. همین حالا خرید خود را شروع کنید.
+                هزاران محصول متنوع با کیفیت تضمین‌شده و ارسال سریع، منتظر شماست.
+                همین حالا خرید خود را شروع کنید.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
@@ -54,13 +57,10 @@ function HomePage({
                 </span>
               </div>
             </div>
-            <HomeCampaignBanners />
+            <div className="order-1 lg:order-2">
+              <HomeCampaignBanners />
+            </div>
           </section>
-        </ScrollReveal>
-
-        {/* آمار فروشگاه */}
-        <ScrollReveal>
-          <StatsCounterSection />
         </ScrollReveal>
 
         {/* دسته‌بندی‌های سریع */}
@@ -123,6 +123,11 @@ function HomePage({
             </section>
           </ScrollReveal>
         )}
+
+        {/* آمار فروشگاه */}
+        <ScrollReveal>
+          <StatsCounterSection />
+        </ScrollReveal>
 
         {/* به‌تازگی بازدید شده (کلاینت-ساید، از localStorage) */}
         <ScrollReveal>
