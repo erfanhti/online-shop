@@ -115,7 +115,11 @@ const Footer = () => {
               آخرین اخبار و به‌روزرسانی‌ها را دنبال کنید.
             </p>
             <div className="flex items-center gap-4">
-              <a href="#" aria-label="Github" className={socialMediaIconStyle}>
+              <a
+                href="https://github.com/erfanhti"
+                aria-label="Github"
+                className={socialMediaIconStyle}
+              >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
@@ -133,29 +137,7 @@ const Footer = () => {
               </a>
 
               <a
-                href="#"
-                aria-label="LinkedIn"
-                className={socialMediaIconStyle}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                  <rect width="4" height="12" x="2" y="9" />
-                  <circle cx="4" cy="4" r="2" />
-                </svg>
-              </a>
-
-              <a
-                href="#"
+                href="https://www.instagram.com/erfan.hatami?jplx=MW54ZjRuYmhseTBseQ=="
                 aria-label="Instagram"
                 className={socialMediaIconStyle}
               >
@@ -177,7 +159,7 @@ const Footer = () => {
               </a>
 
               <a
-                href="#"
+                href="https://t.me/erfan_hti"
                 aria-label="Telegram"
                 className={socialMediaIconStyle}
               >
@@ -210,7 +192,7 @@ const Footer = () => {
               size={12}
               className="text-rose-500 fill-rose-500 animate-pulse"
             />
-            <span>در محیط React</span>
+            <span>توسط عرفان حاتمی</span>
           </div>
         </div>
       </div>
