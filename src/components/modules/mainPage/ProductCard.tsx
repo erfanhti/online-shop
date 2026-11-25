@@ -56,7 +56,7 @@ function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* محتوای کارت */}
-        <div className="flex flex-col grow p-6">
+        <div className="flex flex-col grow p-4">
           {/* نام محصول */}
           <div className="mb-3 flex flex-col justify-center">
             <h2 className="font-bold text-gray-800 dark:text-gray-100 text-lg line-clamp-1">
@@ -97,7 +97,7 @@ function ProductCard({ product }: ProductCardProps) {
                   {/* قیمت نهایی (با یا بدون تخفیف) */}
                   <div className="flex w-full min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span
-                      className={`min-w-0 wrap-break-word font-black text-lg sm:text-xl ${hasDiscount ? "text-green-600" : "text-sky-600 dark:text-sky-400"}`}
+                      className={`min-w-0 wrap-break-word font-black text-xl ${hasDiscount ? "text-green-600" : "text-sky-600 dark:text-sky-400"}`}
                     >
                       {sp(product.finalPrice)}
                     </span>

@@ -18,6 +18,7 @@ import {
   Wallet,
   MessageSquare,
   UserStar,
+  Bell,
 } from "lucide-react";
 import NotificationBell from "@/components/modules/notifications/NotificationBell";
 
@@ -52,6 +53,7 @@ const navItems: NavItem[] = [
     label: "تیکت‌های پشتیبانی",
     icon: MessageSquare,
   },
+  { href: "/dashboard/notifications", label: "اعلان‌ها", icon: Bell },
 ];
 
 export default function UserDashboardLayout({
@@ -84,24 +86,6 @@ export default function UserDashboardLayout({
           >
             پنل کاربری
           </Link>
-          <nav className="flex gap-2 md:gap-6 text-md font-medium text-gray-500 dark:text-gray-300">
-            <Link
-              href="/"
-              className="hover:text-sky-600 transition-colors flex items-center gap-1"
-            >
-              <Store className="w-4 h-4" />
-              فروشگاه
-            </Link>
-            {user?.role === "ADMIN" && (
-              <Link
-                href="/panel"
-                className="hover:text-sky-600 transition-colors flex items-center gap-1"
-              >
-                <UserStar className="w-4 h-4" />
-                پنل ادمین
-              </Link>
-            )}
-          </nav>
         </div>
 
         <div className="hidden md:flex gap-4 items-center">
@@ -158,6 +142,32 @@ export default function UserDashboardLayout({
               </Link>
             ))}
           </nav>
+
+          <div className="mt-4 border-t border-gray-200 pt-4 dark:border-gray-700">
+            <p className="mb-2 px-3 text-xs font-bold text-gray-400 dark:text-gray-500">
+              دسترسی سریع
+            </p>
+            <nav className="flex flex-col gap-1.5 font-medium text-sm">
+              <Link
+                href="/"
+                onClick={closeMenu}
+                className="flex items-center gap-3 rounded-xl p-3 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+              >
+                <Store className="h-5 w-5" />
+                فروشگاه
+              </Link>
+              {user?.role === "ADMIN" && (
+                <Link
+                  href="/panel"
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 rounded-xl p-3 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+                >
+                  <UserStar className="h-5 w-5" />
+                  پنل ادمین
+                </Link>
+              )}
+            </nav>
+          </div>
 
           {/* Footer */}
           <div className="mt-auto">

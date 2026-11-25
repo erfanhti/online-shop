@@ -7,12 +7,11 @@ import {
   Menu,
   Heart,
   X,
-  TrendingUp,
-  Percent,
   Info,
   Phone,
   HelpCircle,
   BriefcaseBusiness,
+  PackageSearch,
 } from "lucide-react";
 import HeaderSearch from "../modules/mainPage/HeaderSearch";
 import UserPanelButton from "../elements/UserPanelButton";
@@ -187,12 +186,12 @@ export default function HeaderClient({ session }: HeaderClientProps) {
               </Link>
 
               <Link
-                href="#"
+                href="/tracking"
                 onClick={closeMenu}
                 className="flex items-center gap-3 p-3 text-gray-600 dark:text-gray-300 hover:bg-sky-50 hover:text-sky-600 dark:hover:bg-gray-800 dark:hover:text-white rounded-xl transition-all font-medium text-sm"
               >
-                <TrendingUp size={20} strokeWidth={1.5} />
-                پرفروش‌ترین‌ها
+                <PackageSearch size={20} strokeWidth={1.5} />
+                پیگیری سفارش
               </Link>
               <Link
                 href="/about"

@@ -20,6 +20,7 @@ import {
   MessageSquare,
   Store,
   UserIcon,
+  Bell,
 } from "lucide-react";
 import NotificationBell from "@/components/modules/notifications/NotificationBell";
 
@@ -48,6 +49,7 @@ const navItems: NavItem[] = [
     icon: Truck,
   },
   { href: "/panel/tickets", label: "مدیریت تیکت‌ها", icon: MessageSquare },
+  { href: "/panel/notifications", label: "اعلان‌ها", icon: Bell },
 ];
 
 function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
@@ -77,22 +79,6 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
           >
             پنل مدیریت
           </Link>
-          <nav className="flex gap-2 md:gap-6 text-md font-medium text-gray-500 dark:text-gray-300">
-            <Link
-              href="/"
-              className="hover:text-sky-600 transition-colors flex items-center gap-1"
-            >
-              <Store className="w-4 h-4" />
-              خانه
-            </Link>
-            <Link
-              href="/dashboard"
-              className="hover:text-sky-600 transition-colors flex items-center gap-1"
-            >
-              <UserIcon className="w-4 h-4" />
-              پنل کاربری
-            </Link>
-          </nav>
         </div>
 
         <div className="hidden md:flex gap-4 items-center">
@@ -152,6 +138,30 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
               </Link>
             ))}
           </nav>
+
+          <div className="mt-4 border-t border-gray-200 pt-4 dark:border-gray-700">
+            <p className="mb-2 px-3 text-xs font-bold text-gray-400 dark:text-gray-500">
+              دسترسی سریع
+            </p>
+            <nav className="flex flex-col gap-1.5 font-medium text-sm">
+              <Link
+                href="/"
+                onClick={closeMenu}
+                className="flex items-center gap-3 rounded-xl p-3 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+              >
+                <Store className="h-5 w-5" />
+                فروشگاه
+              </Link>
+              <Link
+                href="/dashboard"
+                onClick={closeMenu}
+                className="flex items-center gap-3 rounded-xl p-3 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+              >
+                <UserIcon className="h-5 w-5" />
+                پنل کاربری
+              </Link>
+            </nav>
+          </div>
 
           {/* Footer Section */}
           <div className="mt-auto">
