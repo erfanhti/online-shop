@@ -35,9 +35,21 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
+
+# Publish only portfolio screenshots that do not contain account details.
+/public/screenshots/*
+!/public/screenshots/mobile/
+!/public/screenshots/tablet/
+/public/screenshots/mobile/*
+!/public/screenshots/mobile/mobile-iPhone_17_Pro_Max.png
+!/public/screenshots/mobile/mobile-iPhone_17_Pro_Max (1).png
+!/public/screenshots/mobile/mobile-iPhone_17_Pro_Max (2).png
+/public/screenshots/tablet/*
+!/public/screenshots/tablet/mobile-iPad_Air.png
 
 # typescript
 *.tsbuildinfo
