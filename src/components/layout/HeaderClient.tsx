@@ -77,7 +77,7 @@ export default function HeaderClient({ session }: HeaderClientProps) {
                 aria-expanded={isMobileSearchOpen}
                 aria-controls="mobile-product-search"
               >
-                <Search size={22} strokeWidth={1.5} />
+                <Search strokeWidth={1.5} className="transition-colors" />
               </button>
               <ThemeHandler />
               <UserPanelButton session={session} />
