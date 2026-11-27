@@ -12,6 +12,7 @@ import {
   HelpCircle,
   BriefcaseBusiness,
   PackageSearch,
+  Search,
 } from "lucide-react";
 import HeaderSearch from "../modules/mainPage/HeaderSearch";
 import UserPanelButton from "../elements/UserPanelButton";
@@ -26,6 +27,7 @@ interface HeaderClientProps {
 
 export default function HeaderClient({ session }: HeaderClientProps) {
   const [isOpenMenu, setIsOpenMenu] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
 
   const closeMenu = () => setIsOpenMenu(false);
 
@@ -67,6 +69,16 @@ export default function HeaderClient({ session }: HeaderClientProps) {
 
             {/* بخش چپ: دکمه‌های کاربری، تم و سبد خرید */}
             <div className="flex items-center gap-2 md:gap-4">
+              <button
+                type="button"
+                onClick={() => setIsMobileSearchOpen((isOpen) => !isOpen)}
+                className="md:hidden p-2.5 flex items-center justify-center rounded-2xl cursor-pointer transition transform active:scale-95 text-sky-600 dark:text-sky-400 hover:text-white hover:bg-sky-600 shadow-md bg-sky-50 dark:bg-sky-950/60"
+                aria-label={isMobileSearchOpen ? "بستن جستجو" : "جستجوی محصولات"}
+                aria-expanded={isMobileSearchOpen}
+                aria-controls="mobile-product-search"
+              >
+                <Search size={22} strokeWidth={1.5} />
+              </button>
               <ThemeHandler />
               <UserPanelButton session={session} />
               <CartIcon />
@@ -74,8 +86,14 @@ export default function HeaderClient({ session }: HeaderClientProps) {
           </div>
 
           {/* نوار جستجو (موبایل - قرارگیری در ردیف پایین‌تر) */}
-          <div className="mt-3 md:hidden">
-            <HeaderSearch />
+          <div
+            id="mobile-product-search"
+            aria-hidden={!isMobileSearchOpen}
+            className={`grid overflow-visible transition-[grid-template-rows,opacity,margin] duration-300 ease-in-out md:hidden ${isMobileSearchOpen ? "mt-3 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0"}`}
+          >
+            <div className="min-h-0 overflow-visible">
+              <HeaderSearch />
+            </div>
           </div>
         </div>
 
