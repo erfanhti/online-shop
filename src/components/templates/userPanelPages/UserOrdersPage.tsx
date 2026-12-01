@@ -17,6 +17,8 @@ import {
   Package,
   MapPin,
   Calendar,
+  Copy,
+  PackageCheck,
 } from "lucide-react";
 import type { IOrder } from "@/models/Order";
 
@@ -100,17 +102,23 @@ export default function UserOrdersPage({
   const toggleExpand = (id) =>
     setExpandedId((prev) => (prev === id ? null : id));
 
+  const handleCopyOrderNumber = async (orderNumber: string) => {
+    try {
+      await navigator.clipboard.writeText(orderNumber);
+      toast.success("شماره سفارش کپی شد");
+    } catch {
+      toast.error("کپی شماره سفارش انجام نشد");
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* هدر */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
-        <div className="flex items-center justify-between">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-6 max-md:p-4">
+        <div className="flex items-start justify-between">
           <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center gap-3 mb-4">
             <span className="w-1.5 h-7 bg-sky-500 rounded-full"></span>
             سفارشات من
-            <span className="text-sm font-normal text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-xl">
-              {e2p(filteredOrders.length)} سفارش در این دسته
-            </span>
           </h2>
           <span className="text-sm font-normal text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-xl">
             کل سفارشات : {e2p(totalOrders)}
@@ -154,32 +162,57 @@ export default function UserOrdersPage({
               className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 overflow-hidden"
             >
               {/* هدر سفارش */}
-              <button
+              <div
+                role="button"
+                tabIndex={0}
+                aria-expanded={expandedId === order._id}
+                aria-label={`${expandedId === order._id ? "بستن" : "نمایش"} جزئیات سفارش ${order.orderNumber}`}
                 onClick={() => toggleExpand(order._id)}
-                className="w-full flex items-center justify-between p-5 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition cursor-pointer"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    toggleExpand(order._id);
+                  }
+                }}
+                className="w-full flex items-center justify-between gap-2 p-2 sm:p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition cursor-pointer"
               >
-                <div className="flex items-center gap-4 text-right">
-                  <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-900/30 flex items-center justify-center">
-                    <ShoppingBag className="w-5 h-5 text-sky-600" />
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 text-right">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-sky-50 dark:bg-sky-900/30 flex items-center justify-center">
+                    <PackageCheck className="w-5 h-5 text-sky-600" />
                   </div>
-                  <div>
-                    <p className="font-mono text-xs text-gray-400 mb-1">
-                      {order.orderNumber}
-                    </p>
+                  <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-1 sm:gap-2 mb-1">
+                      <p className="min-w-0 break-all font-mono text-[11px] sm:text-xs text-gray-400">
+                        {order.orderNumber}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void handleCopyOrderNumber(order.orderNumber);
+                        }}
+                        onKeyDown={(event) => event.stopPropagation()}
+                        aria-label="کپی شماره سفارش"
+                        title="کپی شماره سفارش"
+                        className="p-1 rounded-md text-gray-400 hover:text-sky-600 hover:bg-sky-50 dark:hover:bg-gray-700 transition cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                     <p className="font-bold text-gray-800 dark:text-gray-200">
                       {sp(order.totalPrice)} تومان
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="shrink-0 flex items-center gap-1 sm:gap-3">
                   <span
                     className={`text-xs px-3 py-1.5 rounded-full font-medium hidden sm:inline ${STATUS_MAP[order.status]?.color}`}
                   >
                     {STATUS_MAP[order.status]?.label}
                   </span>
-                  <div className="text-left">
-                    <p className="text-xs text-gray-400">
+                  <div className="text-left whitespace-nowrap">
+                    <p className="text-[10px] sm:text-xs text-gray-400">
                       {order.createdAt &&
                         e2p(
                           new Date(order.createdAt).toLocaleDateString("fa-IR"),
@@ -195,7 +228,7 @@ export default function UserOrdersPage({
                     <ChevronDown className="w-5 h-5 text-gray-400" />
                   )}
                 </div>
-              </button>
+              </div>
 
               {/* وضعیت موبایل */}
               <div className="px-5 py-3 flex justify-end">
