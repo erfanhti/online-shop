@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef } from "react";
 import Link from "next/link";
-import { FileSearchCorner } from "lucide-react";
+import { FileSearchCorner, Search } from "lucide-react";
 
 import { e2p, sp, p2e } from "@/utils/replaceNumbers";
 import Pagination from "@/components/modules/Pagination";
@@ -178,7 +178,7 @@ export default function OrdersPage({
   // ─────────────────────────────────────────
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-800 dark:bg-gray-800">
+    <div className="rounded-2xl border border-gray-100 bg-white p-6 max-md:p-4 shadow-md dark:border-gray-800 dark:bg-gray-800">
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-3 text-xl font-bold text-gray-800 dark:text-gray-300">
@@ -224,22 +224,22 @@ export default function OrdersPage({
       </div>
 
       {/* Search */}
-      <div className="mb-6 flex gap-3">
+      <div className="mb-6 flex gap-3 justify-between">
         <input
           ref={searchRef}
           type="text"
           defaultValue={currentSearch}
           placeholder="جستجو با شماره سفارش، نام یا شماره تلفن..."
           onKeyDown={handleSearchKeyDown}
-          className="flex-1"
+          className="max-md:text-sm w-full"
         />
 
         <button
           type="button"
           onClick={handleSearch}
-          className="cursor-pointer rounded-xl bg-sky-700 px-5 py-2 text-sm text-white transition-all hover:bg-sky-600"
+          className="cursor-pointer rounded-xl bg-sky-700 p-3 text-sm text-white transition-all hover:bg-sky-600"
         >
-          جستجو
+          <Search />
         </button>
 
         {currentSearch && (
