@@ -245,7 +245,7 @@ export default function UserOrdersPage({
 
               {/* جزئیات بازشونده */}
               {expandedId === order._id && (
-                <div className="border-t border-gray-100 dark:border-gray-700 p-5 space-y-5 bg-gray-50/50 dark:bg-gray-700/30">
+                <div className="border-t border-gray-100 dark:border-gray-700 p-3 space-y-5 bg-gray-50/50 dark:bg-gray-700/30">
                   {/* محصولات */}
                   <div>
                     <h4 className="text-sm font-bold text-gray-600 dark:text-gray-400 mb-3 flex items-center gap-2">

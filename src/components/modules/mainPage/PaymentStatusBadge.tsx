@@ -4,31 +4,32 @@ const PAYMENT_STATUS_MAP = {
   pending: {
     label: "در انتظار پرداخت",
     color:
-      "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400",
+      "bg-yellow-100 text-center text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400",
   },
   verifying: {
     label: "در حال بررسی پرداخت",
     color:
-      "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
+      "bg-blue-100 text-center text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
   },
   paid: {
     label: "پرداخت موفق",
     color:
-      "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400",
+      "bg-green-100 text-center text-green-700 dark:bg-green-900/40 dark:text-green-400",
   },
   failed: {
     label: "پرداخت ناموفق",
-    color: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400",
+    color:
+      "bg-red-100 text-center text-red-700 dark:bg-red-900/40 dark:text-red-400",
   },
   refunded: {
     label: "وجه بازگردانده شد",
     color:
-      "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400",
+      "bg-purple-100 text-center text-purple-700 dark:bg-purple-900/40 dark:text-purple-400",
   },
   needs_review: {
     label: "نیازمند بررسی",
     color:
-      "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-400",
+      "bg-orange-100 text-center text-orange-700 dark:bg-orange-900/40 dark:text-orange-400",
   },
 };
 
@@ -45,7 +46,8 @@ export default function PaymentStatusBadge({
   paymentMethod,
   compact = false,
 }: PaymentStatusBadgeProps) {
-  const paymentStatus = PAYMENT_STATUS_MAP[status] ?? PAYMENT_STATUS_MAP.pending;
+  const paymentStatus =
+    PAYMENT_STATUS_MAP[status] ?? PAYMENT_STATUS_MAP.pending;
 
   return (
     <div
@@ -60,7 +62,9 @@ export default function PaymentStatusBadge({
           </span>
         )}
       </div>
-      <span className={`text-xs px-3 py-1.5 rounded-full font-medium ${paymentStatus.color}`}>
+      <span
+        className={`text-xs px-3 py-1.5 rounded-full font-medium ${paymentStatus.color}`}
+      >
         {paymentStatus.label}
       </span>
     </div>
