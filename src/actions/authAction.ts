@@ -49,7 +49,13 @@ async function signupHandlerInternal(
       return { success: false, message: res.error as string };
     }
   } catch (error: unknown) {
-    return { success: false, message: (error as { data?: { error?: string } } | null)?.data?.error ?? "خطایی رخ داد" };
+    console.error("Signup error:", error);
+    return {
+      success: false,
+      message:
+        (error as { data?: { error?: string } } | null)?.data?.error ??
+        "خطایی رخ داد",
+    };
   }
 }
 

@@ -79,7 +79,7 @@ function SigninPage({ callbackUrl }: SigninPageProps) {
   }
 
   return (
-    <div className="flex flex-col items-center p-14 gap-5 max-w-lg w-full shadow-xl rounded-4xl bg-white dark:bg-gray-800">
+    <div className="flex flex-col items-center p-8 gap-5 max-w-lg w-full shadow-xl rounded-4xl bg-white dark:bg-gray-800">
       <h2 className="text-4xl font-bold text-sky-600">فرم ورود </h2>
       <form
         action={formAction}
