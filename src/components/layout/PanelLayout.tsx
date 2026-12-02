@@ -69,7 +69,7 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
   const closeMenu = () => setIsOpenMenu(false);
 
   return (
-    <div className="relative min-h-screen bg-gray-50 dark:bg-gray-700 flex flex-col">
+    <div className="relative min-h-screen flex flex-col">
       {/* Header */}
       <header className="fixed top-0 z-50 w-full h-20 bg-white/40 dark:bg-gray-900 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
         <div className="flex items-center gap-4 md:gap-8">
@@ -182,7 +182,7 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-700 p-4 md:p-6">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6">
           <div className="max-w-full mx-auto">{children}</div>
         </main>
       </div>

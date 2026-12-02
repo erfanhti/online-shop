@@ -54,7 +54,7 @@ function AddProductPage({ categoryList }: AddProductPageProps) {
   }, [state, router]);
 
   return (
-    <div className="max-w-5xl mx-auto bg-gray-50 dark:bg-gray-700 min-h-screen">
+    <div className="max-w-5xl mx-auto min-h-screen">
       <div className="bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden">
         {/* Header */}
         <div className="bg-gray-50/50 dark:bg-gray-800 p-6 border-b border-gray-100 dark:border-gray-700">

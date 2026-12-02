@@ -17,7 +17,7 @@ export default function PublicInfoPage({
   children,
 }: PublicInfoPageProps) {
   return (
-    <section className="min-h-[calc(100vh-180px)] bg-gray-50 px-4 py-10 dark:bg-gray-700 sm:py-16">
+    <section className="min-h-[calc(100vh-180px)] px-4 py-10 sm:py-16">
       <div className="mx-auto max-w-5xl">
         <div className="mb-10 text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">

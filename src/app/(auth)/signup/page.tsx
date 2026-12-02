@@ -17,7 +17,7 @@ async function Signup() {
   if (session) redirect("/");
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
+    <div className="min-h-screen">
       <SignupPage />
     </div>
   );

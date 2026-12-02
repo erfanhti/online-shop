@@ -61,7 +61,7 @@ export default function ShippingMethodsPage({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 bg-gray-50 dark:bg-gray-700">
+    <div className="flex flex-col lg:flex-row gap-8">
       {/* فرم ایجاد */}
       <div className="w-full lg:w-1/3">
         <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-lg">

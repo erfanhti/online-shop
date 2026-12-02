@@ -28,7 +28,7 @@ export default async function RootLayout({
 }>) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
-      <body className={`${vazir.className} antialiased dark:bg-gray-700!`}>
+      <body className={`${vazir.className} antialiased`}>
         <Providers>
           <Toaster />
           <ThemeProvider>{children}</ThemeProvider>

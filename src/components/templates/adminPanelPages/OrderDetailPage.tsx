@@ -90,7 +90,7 @@ export default function OrderDetailPage({ order }: OrderDetailPageProps) {
     ["pending", "confirmed", "processing"].includes(order.status);
 
   return (
-    <div className="flex min-h-screen flex-col gap-6 bg-gray-50 dark:bg-gray-700">
+    <div className="flex min-h-screen flex-col gap-6">
       {/* Cancel Modal */}
       {showCancelModal && (
         <CancelOrderModal

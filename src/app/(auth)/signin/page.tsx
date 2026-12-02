@@ -25,7 +25,7 @@ async function Signin({ searchParams }: SigninPageProps) {
   const { callbackUrl } = await searchParams;
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
+    <div className="min-h-screen">
       <SigninPage callbackUrl={callbackUrl} />
     </div>
   );

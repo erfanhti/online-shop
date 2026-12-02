@@ -44,7 +44,7 @@ export default function CategoryPage({
   };
 
   return (
-    <div className="flex flex-col gap-8 bg-gray-50 dark:bg-gray-700 lg:flex-row">
+    <div className="flex flex-col gap-8 lg:flex-row">
       {/* Create Category */}
       <section className="w-full lg:w-1/3">
         <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6 shadow-lg dark:border-gray-800 dark:bg-gray-800">

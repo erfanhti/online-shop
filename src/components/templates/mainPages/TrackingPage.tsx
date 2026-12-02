@@ -24,7 +24,7 @@ export default function TrackingPage() {
   >(trackOrder, initialState);
 
   return (
-    <div className="min-h-[calc(100vh-180px)] bg-gray-50 px-4 py-10 dark:bg-gray-700 sm:py-16">
+    <div className="min-h-[calc(100vh-180px)] px-4 py-10 sm:py-16">
       <div className="mx-auto max-w-4xl space-y-6">
         {/* عنوان صفحه */}
         <div className="text-center">

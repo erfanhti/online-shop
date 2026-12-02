@@ -15,12 +15,23 @@ html.dark {
 }
 
 body {
-  background: var(--foreground);
+  background-color: #f5f8fc;
+  background-image:
+    radial-gradient(circle at top right, rgb(186 230 253 / 50%), transparent 24rem),
+    radial-gradient(circle at bottom left, rgb(224 231 255 / 70%), transparent 30rem);
+  background-attachment: fixed;
   color: var(--background);
   min-height: 100vh;
   max-width: 100%;
   margin: auto;
   overflow-x: hidden;
+}
+
+html.dark body {
+  background-color: #101923;
+  background-image:
+    radial-gradient(circle at top right, rgb(12 74 110 / 20%), transparent 24rem),
+    radial-gradient(circle at bottom left, rgb(30 27 75 / 30%), transparent 30rem);
 }
 
 input,
