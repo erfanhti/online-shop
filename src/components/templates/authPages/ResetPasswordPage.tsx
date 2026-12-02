@@ -127,7 +127,7 @@ function ResetPasswordPage({ token, isValidToken }: ResetPasswordPageProps) {
                       id="password"
                       autoComplete="new-password"
                       placeholder="حداقل ۸ کاراکتر"
-                      className="w-full rounded-2xl border border-gray-200 bg-gray-50 py-3.5 pr-11 pl-4 text-sm transition placeholder:text-gray-400 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:bg-white/10"
+                      className="w-full rounded-2xl border border-gray-200 bg-gray-50 py-3.5 pr-11! pl-4 text-sm transition placeholder:text-gray-400 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:bg-white/10"
                     />
                   </div>
                   <div className="mt-1.5 min-h-4">
@@ -159,7 +159,7 @@ function ResetPasswordPage({ token, isValidToken }: ResetPasswordPageProps) {
                       id="confirmPassword"
                       autoComplete="new-password"
                       placeholder="رمز عبور را دوباره وارد کنید"
-                      className="w-full rounded-2xl border border-gray-200 bg-gray-50 py-3.5 pr-11 pl-4 text-sm transition placeholder:text-gray-400 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:bg-white/10"
+                      className="w-full rounded-2xl border border-gray-200 bg-gray-50 py-3.5 pr-11! pl-4 text-sm transition placeholder:text-gray-400 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-500/10 dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:bg-white/10"
                     />
                   </div>
                   <div className="mt-1.5 min-h-4">
@@ -172,7 +172,7 @@ function ResetPasswordPage({ token, isValidToken }: ResetPasswordPageProps) {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="mt-1 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-600/20 transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-1 inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-600/20 transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-500/30 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                 >
                   {isPending ? (
                     <>
