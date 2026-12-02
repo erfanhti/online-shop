@@ -50,10 +50,21 @@ async function signupHandlerInternal(
     }
   } catch (error: unknown) {
     console.error("Signup error:", error);
+    if (error instanceof Error) {
+      console.error("Signup error details:", {
+        message: error.message,
+        cause: error.cause,
+        code: "code" in error ? error.code : undefined,
+        status:
+          "response" in error && error.response
+            ? (error.response as { status?: number }).status
+            : undefined,
+      });
+    }
     return {
       success: false,
       message:
-        (error as { data?: { error?: string } } | null)?.data?.error ??
+        (error as { response?: { data?: { error?: string } } } | null)?.response?.data?.error ??
         "خطایی رخ داد",
     };
   }
