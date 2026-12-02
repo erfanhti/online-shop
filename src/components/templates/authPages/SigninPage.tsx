@@ -107,9 +107,6 @@ function SigninPage({ callbackUrl }: SigninPageProps) {
           </Link>
 
           <div className="mb-8">
-            <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">
-              <Sparkles size={14} /> خوش آمدید
-            </span>
             <h1 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white sm:text-4xl">
               ورود به حساب کاربری
             </h1>
@@ -211,9 +208,6 @@ function SigninPage({ callbackUrl }: SigninPageProps) {
             >
               ثبت‌نام کنید
             </Link>
-          </p>
-          <p className="mt-8 flex items-center justify-center gap-2 text-xs text-gray-400">
-            <ShieldCheck size={15} /> اطلاعات شما به‌صورت امن نگهداری می‌شود
           </p>
         </div>
 
