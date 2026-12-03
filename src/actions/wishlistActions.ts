@@ -43,6 +43,7 @@ export async function toggleWishlist(
 
       revalidatePath(`/product/${productId}`);
       revalidatePath("/dashboard/favorites");
+      revalidatePath("/dashboard");
 
       return {
         success: true,
@@ -64,6 +65,7 @@ export async function toggleWishlist(
 
       revalidatePath(`/product/${productId}`);
       revalidatePath("/dashboard/favorites");
+      revalidatePath("/dashboard");
 
       return {
         success: true,
@@ -77,6 +79,7 @@ export async function toggleWishlist(
 
     revalidatePath(`/product/${productId}`);
     revalidatePath("/dashboard/favorites");
+    revalidatePath("/dashboard");
 
     return {
       success: true,

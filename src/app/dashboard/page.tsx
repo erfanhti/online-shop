@@ -3,6 +3,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import connectDB from "@/utils/connectDB";
 import Order from "@/models/Order";
 import Wishlist from "@/models/Wishlist";
+import Product from "@/models/Product";
 import User_Shop from "@/models/User";
 import ErrorPage from "@/components/templates/ErrorPage";
 import UserDashboardPage from "@/components/templates/userPanelPages/UserDashboardPage";
@@ -45,7 +46,9 @@ async function DashboardContent() {
       throw new Error("کاربر یافت نشد");
     }
 
-    const favoritesCount = wishlist?.products?.length || 0;
+    const favoritesCount = wishlist?.products?.length
+      ? await Product.countDocuments({ _id: { $in: wishlist.products } })
+      : 0;
 
     return (
       <UserDashboardPage
