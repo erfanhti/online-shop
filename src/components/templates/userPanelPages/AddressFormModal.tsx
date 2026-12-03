@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { X, Save } from "lucide-react";
 import {
   addAddress,
@@ -9,6 +9,7 @@ import {
 } from "@/actions/profileActions";
 import { useActionToast } from "@/hooks/useActionToast";
 import type { IAddress } from "@/models/User";
+import { IRAN_PROVINCES } from "@/data/iranLocations";
 
 interface AddressFormModalProps {
   mode: "add" | "edit";
@@ -38,6 +39,10 @@ export default function AddressFormModal({
   onClose,
 }: AddressFormModalProps) {
   const action = mode === "edit" ? updateAddress : addAddress;
+  const [province, setProvince] = useState(address?.province ?? "");
+  const [city, setCity] = useState(address?.city ?? "");
+  const cities =
+    IRAN_PROVINCES.find((item) => item.name === province)?.cities ?? [];
 
   const [state, formAction, isPending] = useActionState<
     AddressActionState,
@@ -80,19 +85,26 @@ export default function AddressFormModal({
           />
 
           <div className="grid grid-cols-2 gap-3">
-            <FormField
+            <SelectField
               label="استان"
               name="province"
-              defaultValue={address?.province}
+              value={province}
+              options={IRAN_PROVINCES.map(({ name }) => name)}
               error={state?.errors?.province?.[0]}
               disabled={isPending}
+              onChange={(value) => {
+                setProvince(value);
+                setCity("");
+              }}
             />
-            <FormField
-              label="شهر"
+            <SelectField
+              label="شهرستان"
               name="city"
-              defaultValue={address?.city}
+              value={city}
+              options={cities}
               error={state?.errors?.city?.[0]}
-              disabled={isPending}
+              disabled={isPending || !province}
+              onChange={setCity}
             />
           </div>
 
@@ -142,6 +154,59 @@ export default function AddressFormModal({
           </div>
         </form>
       </div>
+    </div>
+  );
+}
+
+interface SelectFieldProps {
+  label: string;
+  name: string;
+  value: string;
+  options: readonly string[];
+  error?: string;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}
+
+function SelectField({
+  label,
+  name,
+  value,
+  options,
+  error,
+  disabled,
+  onChange,
+}: SelectFieldProps) {
+  const className = `disabled:opacity-60 w-full rounded-lg border px-3 py-2.5 bg-white dark:bg-gray-800 dark:text-gray-200 ${
+    error
+      ? "border-red-400 focus:ring-red-400"
+      : "border-gray-200 dark:border-gray-600 focus:ring-sky-500 focus:border-sky-500"
+  }`;
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label
+        htmlFor={name}
+        className={`text-sm font-medium ${error ? "text-red-500" : "text-gray-600 dark:text-gray-400"}`}
+      >
+        {error || label}
+      </label>
+      <select
+        id={name}
+        name={name}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        className={className}
+        required
+      >
+        <option value="">{`انتخاب ${label}`}</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

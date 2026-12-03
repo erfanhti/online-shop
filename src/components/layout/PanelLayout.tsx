@@ -21,6 +21,7 @@ import {
   Store,
   UserIcon,
   Bell,
+  UserStar,
 } from "lucide-react";
 import NotificationBell from "@/components/modules/notifications/NotificationBell";
 
@@ -72,12 +73,17 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
     <div className="relative min-h-screen flex flex-col">
       {/* Header */}
       <header className="fixed top-0 z-50 w-full h-20 bg-white/40 dark:bg-gray-900 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
-        <div className="flex items-center gap-4 md:gap-8">
+        <div>
           <Link
             href="/panel"
-            className="text-sky-700 dark:text-sky-500 font-bold text-2xl md:text-3xl tracking-tight"
+            className="flex items-center gap-2 text-sky-700 dark:text-sky-500 font-bold text-2xl md:text-3xl tracking-tight"
           >
-            پنل مدیریت
+            پنل ادمین
+            <UserStar
+              className="text-sky-700 dark:text-sky-500"
+              size={28}
+              strokeWidth={3}
+            />
           </Link>
         </div>
 
