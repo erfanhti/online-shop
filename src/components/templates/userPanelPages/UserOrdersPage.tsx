@@ -9,6 +9,7 @@ import CancelOrderModal from "@/components/modules/modals/CancelOrderModal";
 import { mapValueToLabel } from "@/utils/mapValueToLabel";
 import { retryOrderPayment } from "@/actions/orderActions";
 import Pagination from "@/components/modules/Pagination";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import PaymentStatusBadge from "@/components/modules/mainPage/PaymentStatusBadge";
 import {
   ShoppingBag,
@@ -35,6 +36,7 @@ interface UserOrdersPageProps {
   currentPage: number;
   totalPages: number;
   totalOrders: number;
+  activeFilter: "" | OrderStatus;
 }
 
 const STATUS_MAP: Record<
@@ -87,17 +89,30 @@ const FILTER_OPTIONS: {
 
 export default function UserOrdersPage({
   orders,
-  currentPage = 1,
-  totalPages = 1,
-  totalOrders = 0,
+  currentPage,
+  totalPages,
+  totalOrders,
+  activeFilter,
 }: UserOrdersPageProps) {
-  const [filter, setFilter] = useState<"" | OrderStatus>("");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [filter, setFilter] = useState<"" | OrderStatus>(activeFilter);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
 
-  const filteredOrders = filter
-    ? orders.filter((o) => o.status === filter)
-    : orders;
+  useEffect(() => {
+    setFilter(activeFilter);
+  }, [activeFilter]);
+
+  const changeFilter = (value: "" | OrderStatus) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("page");
+    if (value) params.set("status", value);
+    else params.delete("status");
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
   const toggleExpand = (id) =>
     setExpandedId((prev) => (prev === id ? null : id));
@@ -129,7 +144,7 @@ export default function UserOrdersPage({
           {FILTER_OPTIONS.map((opt) => (
             <button
               key={opt.value}
-              onClick={() => setFilter(opt.value)}
+              onClick={() => changeFilter(opt.value)}
               className={`px-4 py-2 rounded-xl text-sm font-medium transition border cursor-pointer ${
                 filter === opt.value
                   ? "bg-sky-700 text-white border-sky-700"
@@ -143,7 +158,7 @@ export default function UserOrdersPage({
       </div>
 
       {/* لیست سفارشات */}
-      {filteredOrders.length === 0 ? (
+      {orders.length === 0 ? (
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 p-16 text-center">
           <Package className="w-12 h-12 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
           <p className="text-gray-400 mb-4">سفارشی در این دسته‌بندی یافت نشد</p>
@@ -156,7 +171,7 @@ export default function UserOrdersPage({
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredOrders.map((order) => (
+          {orders.map((order) => (
             <div
               key={order._id}
               className="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 overflow-hidden"
@@ -416,7 +431,10 @@ export default function UserOrdersPage({
         </div>
       )}
       {totalPages > 1 && (
-        <Pagination currentPage={currentPage} totalPages={totalPages} />
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+        />
       )}
     </div>
   );

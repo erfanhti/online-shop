@@ -17,6 +17,13 @@ interface EditShippingMethodModalProps {
   methods: IShippingMethod[];
 }
 
+const SHIPPING_TIME_OPTIONS = [
+  "۱ تا ۲ روز کاری",
+  "۲ تا ۳ روز کاری",
+  "۳ تا ۴ روز کاری",
+  "۴ تا ۵ روز کاری",
+] as const;
+
 const initialState: ShippingMethodActionState = { success: false, message: "", actionId: null };
 
 function EditShippingMethodModal({ methods }: EditShippingMethodModalProps) {
@@ -130,13 +137,21 @@ function EditShippingMethodModal({ methods }: EditShippingMethodModalProps) {
               زمان ارسال
             </label>
 
-            <input
-              type="text"
+            <select
               name="time"
-              defaultValue={method?.time}
-              placeholder="مثلا ۲ تا ۳ روز کاری"
+              defaultValue={method?.time ?? ""}
               className="w-full"
-            />
+              required
+            >
+              <option value="" disabled>
+                انتخاب زمان ارسال
+              </option>
+              {SHIPPING_TIME_OPTIONS.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
+            </select>
 
             <InputError error={state?.errors?.time} />
 

@@ -20,6 +20,13 @@ interface ShippingMethodsPageProps {
   shippingMethods: IShippingMethod[];
 }
 
+const SHIPPING_TIME_OPTIONS = [
+  "۱ تا ۲ روز کاری",
+  "۲ تا ۳ روز کاری",
+  "۳ تا ۴ روز کاری",
+  "۴ تا ۵ روز کاری",
+] as const;
+
 const initialState: ShippingMethodActionState = {
   message: "",
   success: false,
@@ -73,7 +80,7 @@ export default function ShippingMethodsPage({
           <form action={formAction} className="flex flex-col gap-4">
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                کلید منحصربفرد (به زبان انگلسی بدون فاصله)
+                کلید منحصربفرد (به زبان انگلیسی بدون فاصله)
               </label>
 
               <input
@@ -122,12 +129,16 @@ export default function ShippingMethodsPage({
                 زمان ارسال
               </label>
 
-              <input
-                type="text"
-                name="time"
-                placeholder="مثلا ۲ تا ۳ روز کاری"
-                className="w-full"
-              />
+              <select name="time" defaultValue="" className="w-full" required>
+                <option value="" disabled>
+                  انتخاب زمان ارسال
+                </option>
+                {SHIPPING_TIME_OPTIONS.map((time) => (
+                  <option key={time} value={time}>
+                    {time}
+                  </option>
+                ))}
+              </select>
 
               <InputError error={state?.errors?.time} />
             </div>

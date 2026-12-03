@@ -158,21 +158,24 @@ export type CouponInput = z.infer<typeof couponSchema>;
 
 const optionalText = z.string().trim().optional().or(z.literal(""));
 
-function isValidNationalCode(value: string): boolean {
-  if (!/^\d{10}$/.test(value) || /^([0-9])\1{9}$/.test(value)) return false;
-  const checkDigit = Number(value[9]);
-  const weightedSum = value.slice(0, 9).split("").reduce((sum, digit, index) => sum + Number(digit) * (10 - index), 0);
-  const remainder = weightedSum % 11;
-  return remainder < 2 ? checkDigit === remainder : checkDigit === 11 - remainder;
-}
+const iranMobileSchema = z.preprocess((value: unknown) => {
+  if (typeof value !== "string") return value;
+  const digits = value.trim();
+  if (/^09\d{9}$/.test(digits)) return digits;
+  if (/^9\d{9}$/.test(digits)) return `0${digits}`;
+  return digits;
+}, z.union([z.literal(""), z.string().regex(/^09\d{9}$/, "شماره موبایل را پس از پیش‌شمارهٔ +۹۸، با ۹ رقم وارد کنید")]).optional());
 
 export const profileSchema = z.object({
   name: z.string().trim().min(3, "نام باید حداقل ۳ کاراکتر باشد"),
   email: z.string().trim().toLowerCase().email("فرمت ایمیل صحیح نیست"),
-  nationalCode: optionalText.refine((value) => value === "" || value === undefined || isValidNationalCode(value), "کد ملی وارد شده صحیح نیست"),
+  nationalCode: optionalText.refine(
+    (value) => value === "" || value === undefined || /^\d{10}$/.test(value),
+    "کد ملی باید دقیقاً ۱۰ رقم باشد",
+  ),
   province: optionalText,
   city: optionalText,
-  phoneNumber: optionalText.refine((value) => value === "" || value === undefined || /^09\d{9}$/.test(value), "شماره تلفن باید با فرمت ۰۹xxxxxxxxx وارد شود"),
+  phoneNumber: iranMobileSchema,
   gender: z.enum(["male", "female", "other"]).optional().or(z.literal("")),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;

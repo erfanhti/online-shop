@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState, type ChangeEvent } from "react";
 import { useSession } from "next-auth/react";
 import { User, Lock, Save } from "lucide-react";
 import { e2p } from "@/utils/replaceNumbers";
@@ -12,6 +12,8 @@ import {
   type PasswordActionState,
 } from "@/actions/profileActions";
 import { useActionToast } from "@/hooks/useActionToast";
+import { IRAN_PROVINCES } from "@/data/iranLocations";
+import PhoneNumberInput from "@/components/elements/PhoneNumberInput";
 
 interface ProfilePageProps {
   user: IUser;
@@ -35,6 +37,10 @@ const initialPasswordState: PasswordActionState = {
 
 export default function ProfilePage({ user }: ProfilePageProps) {
   const { update } = useSession();
+  const [province, setProvince] = useState(user.province ?? "");
+  const [city, setCity] = useState(user.city ?? "");
+  const cities =
+    IRAN_PROVINCES.find((item) => item.name === province)?.cities ?? [];
 
   const [profileState, profileAction, isProfilePending] = useActionState<
     ProfileActionState,
@@ -84,6 +90,8 @@ export default function ProfilePage({ user }: ProfilePageProps) {
             defaultValue={user.email}
             error={profileState?.errors?.email?.[0]}
             disabled={isProfilePending}
+            required
+            autoComplete="email"
           />
           <Field
             label="کد ملی"
@@ -92,27 +100,35 @@ export default function ProfilePage({ user }: ProfilePageProps) {
             defaultValue={user.nationalCode}
             error={profileState?.errors?.nationalCode?.[0]}
             disabled={isProfilePending}
+            inputMode="numeric"
+            maxLength={10}
+            pattern="[0-9]{10}"
+            onChange={keepDigitsOnly}
           />
-          <Field
-            label="استان"
-            name="province"
-            type="text"
-            defaultValue={user.province}
-            error={profileState?.errors?.province?.[0]}
-            disabled={isProfilePending}
-          />
-          <Field
-            label="شهرستان"
-            name="city"
-            type="text"
-            defaultValue={user.city}
-            error={profileState?.errors?.city?.[0]}
-            disabled={isProfilePending}
-          />
-          <Field
-            label="شماره تلفن"
-            name="phoneNumber"
-            type="tel"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <LocationSelect
+              label="استان"
+              name="province"
+              value={province}
+              options={IRAN_PROVINCES.map((item) => item.name)}
+              error={profileState?.errors?.province?.[0]}
+              disabled={isProfilePending}
+              onChange={(value) => {
+                setProvince(value);
+                setCity("");
+              }}
+            />
+            <LocationSelect
+              label="شهرستان"
+              name="city"
+              value={city}
+              options={cities}
+              error={profileState?.errors?.city?.[0]}
+              disabled={isProfilePending || !province}
+              onChange={setCity}
+            />
+          </div>
+          <PhoneNumberInput
             defaultValue={user.phoneNumber}
             error={profileState?.errors?.phoneNumber?.[0]}
             disabled={isProfilePending}
@@ -200,6 +216,59 @@ interface FieldProps {
   defaultValue?: string;
   error?: string;
   disabled: boolean;
+  required?: boolean;
+  inputMode?: "text" | "numeric" | "tel" | "email";
+  maxLength?: number;
+  pattern?: string;
+  autoComplete?: string;
+  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+}
+
+interface LocationSelectProps {
+  label: string;
+  name: string;
+  value: string;
+  options: readonly string[];
+  error?: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}
+
+function LocationSelect({
+  label,
+  name,
+  value,
+  options,
+  error,
+  disabled,
+  onChange,
+}: LocationSelectProps) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label
+        htmlFor={name}
+        className={`text-sm font-medium ${error ? "text-red-500" : "text-gray-600 dark:text-gray-400"}`}
+      >
+        {error || label}
+      </label>
+      <select
+        id={name}
+        name={name}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        className="w-full disabled:opacity-60"
+        required
+      >
+        <option value="">{`انتخاب ${label}`}</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 }
 
 function Field({
@@ -209,6 +278,12 @@ function Field({
   defaultValue,
   error,
   disabled,
+  required,
+  inputMode,
+  maxLength,
+  pattern,
+  autoComplete,
+  onChange,
 }: FieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -224,8 +299,19 @@ function Field({
         type={type}
         defaultValue={defaultValue}
         disabled={disabled}
+        required={required}
+        inputMode={inputMode}
+        maxLength={maxLength}
+        pattern={pattern}
+        autoComplete={autoComplete}
+        onChange={onChange}
         className="w-full"
       />
     </div>
   );
 }
+
+function keepDigitsOnly(event: ChangeEvent<HTMLInputElement>) {
+  event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "");
+}
+

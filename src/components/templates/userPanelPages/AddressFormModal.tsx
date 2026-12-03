@@ -10,6 +10,8 @@ import {
 import { useActionToast } from "@/hooks/useActionToast";
 import type { IAddress } from "@/models/User";
 import { IRAN_PROVINCES } from "@/data/iranLocations";
+import { e2p } from "@/utils/replaceNumbers";
+import PhoneNumberInput from "@/components/elements/PhoneNumberInput";
 
 interface AddressFormModalProps {
   mode: "add" | "edit";
@@ -119,18 +121,17 @@ export default function AddressFormModal({
 
           <div className="grid grid-cols-2 gap-3">
             <FormField
-              label="کد پستی"
+              label="کد پستی (10 رقم)"
               name="postalCode"
               defaultValue={address?.postalCode}
               error={state?.errors?.postalCode?.[0]}
               disabled={isPending}
             />
-            <FormField
-              label="شماره موبایل"
-              name="phoneNumber"
+            <PhoneNumberInput
               defaultValue={address?.phoneNumber}
               error={state?.errors?.phoneNumber?.[0]}
               disabled={isPending}
+              required
             />
           </div>
 
@@ -231,7 +232,7 @@ function FormField({
         htmlFor={name}
         className={`text-sm font-medium ${error ? "text-red-500" : "text-gray-600 dark:text-gray-400"}`}
       >
-        {error || label}
+        {error || e2p(label)}
       </label>
       {as === "textarea" ? (
         <textarea

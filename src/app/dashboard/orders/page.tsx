@@ -13,8 +13,18 @@ import PageSkeleton from "@/components/skeletons/PageSkeletons";
 interface DashboardPageProps {
   searchParams: Promise<{
     page?: string | string[];
+    status?: string | string[];
   }>;
 }
+
+const ORDER_STATUSES = [
+  "pending",
+  "confirmed",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+] as const;
 
 export default function Dashboard({ searchParams }: DashboardPageProps) {
   return (
@@ -38,22 +48,37 @@ async function DashboardContent({ searchParams }: DashboardPageProps) {
 
     await cleanupPendingOrders();
 
-    const { currentPage, skip, limit } = await paginationData(searchParams, 10);
-    const userOrdersFilter = { userId, archivedAt: null };
+    const params = await searchParams;
+    const statusValue = Array.isArray(params.status)
+      ? params.status[0]
+      : params.status;
+    const status = ORDER_STATUSES.find((value) => value === statusValue);
+    const { currentPage, skip, limit } = await paginationData(
+      Promise.resolve(params),
+      10,
+    );
+    const userOrdersFilter = {
+      userId,
+      archivedAt: null,
+      ...(status ? { status } : {}),
+    };
 
-    const [totalOrders, paginatedOrders] = await Promise.all([
+    const [totalOrders, orders] = await Promise.all([
       Order.countDocuments(userOrdersFilter),
-      Order.find(userOrdersFilter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Order.find(userOrdersFilter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
     ]);
-
     const totalPages = Math.ceil(totalOrders / limit);
 
     return (
       <UserOrdersPage
-        orders={JSON.parse(JSON.stringify(paginatedOrders))}
+        orders={JSON.parse(JSON.stringify(orders))}
         currentPage={currentPage}
         totalPages={totalPages}
         totalOrders={totalOrders}
+        activeFilter={status ?? ""}
       />
     );
   } catch (error) {
