@@ -98,9 +98,10 @@ const EditUserModal = ({ userId, name, email, role }: EditUserModalProps) => {
             <input
               name="email"
               type="email"
+              disabled={true}
               value={email}
               readOnly
-              className="w-full"
+              className="w-full cursor-not-allowed opacity-50"
             />
           </div>
 

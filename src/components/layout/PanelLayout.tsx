@@ -78,12 +78,12 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
             href="/panel"
             className="flex items-center gap-2 text-sky-700 dark:text-sky-500 font-bold text-2xl md:text-3xl tracking-tight"
           >
-            پنل ادمین
             <UserStar
               className="text-sky-700 dark:text-sky-500"
               size={28}
-              strokeWidth={3}
+              strokeWidth={2.8}
             />
+            پنل ادمین
           </Link>
         </div>
 
