@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import ThemeHandler from "../elements/ThemeHandler";
 import SignOutButton from "../elements/SignOutButton";
@@ -62,6 +62,21 @@ export default function UserDashboardLayout({
 }: UserDashboardLayoutProps) {
   const pathname = usePathname();
   const [isOpenMenu, setIsOpenMenu] = useState(false);
+
+  useEffect(() => {
+    if (!isOpenMenu) return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+    };
+  }, [isOpenMenu]);
 
   const isActive = (item: NavItem): boolean => {
     if (item.exact) return pathname === item.href;
