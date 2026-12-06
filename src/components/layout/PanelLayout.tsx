@@ -72,7 +72,7 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
   return (
     <div className="relative min-h-screen flex flex-col">
       {/* Header */}
-      <header className="fixed top-0 z-50 w-full h-20 bg-white/40 dark:bg-gray-900 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
+      <header className="sticky md:fixed top-0 z-50 w-full h-20 bg-white/40 dark:bg-gray-900 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-6 shadow-sm">
         <div>
           <Link
             href="/panel"
@@ -105,7 +105,7 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
         </div>
       </header>
 
-      <div className="flex pt-20 h-screen overflow-hidden">
+      <div className="md:flex md:pt-20 md:h-screen md:overflow-hidden">
         {/* Mobile Overlay */}
         {isOpenMenu && (
           <div
@@ -188,7 +188,7 @@ function PanelAdminLayout({ children }: PanelAdminLayoutProps) {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">
+        <main className="p-4 md:flex-1 md:overflow-y-auto md:p-6">
           <div className="max-w-full mx-auto">{children}</div>
         </main>
       </div>

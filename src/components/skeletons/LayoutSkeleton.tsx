@@ -49,23 +49,23 @@ function WorkspaceSkeleton({ variant }: { variant: "dashboard" | "panel" }) {
     <div
       aria-hidden="true"
       dir="rtl"
-      className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-700"
+      className="flex min-h-dvh flex-col bg-gray-50 dark:bg-gray-700"
     >
-      <header className="fixed top-0 z-10 flex h-20 w-full items-center justify-between border-b border-gray-200 bg-white/80 px-6 dark:border-gray-800 dark:bg-gray-900/80">
+      <header className="sticky top-0 z-10 flex h-20 w-full items-center justify-between border-b border-gray-200 bg-white/80 px-6 dark:border-gray-800 dark:bg-gray-900/80 md:fixed">
         <SkeletonBlock className="h-9 w-40" />
         <div className="flex gap-3">
           <SkeletonBlock className="h-10 w-10" />
           <SkeletonBlock className="h-10 w-24" />
         </div>
       </header>
-      <div className="flex h-screen overflow-hidden pt-20">
+      <div className="md:flex md:h-screen md:overflow-hidden md:pt-20">
         <aside className="hidden w-72 shrink-0 space-y-2 border-l border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
           <SkeletonBlock className="mb-5 h-5 w-32" />
           {Array.from({ length: itemCount }, (_, index) => (
             <SkeletonBlock key={index} className="h-11 w-full" />
           ))}
         </aside>
-        <main className="flex-1 space-y-5 overflow-y-auto p-4 md:p-6">
+        <main className="space-y-5 p-4 md:flex-1 md:overflow-y-auto md:p-6">
           <SkeletonBlock className="h-9 w-48" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }, (_, index) => (
