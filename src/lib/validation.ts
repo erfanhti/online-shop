@@ -1,22 +1,24 @@
 import z from "zod";
 
-export const signupSchema = z.object({
-  name: z.string().trim().min(3, "نام شما باید حداقل شامل 3 کاراکتر باشد"),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email("فرمت ایمیل وارد شده صحیح نیست!"),
-  password: z
-    .string()
-    .min(8, "رمز عبور باید حداقل ۸ کاراکتر باشد")
-    .regex(/[A-Za-z]/, "رمز عبور باید حداقل شامل یک حرف انگلیسی باشد")
-    .regex(/[0-9]/, "رمز عبور باید حداقل شامل یک عدد باشد"),
-  confirmPassword: z.string().min(1, "تکرار رمز عبور الزامی است"),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "رمز عبور و تکرار آن یکسان نیستند",
-  path: ["confirmPassword"],
-});
+export const signupSchema = z
+  .object({
+    name: z.string().trim().min(3, "نام شما باید حداقل شامل 3 کاراکتر باشد"),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email("فرمت ایمیل وارد شده صحیح نیست!"),
+    password: z
+      .string()
+      .min(8, "رمز عبور باید حداقل ۸ کاراکتر باشد")
+      .regex(/[A-Za-z]/, "رمز عبور باید حداقل شامل یک حرف انگلیسی باشد")
+      .regex(/[0-9]/, "رمز عبور باید حداقل شامل یک عدد باشد"),
+    confirmPassword: z.string().min(1, "تکرار رمز عبور الزامی است"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "رمز عبور و تکرار آن یکسان نیستند",
+    path: ["confirmPassword"],
+  });
 export type SignupInput = z.infer<typeof signupSchema>;
 
 export const signinSchema = z.object({
@@ -158,14 +160,25 @@ export type CouponInput = z.infer<typeof couponSchema>;
 
 const optionalText = z.string().trim().optional().or(z.literal(""));
 
-const iranMobileSchema = z.preprocess((value: unknown) => {
-  if (typeof value !== "string") return value;
-  const digits = value.trim();
-  if (/^09\d{9}$/.test(digits)) return digits;
-  if (/^9\d{9}$/.test(digits)) return `0${digits}`;
-  return digits;
-}, z.union([z.literal(""), z.string().regex(/^09\d{9}$/, "شماره موبایل را پس از پیش‌شمارهٔ +۹۸، با ۹ رقم وارد کنید")]).optional());
+const iranMobileRegex = /^(?:(?:0?9)|(?:\+?989))\d{9}$/;
 
+const iranMobileSchema = z.preprocess(
+  (value: unknown) => {
+    if (typeof value !== "string") return value;
+    const phoneNumber = value.trim();
+    if (!iranMobileRegex.test(phoneNumber)) return phoneNumber;
+    const nationalNumber = phoneNumber.replace(/^\+?98/, "");
+    return nationalNumber.startsWith("0")
+      ? nationalNumber
+      : `0${nationalNumber}`;
+  },
+  z
+    .union([
+      z.literal(""),
+      z.string().regex(/^09\d{9}$/, "شماره موبایل را به‌صورت صحیح وارد کنید"),
+    ])
+    .optional(),
+);
 export const profileSchema = z.object({
   name: z.string().trim().min(3, "نام باید حداقل ۳ کاراکتر باشد"),
   email: z.string().trim().toLowerCase().email("فرمت ایمیل صحیح نیست"),
@@ -211,7 +224,13 @@ export const addressSchema = z.object({
     .regex(/^\d{10}$/, { error: "کد پستی باید ۱۰ رقم باشد" }),
   phoneNumber: z
     .string()
-    .regex(/^09\d{9}$/, { error: "شماره موبایل را به‌صورت صحیح وارد کنید" }),
+    .regex(iranMobileRegex, { error: "شماره موبایل را به‌صورت صحیح وارد کنید" })
+    .transform((phoneNumber) => {
+      const nationalNumber = phoneNumber.replace(/^\+?98/, "");
+      return nationalNumber.startsWith("0")
+        ? nationalNumber
+        : `0${nationalNumber}`;
+    }),
 });
 export type AddressInput = z.infer<typeof addressSchema>;
 
@@ -263,7 +282,6 @@ export const forgotPasswordSchema = z.object({
 });
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 
-
 export const resetPasswordSchema = z
   .object({
     password: z
@@ -277,5 +295,4 @@ export const resetPasswordSchema = z
     message: "رمز عبور و تکرار آن یکسان نیستند",
     path: ["confirmPassword"],
   });
-  export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
-
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

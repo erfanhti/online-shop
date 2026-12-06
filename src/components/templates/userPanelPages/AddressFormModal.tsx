@@ -129,7 +129,7 @@ export default function AddressFormModal({
             />
             <PhoneNumberInput
               defaultValue={address?.phoneNumber}
-              error={state?.errors?.phoneNumber?.[0]}
+              error={Boolean(state?.errors?.phoneNumber?.length)}
               disabled={isPending}
               required
             />
