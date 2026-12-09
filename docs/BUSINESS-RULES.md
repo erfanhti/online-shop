@@ -10,6 +10,7 @@ This document records the current behavior of the application and serves as a de
 - Panel operations are restricted to users with the `ADMIN` role. Admin authorization must be checked through `requireAdmin`.
 - A user may cancel only their own orders. An admin may cancel any order within the allowed statuses.
 - The public order-tracking flow uses the order number and must not expose sensitive order information.
+- Signup requests are limited to 5 per client IP per 15 minutes. Password-reset requests are limited to 5 per IP per 15 minutes and 3 per normalized email per hour. These limits use Upstash Redis and fail closed when Redis is unavailable.
 
 Sources: [`proxy.ts`](../src/proxy.ts), [`dashboard/layout.tsx`](../src/app/dashboard/layout.tsx), [`requireAdminFn.ts`](../src/utils/requireAdminFn.ts), [`orderActions.ts`](../src/actions/orderActions.ts)
 

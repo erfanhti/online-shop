@@ -337,8 +337,10 @@ export async function getTicketForUser(ticketId: string, page = 1) {
       : { _id: ticketId, userId: user.id };
   const safePage = Math.max(1, page);
   const messageLimit = 10;
-  const [ticket, messages, messageCount] = await Promise.all([
-    Ticket.findOne(query).lean(),
+  const ticket = await Ticket.findOne(query).lean();
+  if (!ticket) return null;
+
+  const [messages, messageCount] = await Promise.all([
     TicketMessage.find({ ticketId })
       .sort({ createdAt: -1 })
       .skip((safePage - 1) * messageLimit)
@@ -346,8 +348,6 @@ export async function getTicketForUser(ticketId: string, page = 1) {
       .lean(),
     TicketMessage.countDocuments({ ticketId }),
   ]);
-
-  if (!ticket) return null;
   const ticketUser = await User_Shop.findById(ticket.userId)
     .select("name")
     .lean();

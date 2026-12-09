@@ -2,10 +2,8 @@
 
 import { useActionState } from "react";
 import { Search, PackageSearch } from "lucide-react";
-import { e2p, sp } from "@/utils/replaceNumbers";
+import { e2p } from "@/utils/replaceNumbers";
 import OrderTimeline from "@/components/modules/mainPage/OrderTimeline";
-import Link from "next/link";
-import PaymentStatusBadge from "@/components/modules/mainPage/PaymentStatusBadge";
 import {
   trackOrder,
   type TrackOrderSuccess,
@@ -153,64 +151,6 @@ function OrderResult({ order }: { order: TrackOrderSuccess["order"] }) {
           statusHistory={order.statusHistory}
           createdAt={order.createdAt}
         />
-        <div className="mt-5">
-          <PaymentStatusBadge
-            status={order.paymentStatus}
-            paymentMethod={order.paymentMethod}
-          />
-        </div>
-      </div>
-
-      {/* محصولات */}
-      <div className="p-5 border-b border-gray-100 dark:border-gray-700">
-        <h4 className="text-sm font-bold text-gray-600 dark:text-gray-400 mb-3">
-          محصولات سفارش
-        </h4>
-        <div className="space-y-2">
-          {order.products?.map((product, i) => (
-            <div
-              key={i}
-              className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700 last:border-0"
-            >
-              <div>
-                <Link
-                  href={`/product/${product.productId}`}
-                  className="text-sm font-medium text-sky-600"
-                >
-                  {product.name}
-                </Link>
-                <p className="text-xs text-gray-400">
-                  {e2p(product.quantity)} عدد × {sp(product.price)} تومان
-                </p>
-              </div>
-              <p className="text-sm font-bold text-gray-700 dark:text-gray-300">
-                {sp(product.price * product.quantity)} تومان
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* خلاصه مالی */}
-      <div className="p-5 space-y-2">
-        <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
-          <span>جمع محصولات</span>
-          <span>{sp(order.subtotal)} تومان</span>
-        </div>
-        <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400">
-          <span>هزینه ارسال</span>
-          <span>{sp(order.shippingCost)} تومان</span>
-        </div>
-        {order.discountAmount > 0 && (
-          <div className="flex justify-between text-sm text-green-600">
-            <span>تخفیف</span>
-            <span>- {sp(order.discountAmount)} تومان</span>
-          </div>
-        )}
-        <div className="flex justify-between font-bold text-gray-800 dark:text-gray-200 border-t border-gray-100 dark:border-gray-700 pt-2 mt-2">
-          <span>جمع کل</span>
-          <span>{sp(order.totalPrice)} تومان</span>
-        </div>
       </div>
     </div>
   );

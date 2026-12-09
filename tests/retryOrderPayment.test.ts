@@ -34,7 +34,7 @@ vi.mock("@/actions/walletActions", () => ({
   decreaseWalletBalance: vi.fn(),
   increaseWalletBalance: vi.fn(),
 }));
-vi.mock("@/actions/emailActions", () => ({ sendOrderConfirmationEmail: vi.fn() }));
+vi.mock("@/services/emailService", () => ({ sendOrderConfirmationEmail: vi.fn() }));
 vi.mock("@/utils/requireAdminFn", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/utils/errorHelpers", () => ({
   isAuthError: vi.fn(() => false),

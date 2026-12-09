@@ -22,7 +22,7 @@ vi.mock("@/models/Cart", () => ({
 vi.mock("@/models/User", () => ({ default: { find: vi.fn(), findById: vi.fn() } }));
 vi.mock("@/utils/zarinpal", () => ({ verifyPayment: verifyPaymentMock }));
 vi.mock("@/actions/orderActions", () => ({ applyStockAndCoupon: vi.fn() }));
-vi.mock("@/actions/emailActions", () => ({ sendOrderConfirmationEmail: vi.fn() }));
+vi.mock("@/services/emailService", () => ({ sendOrderConfirmationEmail: vi.fn() }));
 vi.mock("@/utils/dbTransaction", () => ({
   runTransaction: vi.fn(async (callback: (session: object) => unknown) =>
     callback({ id: "session" }),

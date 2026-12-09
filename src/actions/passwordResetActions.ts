@@ -4,9 +4,11 @@ import crypto from "crypto";
 import connectDB from "@/utils/connectDB";
 import User_Shop from "@/models/User";
 import { hashPassword } from "@/utils/authPassword";
-import { sendResetPasswordEmail } from "@/actions/emailActions";
+import { sendResetPasswordEmail } from "@/services/emailService";
 import { forgotPasswordSchema, resetPasswordSchema } from "@/lib/validation";
 import z from "zod";
+import { headers } from "next/headers";
+import { checkRateLimit } from "@/utils/rateLimit";
 
 type ResetPasswordFormErrors = z.inferFlattenedErrors<
   typeof resetPasswordSchema
@@ -41,9 +43,27 @@ async function requestPasswordResetInternal(
   formData: FormData,
 ): Promise<ForgotPasswordActionState> {
   try {
-    await connectDB();
+    const requestHeaders = await headers();
+    const ip = requestHeaders.get("x-real-ip")?.trim() ||
+      (process.env.NODE_ENV !== "production"
+        ? requestHeaders.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local"
+        : null);
+    if (!ip) throw new Error("Request IP is unavailable");
 
-    const email = formData.get("email") as string;
+    const ipRate = await checkRateLimit({
+      scope: "password-reset-ip",
+      identifier: ip,
+      limit: 5,
+      windowSeconds: 15 * 60,
+    });
+    if (!ipRate.allowed) {
+      return {
+        success: false,
+        message: "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید",
+      };
+    }
+
+    const email = formData.get("email");
 
     const validateFields = forgotPasswordSchema.safeParse({ email });
     if (!validateFields.success) {
@@ -53,6 +73,21 @@ async function requestPasswordResetInternal(
         message: "لطفا خطاهای مشخص شده را اصلاح کنید",
       };
     }
+
+    const emailRate = await checkRateLimit({
+      scope: "password-reset-email",
+      identifier: validateFields.data.email.toLowerCase(),
+      limit: 3,
+      windowSeconds: 60 * 60,
+    });
+    if (!emailRate.allowed) {
+      return {
+        success: false,
+        message: "اگر این ایمیل در سامانه ثبت شده باشد، لینک بازیابی برای آن ارسال می‌شود",
+      };
+    }
+
+    await connectDB();
 
     const user = await User_Shop.findOne({
       email: validateFields.data.email,

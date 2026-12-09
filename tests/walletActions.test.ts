@@ -20,7 +20,7 @@ import {
   completeWalletChargeTransaction,
   decreaseWalletBalance,
   increaseWalletBalance,
-} from "@/actions/walletActions";
+} from "@/services/walletService";
 import Wallet from "@/models/Wallet";
 import WalletTransaction from "@/models/WalletTransaction";
 
@@ -146,5 +146,46 @@ describe("wallet balance mutations", () => {
       { $set: { balanceAfter: 450_000 } },
       { session: undefined },
     );
+  });
+
+  it("requires the pending charge amount and authority to match before crediting", async () => {
+    walletTransactionModel.findOneAndUpdate.mockResolvedValue(null);
+
+    await expect(
+      completeWalletChargeTransaction(
+        "charge-1",
+        userId,
+        150_001,
+        "AUTH-OTHER",
+        "REF-1",
+      ),
+    ).resolves.toBe(false);
+
+    expect(walletTransactionModel.findOneAndUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        _id: "charge-1",
+        userId,
+        type: "charge",
+        status: "pending",
+        amount: 150_001,
+        authority: "AUTH-OTHER",
+        $or: expect.any(Array),
+      }),
+      { $set: { status: "completed", refId: "REF-1" } },
+      { new: true, session: undefined },
+    );
+    expect(walletModel.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it("rejects non-positive and non-finite wallet mutations", async () => {
+    await expect(
+      increaseWalletBalance(userId, 0, "admin_add", "invalid"),
+    ).rejects.toThrow("Invalid wallet amount");
+    await expect(
+      decreaseWalletBalance(userId, Number.POSITIVE_INFINITY, "payment", "invalid"),
+    ).rejects.toThrow("Invalid wallet amount");
+
+    expect(walletModel.findOneAndUpdate).not.toHaveBeenCalled();
+    expect(walletTransactionModel.create).not.toHaveBeenCalled();
   });
 });

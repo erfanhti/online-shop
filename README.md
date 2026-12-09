@@ -264,7 +264,7 @@ npm run seed:admin
 | `ZARINPAL_MERCHANT_ID` | شناسه درگاه زرین‌پال | پرداخت آنلاین |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` و `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | آپلود تصویر از پنل | آپلود تصویر |
 | `RESEND_API_KEY` و `RESEND_FROM_EMAIL` | ارسال ایمیل | ایمیل |
-| `UPSTASH_REDIS_REST_URL` و `UPSTASH_REDIS_REST_TOKEN` | انتشار اعلان زنده میان نمونه‌های سرور | اعلان زنده در استقرار چندنمونه‌ای |
+| `UPSTASH_REDIS_REST_URL` و `UPSTASH_REDIS_REST_TOKEN` | انتشار اعلان زنده و محدودسازی درخواست‌های ثبت‌نام/بازیابی رمز | در استقرار production برای ثبت‌نام و بازیابی رمز لازم است؛ نبودن یا خطای Redis این درخواست‌ها را موقتاً رد می‌کند |
 | `CRON_SECRET` | محافظت از endpoint پاک‌سازی زمان‌بندی‌شده | Vercel Cron |
 | `NEXT_PUBLIC_SITE_URL` | آدرس عمومی برای metadata سایت | اختیاری |
 

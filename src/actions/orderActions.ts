@@ -15,8 +15,12 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
 import { checkoutSchema } from "@/lib/validation";
 import { validateCoupon } from "./couponActions";
-import { decreaseWalletBalance, increaseWalletBalance } from "./walletActions";
-import { sendOrderConfirmationEmail } from "./emailActions";
+import {
+  decreaseWalletBalance,
+  increaseWalletBalance,
+} from "@/services/walletService";
+import { applyStockAndCoupon } from "@/services/orderFulfillmentService";
+import { sendOrderConfirmationEmail } from "@/services/emailService";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import { isAuthError, isInsufficientBalanceError } from "@/utils/errorHelpers";
 import type { ICart } from "@/models/Cart";
@@ -28,6 +32,11 @@ import { createNotification } from "@/utils/createNotification";
 import { requestPayment } from "@/utils/zarinpal";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
+
+interface StockUpdateItem {
+  productId: Types.ObjectId;
+  quantity: number;
+}
 
 interface GetOrdersParams {
   skip: number;
@@ -946,49 +955,6 @@ export async function retryOrderPayment(
   }
 }
 
-interface StockUpdateItem {
-  productId: Types.ObjectId;
-  quantity: number;
-}
-
-export async function applyStockAndCoupon(
-  productsInCart: StockUpdateItem[],
-  orderId: Types.ObjectId,
-  appliedCoupon: string | null,
-  session?: ClientSession,
-) {
-  for (const item of productsInCart) {
-    const updated = await Product.findOneAndUpdate(
-      { _id: item.productId, stock: { $gte: item.quantity } },
-      {
-        $inc: { stock: -item.quantity, totalSold: item.quantity },
-        $push: {
-          salesHistory: {
-            orderId,
-            quantity: item.quantity,
-            soldAt: new Date(),
-          },
-        },
-      },
-      { new: true, session },
-    );
-    if (!updated) throw new Error("موجودی محصول کافی نیست");
-  }
-
-  if (appliedCoupon) {
-    const updated = await Coupon.findOneAndUpdate(
-      {
-        code: appliedCoupon.trim().toUpperCase(),
-        isActive: true,
-        $or: [{ maxUse: null }, { $expr: { $lt: ["$used", "$maxUse"] } }],
-      },
-      { $inc: { used: 1 } },
-      { new: true, session },
-    );
-    if (!updated) throw new Error("کد تخفیف دیگر قابل استفاده نیست");
-  }
-}
-
 interface CancelOrderResult {
   success: boolean;
   message: string;
@@ -1159,9 +1125,13 @@ export async function trackOrder(
       return { success: false, message: "لطفا شماره سفارش را وارد کنید" };
     }
 
+    if (orderNumber.length > 64) {
+      return { success: false, message: "شماره سفارش معتبر نیست" };
+    }
+
     const order = await Order.findOne({ orderNumber })
       .select(
-        "orderNumber status statusHistory createdAt products totalPrice subtotal shippingCost discountAmount paymentStatus paymentMethod",
+        "orderNumber status statusHistory createdAt",
       )
       .lean();
 

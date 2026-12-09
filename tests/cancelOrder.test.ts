@@ -7,11 +7,11 @@ vi.mock("@/utils/dbTransaction", () => ({
     callback({ id: "transaction-session" }),
   ),
 }));
-vi.mock("@/actions/walletActions", () => ({
+vi.mock("@/services/walletService", () => ({
   decreaseWalletBalance: vi.fn(),
   increaseWalletBalance: vi.fn(),
 }));
-vi.mock("@/actions/emailActions", () => ({
+vi.mock("@/services/emailService", () => ({
   sendOrderConfirmationEmail: vi.fn(),
 }));
 vi.mock("@/models/Order", () => ({
@@ -37,7 +37,7 @@ vi.mock("@/app/api/auth/[...nextauth]/route", () => ({ authOptions: {} }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 import { cancelOrder } from "@/actions/orderActions";
-import { increaseWalletBalance } from "@/actions/walletActions";
+import { increaseWalletBalance } from "@/services/walletService";
 import Coupon from "@/models/Coupon";
 import Order from "@/models/Order";
 import Product from "@/models/Product";

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { verifyPayment } from "@/utils/zarinpal";
-import { completeWalletChargeTransaction } from "@/actions/walletActions";
+import { completeWalletChargeTransaction } from "@/services/walletService";
 import WalletTransaction from "@/models/WalletTransaction";
 import connectDB from "@/utils/connectDB";
 import { runTransaction } from "@/utils/dbTransaction";
@@ -23,6 +23,7 @@ export async function GET(req: Request) {
     await connectDB();
     const transaction = await WalletTransaction.findOne({
       _id: transactionId,
+      type: "charge",
       status: "pending",
     });
     if (!transaction) return redirect("already");
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
       );
       return redirect("failed");
     }
-    if (transaction.authority && transaction.authority !== authority)
+    if (!transaction.authority || transaction.authority !== authority)
       return redirect("failed");
     if (status !== "OK") {
       await WalletTransaction.updateOne(
@@ -53,7 +54,7 @@ export async function GET(req: Request) {
     }
 
     await runTransaction(async (session) => {
-      await completeWalletChargeTransaction(
+      const completed = await completeWalletChargeTransaction(
         transactionId,
         transaction.userId.toString(),
         transaction.amount,
@@ -61,6 +62,7 @@ export async function GET(req: Request) {
         result.refId,
         { session },
       );
+      if (!completed) throw new Error("Wallet charge could not be finalized");
     });
     return redirect("success");
   } catch (error) {

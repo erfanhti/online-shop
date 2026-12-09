@@ -1,12 +1,9 @@
 "use server";
 
-import WalletTransaction, {
-  IWalletTransaction,
-} from "@/models/WalletTransaction";
+import WalletTransaction from "@/models/WalletTransaction";
 import Wallet from "@/models/Wallet";
 import connectDB from "@/utils/connectDB";
 import mongoose from "mongoose";
-import type { ClientSession } from "mongoose";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
@@ -14,6 +11,10 @@ import { walletChargeSchema, adminWalletSchema } from "@/lib/validation";
 import { isAuthError, isInsufficientBalanceError } from "@/utils/errorHelpers";
 import { requireAdmin } from "@/utils/requireAdminFn";
 import { z } from "zod";
+import {
+  decreaseWalletBalance,
+  increaseWalletBalance,
+} from "@/services/walletService";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -56,15 +57,6 @@ export interface GetUserWalletResult {
   balance?: number;
 }
 
-// این نوع دقیقاً فیلدهای اختیاری‌ای هست که ممکنه به یک تراکنش اضافه شوند
-type TransactionExtra = Partial<
-  Pick<IWalletTransaction, "orderId" | "authority" | "refId" | "adminId">
->;
-
-export interface WalletMutationOptions {
-  session?: ClientSession;
-}
-
 // ─────────────────────────────────────────
 
 async function getCurrentUserId(): Promise<string | null> {
@@ -83,126 +75,6 @@ async function getOrCreateWallet(userId: string) {
 // ─────────────────────────────────────────
 // افزایش موجودی (اتمیک) + ثبت تراکنش
 // ─────────────────────────────────────────
-export async function increaseWalletBalance(
-  userId: string,
-  amount: number,
-  type: IWalletTransaction["type"],
-  description: string,
-  extra: TransactionExtra = {},
-  options: WalletMutationOptions = {},
-): Promise<number> {
-  const wallet = await Wallet.findOneAndUpdate(
-    { userId },
-    { $inc: { balance: amount } },
-    { new: true, upsert: true, session: options.session },
-  );
-
-  await WalletTransaction.create(
-    [
-      {
-        userId,
-        type,
-        amount,
-        balanceAfter: wallet.balance,
-        status: "completed",
-        description,
-        ...extra,
-      },
-    ],
-    { session: options.session },
-  );
-
-  return wallet.balance;
-}
-
-// ─────────────────────────────────────────
-// کاهش موجودی (اتمیک، با بررسی کفایت موجودی) + ثبت تراکنش
-// ─────────────────────────────────────────
-export async function decreaseWalletBalance(
-  userId: string,
-  amount: number,
-  type: IWalletTransaction["type"],
-  description: string,
-  extra: TransactionExtra = {},
-  options: WalletMutationOptions = {},
-): Promise<number> {
-  const wallet = await Wallet.findOneAndUpdate(
-    { userId, balance: { $gte: amount } },
-    { $inc: { balance: -amount } },
-    { new: true, session: options.session },
-  );
-
-  if (!wallet) {
-    const exists = await Wallet.findOne({ userId }).session(
-      options.session ?? null,
-    );
-    if (!exists)
-      await Wallet.create([{ userId, balance: 0 }], {
-        session: options.session,
-      });
-
-    throw Object.assign(new Error("موجودی کیف پول کافی نیست"), {
-      isInsufficientBalance: true,
-    });
-  }
-
-  await WalletTransaction.create(
-    [
-      {
-        userId,
-        type,
-        amount,
-        balanceAfter: wallet.balance,
-        status: "completed",
-        description,
-        ...extra,
-      },
-    ],
-    { session: options.session },
-  );
-
-  return wallet.balance;
-}
-
-/** Finalizes the original pending gateway charge exactly once. */
-export async function completeWalletChargeTransaction(
-  transactionId: string,
-  userId: string,
-  amount: number,
-  authority: string,
-  refId: string,
-  options: WalletMutationOptions = {},
-): Promise<boolean> {
-  const completed = await WalletTransaction.findOneAndUpdate(
-    { _id: transactionId, userId, type: "charge", status: "pending" },
-    {
-      $set: {
-        status: "completed",
-        authority,
-        refId,
-      },
-    },
-    { new: true, session: options.session },
-  );
-
-  // If another callback won the claim, the caller must not credit again.
-  if (!completed) {
-    return false;
-  }
-
-  const wallet = await Wallet.findOneAndUpdate(
-    { userId },
-    { $inc: { balance: amount } },
-    { new: true, upsert: true, session: options.session },
-  );
-  await WalletTransaction.updateOne(
-    { _id: transactionId, status: "completed" },
-    { $set: { balanceAfter: wallet.balance } },
-    { session: options.session },
-  );
-
-  return true;
-}
 
 // ─────────────────────────────────────────
 // کاربر: تاریخچه تراکنش‌های کیف پول

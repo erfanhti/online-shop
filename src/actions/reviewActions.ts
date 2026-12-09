@@ -43,21 +43,28 @@ export async function submitReview(
         message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
       };
 
-    const numericRating = Number(rating);
+    if (!mongoose.isValidObjectId(productId)) {
+      return { success: false, message: "شناسه محصول معتبر نیست" };
+    }
 
-    if (!productId || numericRating < 1 || numericRating > 5) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return { success: false, message: "امتیاز وارد شده معتبر نیست" };
     }
 
-    if (comment && comment.length > 500) {
+    if (typeof comment !== "string" || comment.length > 500) {
       return { success: false, message: "متن نظر بیش از حد طولانی است" };
+    }
+
+    const productExists = await Product.exists({ _id: productId, isActive: true });
+    if (!productExists) {
+      return { success: false, message: "محصول موردنظر پیدا نشد" };
     }
 
     await Review.create({
       product: productId,
       user: user.user.id,
       rating,
-      comment,
+      comment: comment.trim(),
     });
 
     // محاسبه مجدد و سریع میانگین فقط برای همین محصول
