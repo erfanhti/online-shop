@@ -169,12 +169,16 @@ This enforces one review per user per product. After insertion, `reviewActions.t
 - description;
 - optional order, authority, reference ID, admin ID, and expiration.
 
-Wallet balance must not be assigned directly. Use `increaseWalletBalance` and `decreaseWalletBalance` from `src/actions/walletActions.ts`.
+Wallet balance must not be assigned directly from actions or UI code. The authorized Server Action layer delegates mutations to the server-only `src/services/walletService.ts`; internal callers must use this service rather than exposing the mutation as a public Server Action.
 
 - Increases use `$inc` with `findOneAndUpdate` and create a matching transaction.
 - Decreases use an atomic `{ balance: { $gte: amount } }` condition and fail when funds are insufficient.
 - Wallet transaction creation uses the session when one is provided.
 - Session-aware `create` calls use the array form: `Model.create([document], { session })`.
+
+`completeWalletChargeTransaction` finalizes a pending charge only when the transaction ID, owner, authority, pending status, and recorded amount match the callback. The gateway callback verifies using the persisted transaction amount; never accept a client-supplied amount as the source of truth.
+
+Order stock and coupon fulfillment is implemented in the server-only `src/services/orderFulfillmentService.ts`. It is invoked only from validated, claimed payment flows. It is not a public Server Action and must not be callable independently of a verified paid order.
 
 ## Transactions and Consistency
 

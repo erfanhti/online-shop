@@ -58,6 +58,8 @@ await Model.create([document], { session });
 
 Every action file begins with `"use server"`, followed by imports at the top of the file. Do not place imports between executable statements in a Server Action file.
 
+Every exported function in a `"use server"` module is a remotely invokable entry point. Do not treat an export as private merely because current callers are internal. Authenticate, authorize, and validate at the action boundary. Keep reusable implementation-only code in a separate server module marked with `import "server-only"`; financial and fulfillment logic belongs in `src/services/` and must not be exported as Server Actions.
+
 Actions should:
 
 - derive regular-user identity from `getServerSession(authOptions)`;
@@ -177,7 +179,14 @@ Payment callbacks must be safe to retry. Use conditional updates and claim state
 
 ## Verification
 
-The project currently defines no test or lint script in `package.json`. For TypeScript verification, run:
+The project defines Vitest scripts but no lint script. Run the test suite with:
+
+```bash
+npm test
+npm run test:watch
+```
+
+Test files live in `tests/`. `vitest.config.mts` maps `server-only` to `tests/server-only.ts` so server-only modules can be imported in unit tests. For TypeScript verification, run:
 
 ```bash
 npx tsc --noEmit
@@ -188,5 +197,7 @@ For a production-level verification, run:
 ```bash
 npm run build
 ```
+
+Add focused tests for behavior changes, and run the full suite when practical. Do not treat type-checking as a replacement for behavior tests.
 
 Do not introduce a replacement framework, ORM, form library, or styling system without an explicit request; the repository's current stack is intentional.

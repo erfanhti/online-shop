@@ -11,6 +11,9 @@ This document records the current behavior of the application and serves as a de
 - A user may cancel only their own orders. An admin may cancel any order within the allowed statuses.
 - The public order-tracking flow uses the order number and must not expose sensitive order information.
 - Signup requests are limited to 5 per client IP per 15 minutes. Password-reset requests are limited to 5 per IP per 15 minutes and 3 per normalized email per hour. These limits use Upstash Redis and fail closed when Redis is unavailable.
+- Signup request bodies are capped at 16 KiB, including streamed bodies without a trustworthy `Content-Length` header.
+- Server-only financial and order-fulfillment helpers live in `src/services/`; exported Server Actions must enforce authorization and validate all untrusted arguments themselves.
+- Production IP-based controls use `x-real-ip`. Do not use a client-supplied forwarded-IP value as the production identity.
 
 Sources: [`proxy.ts`](../src/proxy.ts), [`dashboard/layout.tsx`](../src/app/dashboard/layout.tsx), [`requireAdminFn.ts`](../src/utils/requireAdminFn.ts), [`orderActions.ts`](../src/actions/orderActions.ts)
 
@@ -50,7 +53,7 @@ Sources: [`orderActions.ts`](../src/actions/orderActions.ts), [`validation.ts`](
 - A definitive non-success gateway callback marks the matching pending order as failed and cancelled, and releases its checkout lock. Ambiguous verification or connection failures leave the payment pending for later reconciliation.
 - If the gateway explicitly rejects a payment request, the newly created pending order may be removed. If the request outcome is ambiguous, the order is retained without an authority so a later attempt can reuse it and a callback can still be reconciled.
 
-Sources: [`payment/verify/route.ts`](../src/app/api/payment/verify/route.ts), [`orderActions.ts`](../src/actions/orderActions.ts), [`zarinpal.ts`](../src/utils/zarinpal.ts)
+Sources: [`payment/verify/route.ts`](../src/app/api/payment/verify/route.ts), [`orderActions.ts`](../src/actions/orderActions.ts), [`orderFulfillmentService.ts`](../src/services/orderFulfillmentService.ts), [`zarinpal.ts`](../src/utils/zarinpal.ts)
 
 ## 5. Wallet Payments
 
@@ -62,7 +65,7 @@ Sources: [`payment/verify/route.ts`](../src/app/api/payment/verify/route.ts), [`
 - A wallet charge creates a pending transaction with a 30-minute expiration. After a successful callback, the transaction becomes completed and the amount is added to the wallet transactionally.
 - A wallet-charge callback must validate the transaction ID, authority, and amount through Zarinpal. A completed transaction must never be charged again.
 
-Sources: [`walletActions.ts`](../src/actions/walletActions.ts), [`wallet/verify/route.ts`](../src/app/api/wallet/verify/route.ts), [`Wallet.ts`](../src/models/Wallet.ts), [`WalletTransaction.ts`](../src/models/WalletTransaction.ts)
+Sources: [`walletActions.ts`](../src/actions/walletActions.ts), [`walletService.ts`](../src/services/walletService.ts), [`wallet/verify/route.ts`](../src/app/api/wallet/verify/route.ts), [`Wallet.ts`](../src/models/Wallet.ts), [`WalletTransaction.ts`](../src/models/WalletTransaction.ts)
 
 ## 6. Discount Coupons
 

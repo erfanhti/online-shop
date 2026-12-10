@@ -10,6 +10,7 @@ This document describes the architecture that exists in the repository today. It
 - Zod for server-side validation.
 - Tailwind CSS with a mobile-first RTL interface.
 - Zarinpal for sandbox payments, Cloudinary for product images, Resend and React Email for email delivery.
+- Upstash Redis REST API for distributed rate limiting and cross-instance notification delivery.
 - `@/` is the source alias used by internal imports.
 - Cache Components is enabled through `cacheComponents: true` in `next.config.ts`. Routes should produce a prerenderable static shell and stream request-time content through React Suspense boundaries.
 
@@ -118,12 +119,16 @@ API routes are limited to integration boundaries or client-side fetch requiremen
 |---|---|
 | `api/auth/[...nextauth]` | NextAuth handler |
 | `api/auth/signup` | Existing signup endpoint used by the legacy API client |
+| `api/cron/cleanup` | Scheduled cleanup of expired pending payments; protected by `CRON_SECRET` |
+| `api/notifications/stream` | Authenticated per-user Server-Sent Events notification stream |
 | `api/search` | Fetch endpoint used by the client header search |
 | `api/categories` | Fetch endpoint used by the client category menu |
 | `api/payment/verify` | Zarinpal order-payment callback |
 | `api/wallet/verify` | Zarinpal wallet-charge callback |
 
 Do not add an API route for an ordinary form mutation, page query, or internal server-to-server request. Prefer a Server Component plus Server Action. External payment callbacks must remain API routes because Zarinpal calls them directly with query parameters.
+
+The signup route enforces a 16 KiB request-body limit, validates the request with Zod, and applies a distributed IP rate limit before database work. The search route escapes regex input, rejects overly long queries, limits results, and returns lean records. Password-reset requests use both IP and normalized-email limits. These rate limits fail closed when Upstash is missing or unavailable.
 
 ## Component Organization
 
@@ -167,12 +172,13 @@ Models are in `src/models` and include users, products, categories, carts, order
 
 Important domain boundaries:
 
-- `orderActions.ts` owns checkout, order status, payment retry, stock/coupon fulfillment, cancellation, and tracking.
-- `walletActions.ts` owns balance mutations, wallet transactions, wallet charging, and admin wallet adjustments.
+- `orderActions.ts` owns checkout, order status, payment retry, cancellation, and tracking; `src/services/orderFulfillmentService.ts` owns internal stock/coupon fulfillment and is not a public Server Action.
+- `walletActions.ts` exposes authorized wallet operations; `src/services/walletService.ts` owns internal balance mutations and transaction creation.
 - `profileActions.ts` owns profile, password, and embedded-address mutations.
 - `productActions.ts`, `categoryActions.ts`, `couponActions.ts`, and `ShippingMethodActions.ts` own admin catalog configuration.
 - `reviewActions.ts` owns review creation and product rating aggregation.
-- `emailActions.ts` and `src/emails` own order and password-reset email delivery.
+- `emailActions.ts` contains authorized Server Action entry points; `src/services/emailService.ts` and `src/emails` own internal email delivery.
+- `src/services/*` contains server-only implementation modules that must not be exposed as public Server Actions.
 
 ## Payments and Transaction Flow
 
@@ -196,6 +202,9 @@ Wallet charging follows a separate flow through `WalletTransaction` and `api/wal
 - `/dashboard` is guarded by its layout rather than the proxy.
 - Regular user actions use `getServerSession(authOptions)` and validate `session.user.id`.
 - Never trust a user ID supplied by a Client Component when the same identity can be read from the session.
+- Treat every exported function in a `"use server"` module as an externally invokable endpoint; callers must not be trusted to enforce its authentication, authorization, or input validation.
+- Signup is rate-limited by client IP. Password-reset requests are limited by IP and normalized email, using Upstash Redis. Production client IP comes from `x-real-ip`; do not trust a client-supplied `x-forwarded-for` value.
+- Public order tracking returns only status and status history; customer and payment details remain private.
 
 ## Error Handling and Revalidation
 
@@ -215,4 +224,5 @@ Wallet charging follows a separate flow through `WalletTransaction` and `api/wal
 6. Use a transaction for related writes involving money, stock, orders, or coupons.
 7. Add typed action results and Persian user-facing messages.
 8. Revalidate affected paths and verify with `tsc --noEmit` when the change affects TypeScript.
+9. Add or update Vitest coverage in `tests/` for changed behavior. `npm test` runs the suite; `npm run build` checks the production Next.js build.
 
