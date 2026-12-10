@@ -11,7 +11,7 @@
 !.yarn/versions
 
 # graphify output
-/graphify-out/
+**/graphify-out/
 
 # testing
 /coverage
