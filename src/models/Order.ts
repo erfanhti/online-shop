@@ -182,7 +182,7 @@ const orderSchema = new Schema<IOrder>(
             ],
             required: true,
           },
-          changedAt: { type: Date, default: Date.now() },
+          changedAt: { type: Date, default: Date.now },
         },
       ],
       default: [],
