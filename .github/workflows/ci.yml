@@ -36,3 +36,6 @@ jobs:
 
       - name: Check TypeScript
         run: npx tsc --noEmit
+
+      - name: Build application
+        run: npm run build
