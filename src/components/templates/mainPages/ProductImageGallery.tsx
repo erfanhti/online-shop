@@ -4,6 +4,7 @@ import Image from "next/image";
 import React, { useState } from "react";
 import { ChevronRight, ChevronLeft, ZoomIn, ImageIcon } from "lucide-react";
 import { e2p } from "@/utils/replaceNumbers";
+import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
 
 interface IImages {
   url: string;
@@ -14,12 +15,14 @@ interface ProductImageGalleryProps {
   images: IImages[];
   productName: string;
   discount: number;
+  discountEndsAt?: string | Date | null;
 }
 
 export default function ProductImageGallery({
   images,
   productName,
   discount,
+  discountEndsAt,
 }: ProductImageGalleryProps) {
   const validImages = images?.filter((img) => img?.url) || [];
   const [activeIndex, setActiveIndex] = useState<number>(0);
@@ -91,6 +94,9 @@ export default function ProductImageGallery({
           <div className="absolute top-3 right-3 bg-red-600 dark:bg-red-400 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
             {e2p(discount)}٪ تخفیف
           </div>
+        )}
+        {discount > 0 && discountEndsAt && (
+          <DiscountCountdown endsAt={discountEndsAt} className="absolute top-3 left-3" />
         )}
 
         {/* Nav arrows */}

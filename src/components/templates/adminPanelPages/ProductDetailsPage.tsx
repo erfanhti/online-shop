@@ -3,6 +3,7 @@ import { e2p, sp } from "@/utils/replaceNumbers";
 import Image from "next/image";
 import Link from "next/link";
 import type { ICategory } from "@/models/Category";
+import TimedDiscountIndicator from "@/components/modules/adminPanel/TimedDiscountIndicator";
 
 interface ProductDetailsPageProps {
   product: IProduct;
@@ -161,6 +162,10 @@ function ProductDetailsPage({ product, categories }: ProductDetailsPageProps) {
                 {e2p(discount)}%
               </span>
             </div>
+            <TimedDiscountIndicator
+              discount={discount}
+              endsAt={product.discountEndsAt}
+            />
             <div className="flex justify-between items-center pt-4 border-t border-dashed border-gray-200 dark:border-gray-700 mt-4">
               <span className="font-bold text-gray-800 dark:text-gray-300">
                 قیمت فروش نهایی:

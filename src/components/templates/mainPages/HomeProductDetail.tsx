@@ -1,6 +1,9 @@
+"use client";
 import Link from "next/link";
 import { Star, ChevronLeft } from "lucide-react";
 import { sp, e2p } from "@/utils/replaceNumbers";
+import { getProductPricing } from "@/utils/productPricing";
+import { useDiscountClock } from "@/hooks/useDiscountClock";
 import ProductImageGallery from "./ProductImageGallery";
 import ProductPurchaseActions from "./ProductPurchaseActions";
 import RelatedProducts from "./RelatedProducts";
@@ -11,6 +14,8 @@ import AddToWishlistButton from "@/components/modules/mainPage/AddToWishlistButt
 import TrackProductView from "@/components/modules/mainPage/TrackProductView";
 import { IProduct } from "@/models/Product";
 import { IReview } from "@/models/Review";
+import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
+import { isDiscountActive } from "@/utils/productPricing";
 
 interface ProductReview extends Omit<IReview, "user"> {
   user: {
@@ -54,8 +59,11 @@ export default function HomeProductDetail({
     ? `SKU-${String(product.sku).padStart(5, "0")}`
     : null;
 
+  const pricingNow = useDiscountClock(product.discountEndsAt);
+  const hasActiveDiscount = isDiscountActive(product, pricingNow);
+  const pricing = getProductPricing(product, pricingNow);
   const savedAmount =
-    product.discount > 0
+    hasActiveDiscount
       ? Math.round((product.price * product.discount) / 100)
       : 0;
 
@@ -112,6 +120,7 @@ export default function HomeProductDetail({
               images={product.images}
               productName={product.name}
               discount={product.discount}
+              discountEndsAt={product.discountEndsAt}
             />
           </div>
         </div>
@@ -199,7 +208,7 @@ export default function HomeProductDetail({
               <p className="text-gray-400 font-bold text-lg">--- ناموجود ---</p>
             ) : (
               <div className="space-y-2">
-                {product.discount > 0 && (
+                {hasActiveDiscount && (
                   <div className="flex items-center gap-3">
                     <span className="text-gray-400 dark:text-gray-500 line-through text-lg">
                       {sp(product.price)} تومان
@@ -211,12 +220,18 @@ export default function HomeProductDetail({
                 )}
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-black text-sky-700 dark:text-sky-400">
-                    {sp(product.finalPrice)}
+                    {sp(pricing.finalPrice)}
                   </span>
                   <span className="text-lg text-gray-500 dark:text-gray-400">
                     تومان
                   </span>
                 </div>
+                {hasActiveDiscount && product.discountEndsAt && (
+                  <DiscountCountdown
+                    endsAt={product.discountEndsAt}
+                    className="mt-2"
+                  />
+                )}
                 {savedAmount > 0 && (
                   <p className="text-sm text-green-600 dark:text-green-400 font-medium">
                     🎉 {sp(savedAmount)} تومان سود شما از این خرید !

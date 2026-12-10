@@ -1,8 +1,13 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { DollarSign, Image as ImageIcon, Star, TrendingUp } from "lucide-react";
 import { sp, e2p } from "@/utils/replaceNumbers";
 import type { IProduct } from "@/models/Product";
+import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
+import { isDiscountActive } from "@/utils/productPricing";
+import { getProductPricing } from "@/utils/productPricing";
+import { useDiscountClock } from "@/hooks/useDiscountClock";
 
 interface ProductCardProps {
   product: IProduct;
@@ -18,7 +23,9 @@ function ProductCard({ product }: ProductCardProps) {
   const isNew = new Date(product.createdAt) >= oneWeekAgo;
 
   // 2. آیا محصول تخفیف دارد؟ (فرض میکنیم فیلد discount درصد تخفیف است)
-  const hasDiscount = product.discount && product.discount > 0 ? true : false;
+  const now = useDiscountClock(product.discountEndsAt);
+  const pricing = getProductPricing(product, now);
+  const hasDiscount = isDiscountActive(product, now);
   return (
     <Link href={`/product/${product._id}`}>
       <div className="group flex flex-col bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-500">
@@ -37,7 +44,10 @@ function ProductCard({ product }: ProductCardProps) {
           )}
 
           {/* کانتینر بج‌ها (تخفیف و جدید) */}
-          <div className="absolute w-full top-4 flex justify-between  items-center px-4">
+          <div className="absolute inset-x-0 top-3 flex flex-wrap items-start justify-between gap-2 px-3">
+            {hasDiscount && product.discountEndsAt && (
+              <DiscountCountdown endsAt={product.discountEndsAt} />
+            )}
             {/* بج تخفیف (داینامیک) */}
             {hasDiscount && (
               <div className="flex items-center gap-1 bg-red-400 text-white text-xs font-black px-3 py-1.5 rounded-full shadow-lg transition-transform duration-500">
@@ -45,13 +55,13 @@ function ProductCard({ product }: ProductCardProps) {
               </div>
             )}
 
-            {/* بج محصول جدید (داینامیک) */}
+            {/* بج محصول جدید (داینامیک)
             {isNew && (
               <div className="flex items-center gap-1 bg-sky-500 text-white text-xs font-black px-3 py-1.5 rounded-full shadow-lg transition-transform duration-500">
                 <TrendingUp className="w-3 h-3" />
                 <span>جدید</span>
               </div>
-            )}
+            )} */}
           </div>
         </div>
 
@@ -99,7 +109,7 @@ function ProductCard({ product }: ProductCardProps) {
                     <span
                       className={`min-w-0 wrap-break-word font-black text-xl ${hasDiscount ? "text-green-600" : "text-sky-600 dark:text-sky-400"}`}
                     >
-                      {sp(product.finalPrice)}
+                      {sp(pricing.finalPrice)}
                     </span>
                     <span className="shrink-0 text-xs font-bold text-gray-400 dark:text-gray-500">
                       تومان

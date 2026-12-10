@@ -66,6 +66,7 @@ async function addProductInternal(
       description: formData.get("description") as string,
       price: Number(formData.get("price")),
       discount: Number(formData.get("discount")) || 0,
+      discountDurationHours: Number(formData.get("discountDurationHours")) || 0,
       category: formData.get("category") as string,
       brand: formData.get("brand") as string,
       stock: Number(formData.get("stock")),
@@ -87,7 +88,20 @@ async function addProductInternal(
       };
     }
 
-    await Product.create(form);
+    const { discountDurationHours, ...productData } = validateFields.data;
+    await Product.create({
+      ...productData,
+      sku: form.sku,
+      userId,
+      discountEndsAt:
+        productData.discount > 0 && discountDurationHours > 0
+          ? new Date(Date.now() + discountDurationHours * 60 * 60 * 1000)
+          : null,
+      discountDurationHours:
+        productData.discount > 0 && discountDurationHours > 0
+          ? discountDurationHours
+          : null,
+    });
 
     revalidatePath("/panel/products");
 
@@ -188,6 +202,7 @@ async function editProductInternal(
       description: formData.get("description") as string,
       price: Number(formData.get("price")),
       discount: Number(formData.get("discount")) || 0,
+      discountDurationHours: Number(formData.get("discountDurationHours")) || 0,
       category: formData.get("category") as string,
       brand: formData.get("brand") as string,
       stock: Number(formData.get("stock")),
@@ -206,9 +221,22 @@ async function editProductInternal(
       };
     }
 
+    const { discountDurationHours, ...productData } = validateFields.data;
     const updatedProduct = await Product.findByIdAndUpdate(
       productId,
-      { $set: form },
+      {
+        $set: {
+          ...productData,
+          discountEndsAt:
+            productData.discount > 0 && discountDurationHours > 0
+              ? new Date(Date.now() + discountDurationHours * 60 * 60 * 1000)
+              : null,
+          discountDurationHours:
+            productData.discount > 0 && discountDurationHours > 0
+              ? discountDurationHours
+              : null,
+        },
+      },
       { new: true, runValidators: true },
     );
 

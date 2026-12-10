@@ -9,6 +9,8 @@ import { ImageIcon } from "lucide-react";
 import { sp, e2p } from "@/utils/replaceNumbers";
 import { getRecentlyViewed } from "@/utils/recentlyViewed";
 import type { RecentlyViewedProduct } from "@/utils/recentlyViewed";
+import { getProductPricing } from "@/utils/productPricing";
+import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
 
 export default function RecentlyViewedSection() {
   const [products, setProducts] = useState<RecentlyViewedProduct[]>([]);
@@ -33,7 +35,8 @@ export default function RecentlyViewedSection() {
 
       <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none snap-x">
         {products.map((product) => {
-          const hasDiscount = product.discount > 0;
+          const pricing = getProductPricing(product);
+          const hasDiscount = pricing.hasActiveDiscount;
           return (
             <Link
               key={product._id}
@@ -58,6 +61,12 @@ export default function RecentlyViewedSection() {
                       {e2p(product.discount)}٪
                     </span>
                   )}
+                  {hasDiscount && product.discountEndsAt && (
+                    <DiscountCountdown
+                      endsAt={product.discountEndsAt}
+                      className="absolute bottom-2 right-2"
+                    />
+                  )}
                 </div>
                 <div className="p-3">
                   <h3 className="text-xs font-bold text-gray-800 dark:text-gray-200 line-clamp-2 mb-2 leading-5">
@@ -67,7 +76,7 @@ export default function RecentlyViewedSection() {
                     <span className="text-xs text-gray-400">ناموجود</span>
                   ) : (
                     <span className="text-sm font-black text-sky-600 dark:text-sky-400">
-                      {sp(product.finalPrice)}
+                      {sp(pricing.finalPrice)}
                       <span className="text-[10px] font-normal text-gray-400 mr-1">
                         تومان
                       </span>

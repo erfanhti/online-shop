@@ -8,6 +8,8 @@ import { createOrder, type CreateOrderResult } from "@/actions/orderActions";
 import { validateCoupon } from "@/actions/couponActions";
 import toast from "react-hot-toast";
 import { useActionToast } from "@/hooks/useActionToast";
+import { getProductPricing } from "@/utils/productPricing";
+import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
 import {
   MapPin,
   Truck,
@@ -23,7 +25,11 @@ import type { IProduct } from "@/models/Product";
 
 interface CheckoutCartItem {
   _id: string;
-  productId: IProduct | null;
+  productId:
+    | (Omit<IProduct, "discountEndsAt"> & {
+        discountEndsAt?: Date | string | null;
+      })
+    | null;
   quantity: number;
 }
 
@@ -69,9 +75,24 @@ export default function CheckoutPage({
 }: CheckoutPageProps) {
   const router = useRouter();
   const items = (cartData.items ?? []).filter(
-    (item): item is CheckoutCartItem & { productId: IProduct } =>
+    (item): item is CheckoutCartItem & { productId: NonNullable<CheckoutCartItem["productId"]> } =>
       item.productId !== null,
   );
+  const [pricingNow, setPricingNow] = useState(Date.now());
+
+  useEffect(() => {
+    const endTimes = items
+      .map((item) => item.productId.discountEndsAt)
+      .filter((value): value is Date | string => Boolean(value))
+      .map((value) => new Date(value).getTime())
+      .filter((end) => end > Date.now());
+    if (endTimes.length === 0) return;
+    const timer = window.setTimeout(
+      () => setPricingNow(Date.now()),
+      Math.min(...endTimes) - Date.now() + 50,
+    );
+    return () => window.clearTimeout(timer);
+  }, [cartData._id, pricingNow]);
   const initialValue = initialShippingMethods?.[0].value ?? "";
 
   // States
@@ -105,7 +126,7 @@ export default function CheckoutPage({
   const totalProductsPrice = items.reduce(
     (total, item) =>
       total +
-      (item.productId.finalPrice ?? item.productId.price) * item.quantity,
+      getProductPricing(item.productId, pricingNow).finalPrice * item.quantity,
     0,
   );
 

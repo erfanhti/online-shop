@@ -1,3 +1,4 @@
+"use client";
 import {
   ImageIcon,
   Star,
@@ -10,6 +11,9 @@ import { sp, e2p } from "@/utils/replaceNumbers";
 import Link from "next/link";
 import Image from "next/image";
 import type { IProduct } from "@/models/Product";
+import { isDiscountActive } from "@/utils/productPricing";
+import { getProductPricing } from "@/utils/productPricing";
+import { useDiscountClock } from "@/hooks/useDiscountClock";
 
 interface ProductListItemProps {
   product: IProduct;
@@ -20,7 +24,9 @@ function ProductListItem({ product }: ProductListItemProps) {
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
   const isNew = new Date(product.createdAt) >= oneWeekAgo;
-  const hasDiscount = product.discount && product.discount > 0 ? true : false;
+  const now = useDiscountClock(product.discountEndsAt);
+  const pricing = getProductPricing(product, now);
+  const hasDiscount = pricing.hasActiveDiscount;
   const isOutOfStock = product.stock === 0;
 
   return (
@@ -122,7 +128,7 @@ function ProductListItem({ product }: ProductListItemProps) {
                 <span
                   className={`font-black text-lg ${hasDiscount ? "text-green-600" : "text-sky-600 dark:text-sky-400"}`}
                 >
-                  {sp(product.finalPrice)}
+                  {sp(pricing.finalPrice)}
                 </span>
                 <span className="text-[10px] text-gray-400 dark:text-gray-500 font-bold">
                   تومان

@@ -47,9 +47,11 @@ async function getNewestProducts(limit: number = 8) {
 // محصولات دارای تخفیف ویژه
 // ─────────────────────────────────────────
 async function getDiscountedProducts(limit: number = 8) {
+  const now = new Date();
   const products = await Product.find({
     isActive: true,
     discount: { $gt: 0 },
+    $or: [{ discountEndsAt: null }, { discountEndsAt: { $gt: now } }],
     stock: { $gt: 0 },
   })
     .sort({ discount: -1 })

@@ -30,6 +30,7 @@ import type { ClientSession } from "mongoose";
 import { escapeRegex } from "@/utils/sanitizeRegex";
 import { createNotification } from "@/utils/createNotification";
 import { requestPayment } from "@/utils/zarinpal";
+import { getProductPricing } from "@/utils/productPricing";
 
 const serialize = (data: unknown) => JSON.parse(JSON.stringify(data));
 
@@ -528,8 +529,7 @@ async function createOrderInternal(
           message: `موجودی محصول "${item.productId.name}" کافی نیست`,
         };
       }
-      totalPrice +=
-        (item.productId.finalPrice ?? item.productId.price) * item.quantity;
+      totalPrice += getProductPricing(item.productId).finalPrice * item.quantity;
     }
 
     let discountAmount = 0;
@@ -609,7 +609,7 @@ async function createOrderInternal(
         productId: item.productId._id,
         name: item.productId.name,
         quantity: item.quantity,
-        price: item.productId.finalPrice ?? item.productId.price,
+        price: getProductPricing(item.productId).finalPrice,
         image: item.productId.images?.[0]?.url,
       })),
       shippingAddress: form.shippingAddress,

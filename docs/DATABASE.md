@@ -75,7 +75,7 @@ An order stores a snapshot of product name, price, quantity, image, shipping add
 
 ### Product
 
-Product fields include name, description, base price, discount percentage, category, brand, specifications, images, stock, SKU, active state, review statistics, total sold, and sales history.
+Product fields include name, description, base price, discount percentage, optional discount end time and selected duration, category, brand, specifications, images, stock, SKU, active state, review statistics, total sold, and sales history.
 
 - `name` and `sku` are unique.
 - `stock` has a minimum of zero.
@@ -85,7 +85,9 @@ Product fields include name, description, base price, discount percentage, categ
 - Virtuals are included in `toJSON` and `toObject`.
 - `salesHistory[]` stores the order ID, quantity, and sale timestamp for fulfilled items.
 
-The final product price is calculated as:
+The final product price uses the discount only while it is active. A missing end date means a permanent discount; timed discounts expire at `discountEndsAt`.
+
+The discounted product price is calculated as:
 
 ```text
 finalPrice = price - (price × discount / 100)

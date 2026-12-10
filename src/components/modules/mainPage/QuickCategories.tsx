@@ -34,12 +34,12 @@ function QuickCategories({ categories }: QuickCategoriesProps) {
         </h2>
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-3 md:gap-4">
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-6 lg:grid-cols-7">
         {categories.map((cat, index) => (
           <Link
             key={cat._id}
             href={`/filter?category=${cat._id}`}
-            className="group flex flex-col items-center gap-2.5 p-4 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 hover:border-sky-200 dark:hover:border-sky-800 hover:shadow-md transition-all duration-300"
+            className="group flex w-28 shrink-0 snap-start flex-col items-center gap-2.5 rounded-2xl border border-gray-100 bg-white p-4 transition-all duration-300 hover:border-sky-200 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-sky-800 sm:w-auto"
           >
             <div
               className={`w-12 h-12 rounded-xl flex items-center justify-center ${COLORS[index % COLORS.length]} group-hover:scale-110 transition-transform duration-300`}

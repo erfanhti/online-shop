@@ -177,6 +177,16 @@ function EditProductPage({ product, categoryList }: EditProductPageProps) {
               <div>
                 <InputText
                   type="select"
+                  name="discountDurationHours"
+                  label="مدت اعتبار تخفیف"
+                  id="discountDurationHours"
+                  defaultValue={product.discountDurationHours ?? 0}
+                />
+                <InputError error={state?.errors?.discountDurationHours} />
+              </div>
+              <div>
+                <InputText
+                  type="select"
                   name="isActive"
                   label="وضعیت نمایش"
                   id="isActive"

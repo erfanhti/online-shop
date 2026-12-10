@@ -99,8 +99,8 @@ function HomePage({
               <SectionHeader
                 icon={PercentCircle}
                 iconColor="bg-red-500"
-                title="پیشنهادهای شگفت‌انگیز"
-                subtitle="بهترین تخفیف‌های این روزهای فروشگاه"
+                title="تخفیف‌های محدود"
+                subtitle="تخفیف‌های جذاب، تا وقتی کالا موجود است"
                 href="/filter?hasDiscount=true&sort=discount_desc"
               />
               <ProductRow products={discounted} />

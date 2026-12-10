@@ -20,13 +20,15 @@ Sources: [`proxy.ts`](../src/proxy.ts), [`dashboard/layout.tsx`](../src/app/dash
 ## 2. Products, Pricing, and Cart
 
 - Products may be active or inactive, and stock must never become negative.
-- The final product price is calculated from the base price and product discount. Product discounts must be between 0% and 100%.
+- The final product price is calculated from the base price and an active product discount. Product discounts must be between 0% and 100%.
+- A product discount with no end date is permanent. A timed discount is active only while its saved end date is in the future; expired discounts no longer affect displayed prices, cart totals, checkout totals, or new order snapshots.
+- Admins can set timed discounts for 12 hours, 24 hours, 48 hours, or 7 days. Editing a product without changing its selected duration preserves the original duration and restarts it only when the product is saved.
 - Adding a product to the cart increases the quantity of that product by one. Decreasing an item at quantity one removes it from the cart.
 - Each user has one unique cart.
 - Final stock validation happens during checkout. Product availability when an item is added to the cart does not guarantee availability at checkout.
 - Product name, price, and quantity are stored in the order so that historical orders do not depend on later product changes.
 
-Sources: [`Product.ts`](../src/models/Product.ts), [`Cart.ts`](../src/models/Cart.ts), [`cartActions.ts`](../src/actions/cartActions.ts), [`orderActions.ts`](../src/actions/orderActions.ts)
+Sources: [`Product.ts`](../src/models/Product.ts), [`productPricing.ts`](../src/utils/productPricing.ts), [`Cart.ts`](../src/models/Cart.ts), [`cartActions.ts`](../src/actions/cartActions.ts), [`orderActions.ts`](../src/actions/orderActions.ts)
 
 ## 3. Checkout and Amount Calculation
 

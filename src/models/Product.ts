@@ -1,4 +1,5 @@
 import mongoose, { Schema, model, models } from "mongoose";
+import { getProductPricing } from "@/utils/productPricing";
 
 interface ISpec {
   id: string;
@@ -23,6 +24,8 @@ interface IProduct {
   description: string;
   price: number;
   discount: number;
+  discountEndsAt?: Date | null;
+  discountDurationHours?: number | null;
   category: mongoose.Types.ObjectId;
   brand: string;
   specs: ISpec[];
@@ -65,6 +68,8 @@ const productSchema = new Schema<IProduct>(
       min: [0, "تخفیف نمی‌تواند کمتر از 0 باشد"],
       max: [100, "تخفیف نمی‌تواند بیشتر از 100 باشد"],
     },
+    discountEndsAt: { type: Date, default: null },
+    discountDurationHours: { type: Number, default: null, enum: [12, 24, 48, 168, null] },
     category: {
       type: Schema.Types.ObjectId, // اصلاح از mongoose.Schema.Types به Schema.Types برای یکدستی
       ref: "Category",
@@ -123,14 +128,11 @@ const productSchema = new Schema<IProduct>(
 );
 
 productSchema.virtual("finalPrice").get(function (this: IProduct) {
-  if (this.discount > 0) {
-    return this.price - (this.price * this.discount) / 100;
-  }
-  return this.price;
+  return getProductPricing(this).finalPrice;
 });
 
 productSchema.virtual("savedAmount").get(function (this: IProduct) {
-  return (this.price * this.discount) / 100;
+  return getProductPricing(this).savedAmount;
 });
 
 productSchema.index({ category: 1 });

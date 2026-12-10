@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { use, useTransition } from "react";
+import { use, useTransition, useEffect, useState } from "react";
 import { ImageIcon, Minus, Plus, ShoppingCartIcon, Trash2 } from "lucide-react";
 import { CartContext } from "@/context/CartContext";
 import { sp } from "@/utils/replaceNumbers";
@@ -14,10 +14,14 @@ import {
 import Image from "next/image";
 import type { IProduct } from "@/models/Product";
 import type { ICart } from "@/models/Cart";
+import { getProductPricing } from "@/utils/productPricing";
+import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
 
 type PopulatedCartItem = Omit<ICart["items"][number], "productId"> & {
   _id: string;
-  productId: IProduct;
+  productId: Omit<IProduct, "discountEndsAt"> & {
+    discountEndsAt?: Date | string | null;
+  };
 };
 
 interface CartPageProps {
@@ -30,6 +34,22 @@ interface CartPageProps {
 
 export default function CartPage({ cartData }: CartPageProps) {
   const items = cartData?.items ?? [];
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const endTimes = items
+      .map((item) => item.productId.discountEndsAt)
+      .filter((value): value is Date | string => Boolean(value))
+      .map((value) => new Date(value).getTime());
+    if (endTimes.length === 0) return;
+    const nextEnd = Math.min(...endTimes.filter((end) => end > Date.now()));
+    if (!Number.isFinite(nextEnd)) return;
+    const timer = window.setTimeout(
+      () => setNow(Date.now()),
+      Math.max(0, nextEnd - Date.now() + 50),
+    );
+    return () => window.clearTimeout(timer);
+  }, [cartData?._id, now]);
 
   const [isPending, startTransition] = useTransition();
 
@@ -90,13 +110,12 @@ export default function CartPage({ cartData }: CartPageProps) {
 
   const totalPrice = items.reduce(
     (total, item) =>
-      total +
-      (item.productId.finalPrice ?? item.productId.price) * item.quantity,
+      total + getProductPricing(item.productId, now).finalPrice * item.quantity,
     0,
   );
 
   const totalDiscount = items.reduce(
-    (total, item) => total + (item.productId.savedAmount ?? 0) * item.quantity,
+    (total, item) => total + getProductPricing(item.productId, now).savedAmount * item.quantity,
     0,
   );
 
@@ -163,17 +182,22 @@ export default function CartPage({ cartData }: CartPageProps) {
                   </h3>
 
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    قیمت : {sp(item.productId.finalPrice)} تومان
+                    قیمت : {sp(getProductPricing(item.productId, now).finalPrice)} تومان
                   </p>
 
+                  {item.productId.discountEndsAt &&
+                    getProductPricing(item.productId, now).hasActiveDiscount && (
+                      <DiscountCountdown endsAt={item.productId.discountEndsAt} />
+                    )}
+
                   <div className="flex items-center gap-4">
-                    {item.productId.discount > 0 && (
+                    {getProductPricing(item.productId, now).hasActiveDiscount && (
                       <span className="px-2 rounded-full text-sm text-white bg-red-500">
                         % {sp(item.productId.discount)}
                       </span>
                     )}
 
-                    {item.productId.discount > 0 && (
+                    {getProductPricing(item.productId, now).hasActiveDiscount && (
                       <p className="line-through text-gray-500">
                         {sp(item.productId.price)}
                       </p>
@@ -223,7 +247,7 @@ export default function CartPage({ cartData }: CartPageProps) {
 
                     <span className="font-bold text-sky-500">
                       {sp(
-                        (item.productId.finalPrice || item.productId.price) *
+                        getProductPricing(item.productId, now).finalPrice *
                           item.quantity,
                       )}
                       تومان

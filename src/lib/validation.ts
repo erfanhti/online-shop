@@ -43,6 +43,13 @@ export const productSchema = z
       .min(0, "مقدار تخفیف باید بین ۰ تا ۱۰۰ باشد")
       .max(100, "مقدار تخفیف باید عددی مثبت بین 1 تا 100 باشد")
       .default(0),
+    discountDurationHours: z.union([
+      z.literal(0),
+      z.literal(12),
+      z.literal(24),
+      z.literal(48),
+      z.literal(168),
+    ]),
     stock: z.coerce
       .number()
       .int()

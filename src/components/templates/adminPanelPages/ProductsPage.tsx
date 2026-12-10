@@ -13,6 +13,7 @@ import DeleteButton from "@/components/elements/DeleteButton";
 import { FileSearchCorner, SquarePen } from "lucide-react";
 import type { IProduct } from "@/models/Product";
 import type { ICategory } from "@/models/Category";
+import TimedDiscountIndicator from "@/components/modules/adminPanel/TimedDiscountIndicator";
 
 interface ProductStats {
   totalCount: number;
@@ -160,6 +161,10 @@ function ProductsPage({
                       className={`${p.discount > 0 && "text-green-500"}  font-medium`}
                     >
                       {e2p(p.discount)}٪
+                      <TimedDiscountIndicator
+                        discount={p.discount}
+                        endsAt={p.discountEndsAt}
+                      />
                     </td>
                     <td>
                       <span

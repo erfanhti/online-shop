@@ -6,6 +6,9 @@ import { useParams } from "next/navigation";
 import { Image, Search, X } from "lucide-react";
 import { sp } from "@/utils/replaceNumbers";
 import Link from "next/link";
+import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
+import { useDiscountClock } from "@/hooks/useDiscountClock";
+import { getProductPricing } from "@/utils/productPricing";
 
 interface SearchProduct {
   _id: string;
@@ -13,6 +16,7 @@ interface SearchProduct {
   price: number;
   finalPrice?: number;
   discount: number;
+  discountEndsAt?: string | null;
   stock: number;
 }
 
@@ -24,6 +28,11 @@ export default function HeaderSearch() {
   const [searchValue, setSearchValue] = useState<string>("");
   const [results, setResults] = useState<SearchProduct[]>([]);
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const nearestDiscountEnd = results
+    .map((product) => product.discountEndsAt)
+    .filter((value): value is string => Boolean(value))
+    .sort((left, right) => new Date(left).getTime() - new Date(right).getTime())[0];
+  const pricingNow = useDiscountClock(nearestDiscountEnd);
 
   const searchRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -166,8 +175,11 @@ export default function HeaderSearch() {
                       className="text-xs text-emerald-600 dark:text-emerald-400 mt-1"
                       dir="ltr"
                     >
-                      {sp(product.finalPrice ?? product.price)} تومان
+                      {sp(getProductPricing(product, pricingNow).finalPrice)} تومان
                     </span>
+                    {getProductPricing(product, pricingNow).hasActiveDiscount && product.discountEndsAt && (
+                      <DiscountCountdown endsAt={product.discountEndsAt} />
+                    )}
                     {product.discount > 0 && (
                       <div className="flex items-center gap-2">
                         <span className="line-through text-xs dark:text-gray-300">

@@ -69,6 +69,7 @@ interface FilterQuery {
   discount?: number | { $gt?: number };
   stock?: number | { $gt?: number };
   price?: { $gte?: number; $lte?: number };
+  $and?: Record<string, unknown>[];
 }
 
 interface CategoryNode {
@@ -124,14 +125,25 @@ async function FilterContent({ searchParams }: FilterPageProps) {
     const currentView = view === "list" ? "list" : "grid";
 
     const query: FilterQuery = { isActive: true };
+    const now = new Date();
+    const activeDiscountFilter = {
+      discount: { $gt: 0 },
+      $or: [{ discountEndsAt: null }, { discountEndsAt: { $gt: now } }],
+    };
+    const noDiscountFilter = {
+      $or: [
+        { discount: { $lte: 0 } },
+        { discountEndsAt: { $lte: now } },
+      ],
+    };
 
     const selectedCategoryIds = category
       ? await getCategoryDescendantIds(category)
       : [];
     if (selectedCategoryIds.length > 0) query.category = { $in: selectedCategoryIds };
     if (isActive) query.isActive = isActive === "true";
-    if (hasDiscount === "true") query.discount = { $gt: 0 };
-    if (hasDiscount === "false") query.discount = 0;
+    if (hasDiscount === "true") query.$and = [activeDiscountFilter];
+    if (hasDiscount === "false") query.$and = [noDiscountFilter];
     if (stock === "true") query.stock = { $gt: 0 };
     if (stock === "false") query.stock = 0;
     if (minPrice || maxPrice) {
@@ -192,9 +204,9 @@ async function FilterContent({ searchParams }: FilterPageProps) {
           $match: {
             ...categoryCountQuery,
             ...(hasDiscount === "true"
-              ? { discount: { $gt: 0 } }
+              ? activeDiscountFilter
               : hasDiscount === "false"
-                ? { discount: 0 }
+                ? noDiscountFilter
                 : {}),
             ...(stock === "true"
               ? { stock: { $gt: 0 } }
@@ -211,7 +223,24 @@ async function FilterContent({ searchParams }: FilterPageProps) {
         { $match: countBaseQuery },
         {
           $group: {
-            _id: { $cond: [{ $gt: ["$discount", 0] }, "true", "false"] },
+            _id: {
+              $cond: [
+                {
+                  $and: [
+                    { $gt: ["$discount", 0] },
+                    {
+                      $or: [
+                        { $eq: ["$discountEndsAt", null] },
+                        { $eq: [{ $type: "$discountEndsAt" }, "missing"] },
+                        { $gt: ["$discountEndsAt", now] },
+                      ],
+                    },
+                  ],
+                },
+                "true",
+                "false",
+              ],
+            },
             count: { $sum: 1 },
           },
         },

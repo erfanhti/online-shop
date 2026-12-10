@@ -7,6 +7,7 @@ export interface RecentlyViewedProduct {
   price: number;
   finalPrice?: number;
   discount: number;
+  discountEndsAt?: string | Date | null;
   stock: number;
   rating?: number;
   numReviews?: number;
@@ -33,6 +34,7 @@ export function addRecentlyViewed(product: RecentlyViewedProduct) {
       price: product.price,
       finalPrice: product.finalPrice,
       discount: product.discount,
+      discountEndsAt: product.discountEndsAt,
       stock: product.stock,
       rating: product.rating,
       numReviews: product.numReviews,

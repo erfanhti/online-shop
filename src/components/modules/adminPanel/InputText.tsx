@@ -156,6 +156,16 @@ function InputText({
                   <option value="false">غیر فعال</option>
                 </>
               )}
+
+              {name === "discountDurationHours" && (
+                <>
+                  <option value="0">بدون محدودیت زمانی</option>
+                  <option value="12">۱۲ ساعت</option>
+                  <option value="24">۲۴ ساعت</option>
+                  <option value="48">۴۸ ساعت</option>
+                  <option value="168">۷ روز</option>
+                </>
+              )}
             </select>
           )}
         </div>
