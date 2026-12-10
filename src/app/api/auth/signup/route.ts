@@ -4,6 +4,7 @@ import User_Shop from "@/models/User";
 import connectDB from "@/utils/connectDB";
 import { signupSchema } from "@/lib/validation";
 import { checkRateLimit } from "@/utils/rateLimit";
+import { isMongoDuplicateError } from "@/utils/errorHelpers";
 
 const MAX_SIGNUP_BODY_BYTES = 16_384;
 
@@ -142,6 +143,16 @@ export async function POST(req: Request) {
       { status: 201 },
     );
   } catch (error) {
+    if (isMongoDuplicateError(error)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "کاربری با این ایمیل قبلاً ثبت نام کرده است",
+        },
+        { status: 400 },
+      );
+    }
+
     return NextResponse.json(
       {
         success: false,

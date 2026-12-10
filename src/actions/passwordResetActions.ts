@@ -193,26 +193,28 @@ async function resetPasswordInternal(
 
     const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
-    const user = await User_Shop.findOne({
-      resetPasswordToken: hashedToken,
-      resetPasswordExpires: { $gt: new Date() },
-    }).select("+resetPasswordToken +resetPasswordExpires");
+    const hashedPassword = await hashPassword(validateFields.data.password);
+    const consumedToken = await User_Shop.updateOne(
+      {
+        resetPasswordToken: hashedToken,
+        resetPasswordExpires: { $gt: new Date() },
+      },
+      {
+        $set: {
+          password: hashedPassword,
+          resetPasswordToken: null,
+          resetPasswordExpires: null,
+        },
+      },
+    );
 
-    if (!user) {
+    if (consumedToken.modifiedCount !== 1) {
       return {
         success: false,
         message: "لینک بازیابی نامعتبر یا منقضی شده است",
         expired: true,
       };
     }
-
-    const hashedPassword = await hashPassword(validateFields.data.password);
-
-    user.password = hashedPassword;
-    user.resetPasswordToken = null;
-    user.resetPasswordExpires = null;
-
-    await user.save();
 
     return { success: true, message: "رمز عبور شما با موفقیت تغییر یافت" };
   } catch (error) {
