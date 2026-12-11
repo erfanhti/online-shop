@@ -3,7 +3,8 @@
 import type { ChangeEvent } from "react";
 import { useEffect, useState, useRef, useTransition } from "react";
 import { useParams } from "next/navigation";
-import { Image, Search, X } from "lucide-react";
+import { Image as ImageIcon, Search, X } from "lucide-react";
+import Image from "next/image";
 import { sp } from "@/utils/replaceNumbers";
 import Link from "next/link";
 import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
@@ -18,6 +19,7 @@ interface SearchProduct {
   discount: number;
   discountEndsAt?: string | null;
   stock: number;
+  images?: Array<{ url: string }>;
 }
 
 interface SearchResponse {
@@ -31,7 +33,9 @@ export default function HeaderSearch() {
   const nearestDiscountEnd = results
     .map((product) => product.discountEndsAt)
     .filter((value): value is string => Boolean(value))
-    .sort((left, right) => new Date(left).getTime() - new Date(right).getTime())[0];
+    .sort(
+      (left, right) => new Date(left).getTime() - new Date(right).getTime(),
+    )[0];
   const pricingNow = useDiscountClock(nearestDiscountEnd);
 
   const searchRef = useRef<HTMLDivElement | null>(null);
@@ -156,8 +160,18 @@ export default function HeaderSearch() {
                 onClick={() => setIsOpen(false)}
                 className="flex items-center gap-3 p-3 hover:bg-gray-100 dark:hover:bg-gray-900 rounded-xl transition-colors duration-200"
               >
-                <div className="grid place-content-center w-10 h-10 bg-gray-200 dark:bg-gray-800 rounded-lg overflow-hidden shrink-0">
-                  <Image size={20} className="dark:text-gray-300" />
+                <div className="relative grid place-content-center w-12 h-12 bg-gray-200 dark:bg-gray-800 rounded-lg overflow-hidden shrink-0">
+                  {product.images?.[0]?.url ? (
+                    <Image
+                      src={product.images[0].url}
+                      alt={product.name}
+                      fill
+                      sizes="48px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <ImageIcon size={20} className="dark:text-gray-300" />
+                  )}
                 </div>
                 {product.stock < 1 ? (
                   <div className="flex flex-col">
@@ -167,19 +181,33 @@ export default function HeaderSearch() {
                     <span className="mx-auto text-gray-400">---ناموجود---</span>
                   </div>
                 ) : (
-                  <div className="flex flex-col flex-1 min-w-0">
-                    <span className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
-                      {product.name}
-                    </span>
-                    <span
-                      className="text-xs text-emerald-600 dark:text-emerald-400 mt-1"
-                      dir="ltr"
-                    >
-                      {sp(getProductPricing(product, pricingNow).finalPrice)} تومان
-                    </span>
-                    {getProductPricing(product, pricingNow).hasActiveDiscount && product.discountEndsAt && (
-                      <DiscountCountdown endsAt={product.discountEndsAt} />
-                    )}
+                  <div className="flex flex-col flex-1 min-w-0 gap-1">
+                    <div className="flex items-center gap-2">
+                      <div className="flex flex-col gap-1">
+                        <span className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
+                          {product.name}
+                        </span>
+                        <span
+                          className="text-xs text-emerald-600 dark:text-emerald-400"
+                          dir="ltr"
+                        >
+                          {sp(
+                            getProductPricing(product, pricingNow).finalPrice,
+                          )}{" "}
+                          تومان
+                        </span>
+                      </div>
+                      {getProductPricing(product, pricingNow)
+                        .hasActiveDiscount &&
+                        product.discountEndsAt && (
+                          <div className="">
+                            <DiscountCountdown
+                              endsAt={product.discountEndsAt}
+                            />
+                          </div>
+                        )}
+                    </div>
+
                     {product.discount > 0 && (
                       <div className="flex items-center gap-2">
                         <span className="line-through text-xs dark:text-gray-300">
