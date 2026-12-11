@@ -34,7 +34,7 @@ function QuickCategories({ categories }: QuickCategoriesProps) {
         </h2>
       </div>
 
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-6 lg:grid-cols-7">
+      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 scrollbar-none sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:pb-0 md:grid-cols-6 lg:grid-cols-7">
         {categories.map((cat, index) => (
           <Link
             key={cat._id}

@@ -42,7 +42,7 @@ export default function DiscountCountdown({
 
   return (
     <div
-      className={`min-w-30 inline-flex items-center justify-center gap-1.5 bg-teal-600 px-3 py-1.5 text-xs font-bold text-white rounded-full shadow-lg transition-transform duration-500 ${className}`}
+      className={`min-w-32 max-w-36 inline-flex items-center justify-center gap-1.5 bg-teal-600 px-3 py-1.5 text-xs font-bold text-white rounded-full shadow-lg transition-transform duration-500 ${className}`}
       dir="rtl"
       aria-label={`زمان باقی‌مانده تخفیف: ${formatRemaining(remaining)}`}
     >
