@@ -9,17 +9,15 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { isMongoDuplicateError } from "@/utils/errorHelpers";
 import User_Shop from "@/models/User";
 import { createNotification } from "@/utils/createNotification";
+import {
+  enqueueReviewStatsRepair,
+  rebuildReviewStats,
+} from "@/utils/reviewStats";
 
 // ─────────────────────────────────────────
 interface SubmitReviewResult {
   success: boolean;
   message: string;
-}
-
-interface ReviewStats {
-  _id: mongoose.Types.ObjectId;
-  numReviews: number;
-  avgRating: number;
 }
 
 // ─────────────────────────────────────────
@@ -67,24 +65,15 @@ export async function submitReview(
       comment: comment.trim(),
     });
 
-    // محاسبه مجدد و سریع میانگین فقط برای همین محصول
-    const stats = await Review.aggregate<ReviewStats>([
-      { $match: { product: new mongoose.Types.ObjectId(productId) } },
-      {
-        $group: {
-          _id: "$product",
-          numReviews: { $sum: 1 },
-          avgRating: { $avg: "$rating" },
-        },
-      },
-    ]);
-
-    //به‌روزرسانی فیلدهای میانگین و تعداد در محصول
-    if (stats.length > 0) {
-      await Product.findByIdAndUpdate(productId, {
-        numReviews: stats[0].numReviews,
-        rating: Math.round(stats[0].avgRating * 10) / 10,
-      });
+    try {
+      await rebuildReviewStats(productId);
+    } catch (error) {
+      console.error("Review stats update error:", error);
+      try {
+        await enqueueReviewStatsRepair(productId);
+      } catch (queueError) {
+        console.error("Review stats repair enqueue error:", queueError);
+      }
     }
 
     const admins = await User_Shop.find({ role: "ADMIN" }).select("_id").lean();
@@ -100,6 +89,8 @@ export async function submitReview(
     })));
 
     revalidatePath(`/product/${productId}`);
+    revalidatePath("/");
+    revalidatePath("/filter");
 
     return { success: true, message: "امتیاز شما با موفقیت ثبت شد." };
   } catch (error) {

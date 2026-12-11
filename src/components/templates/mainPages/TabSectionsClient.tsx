@@ -53,7 +53,7 @@ export default function TabSectionsClient({
 }: TabSectionsClientProps) {
   const [activeTab, setActiveTab] = useState<TabId>("specs");
 
-  const reviewsCount = reviews.length;
+  const reviewsCount = product.numReviews;
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -112,6 +112,7 @@ export default function TabSectionsClient({
             userId={userId}
             initialReviews={reviews}
             rating={rating}
+            reviewCount={reviewsCount}
           />
         </div>
       </div>

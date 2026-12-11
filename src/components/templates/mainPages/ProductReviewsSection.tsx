@@ -1,6 +1,7 @@
 "use client";
 
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Star, MessageSquare } from "lucide-react";
 import { submitReview } from "@/actions/reviewActions";
 import toast from "react-hot-toast";
@@ -14,7 +15,7 @@ export interface ProductReview {
   };
   rating: number;
   comment?: string;
-  createdAt?: Date;
+  createdAt?: string;
 }
 
 interface ProductReviewsSectionProps {
@@ -22,6 +23,7 @@ interface ProductReviewsSectionProps {
   userId?: string;
   initialReviews: ProductReview[];
   rating: number;
+  reviewCount: number;
 }
 
 export default function ProductReviewsSection({
@@ -29,6 +31,7 @@ export default function ProductReviewsSection({
   userId,
   initialReviews,
   rating,
+  reviewCount,
 }: ProductReviewsSectionProps) {
   const [starHover, setStarHover] = useState<number>(0);
   const [selectedRating, setSelectedRating] = useState<number>(0);
@@ -36,11 +39,8 @@ export default function ProductReviewsSection({
   const formRef = useRef<HTMLFormElement>(null);
 
   const [isPending, startTransition] = useTransition();
-
-  const [reviews, addOptimisticReview] = useOptimistic<
-    ProductReview[],
-    ProductReview
-  >(initialReviews, (state, newReview) => [newReview, ...state]);
+  const router = useRouter();
+  const reviews = initialReviews;
 
   // تعداد نظرات بر اساس امتیاز
   const dist = [5, 4, 3, 2, 1].map((star) => ({
@@ -68,29 +68,7 @@ export default function ProductReviewsSection({
     // مقدار امتیاز را قبل از reset نگه می‌داریم
     const ratingToSubmit = selectedRating;
 
-    // Review موقت برای Optimistic UI
-    const tempReview: ProductReview = {
-      _id: `temp-${crypto.randomUUID()}`,
-      user: {
-        _id: userId,
-        name: "شما",
-      },
-      rating: ratingToSubmit,
-      comment,
-      createdAt: new Date(),
-    };
-
-    // Reset فرم و state
-    setSelectedRating(0);
-    setStarHover(0);
-
-    formRef.current?.reset();
-
     startTransition(async () => {
-      // Optimistic update
-      addOptimisticReview(tempReview);
-
-      // ثبت واقعی Review
       const res = await submitReview(
         productId,
         userId,
@@ -100,13 +78,18 @@ export default function ProductReviewsSection({
 
       if (res.success) {
         toast.success(res.message);
+        setSelectedRating(0);
+        setStarHover(0);
+        formRef.current?.reset();
+        router.refresh();
       } else {
         toast.error(res.message);
       }
     });
   };
 
-  const totalReviews = reviews.length;
+  const totalReviews = reviewCount;
+  const totalTextReviews = reviews.filter((review) => review.comment?.trim()).length;
 
   return (
     <div className="space-y-6">
@@ -135,7 +118,7 @@ export default function ProductReviewsSection({
               </div>
 
               <span className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                بر اساس {e2p(totalReviews)} نظر
+                بر اساس {e2p(totalReviews)} رأی
               </span>
             </div>
 
@@ -256,9 +239,9 @@ export default function ProductReviewsSection({
       </div>
 
       {/* Reviews List */}
-      {reviews.length > 0 ? (
+      {totalTextReviews > 0 ? (
         <div className="space-y-3">
-          {reviews.map((rev) => (
+          {reviews.filter((review) => review.comment?.trim()).map((rev) => (
             <div
               key={rev._id}
               className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5"

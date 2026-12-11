@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { sessionMock } = vi.hoisted(() => ({ sessionMock: vi.fn() }));
+const { enqueueRepairMock, rebuildStatsMock } = vi.hoisted(() => ({
+  enqueueRepairMock: vi.fn(),
+  rebuildStatsMock: vi.fn(),
+}));
 
 vi.mock("@/utils/connectDB", () => ({ default: vi.fn() }));
 vi.mock("next-auth", () => ({ getServerSession: sessionMock }));
@@ -10,14 +14,22 @@ vi.mock("@/utils/errorHelpers", () => ({
   isMongoDuplicateError: vi.fn(() => false),
 }));
 vi.mock("@/utils/createNotification", () => ({ createNotification: vi.fn() }));
+vi.mock("@/utils/reviewStats", () => ({
+  enqueueReviewStatsRepair: enqueueRepairMock,
+  rebuildReviewStats: rebuildStatsMock,
+}));
 vi.mock("@/models/Review", () => ({
   default: { create: vi.fn(), aggregate: vi.fn() },
 }));
 vi.mock("@/models/Product", () => ({
-  default: { exists: vi.fn(), findByIdAndUpdate: vi.fn() },
+  default: { exists: vi.fn() },
 }));
 vi.mock("@/models/User", () => ({
-  default: { find: vi.fn(() => ({ select: vi.fn(() => ({ lean: vi.fn().mockResolvedValue([]) })) })) },
+  default: {
+    find: vi.fn(() => ({
+      select: vi.fn(() => ({ lean: vi.fn().mockResolvedValue([]) })),
+    })),
+  },
 }));
 
 import Review from "@/models/Review";
@@ -34,9 +46,8 @@ beforeEach(() => {
   sessionMock.mockResolvedValue({ user: { id: userId } });
   productModel.exists.mockResolvedValue({ _id: validProductId } as never);
   reviewModel.create.mockResolvedValue({} as never);
-  reviewModel.aggregate.mockResolvedValue([
-    { _id: validProductId, numReviews: 1, avgRating: 5 },
-  ] as never);
+  rebuildStatsMock.mockResolvedValue(undefined);
+  enqueueRepairMock.mockResolvedValue(undefined);
 });
 
 describe("submitReview validation", () => {
@@ -79,5 +90,24 @@ describe("submitReview validation", () => {
       rating: 5,
       comment: "عالی",
     });
+  });
+
+  it("returns success and queues repair when rating stats rebuild fails", async () => {
+    rebuildStatsMock.mockRejectedValueOnce(new Error("database unavailable"));
+
+    const result = await submitReview(validProductId, userId, 5, "ok");
+
+    expect(result.success).toBe(true);
+    expect(enqueueRepairMock).toHaveBeenCalledWith(validProductId);
+  });
+
+  it("still returns success when rebuild and repair queue both fail", async () => {
+    rebuildStatsMock.mockRejectedValueOnce(new Error("database unavailable"));
+    enqueueRepairMock.mockRejectedValueOnce(new Error("database unavailable"));
+
+    const result = await submitReview(validProductId, userId, 5, "ok");
+
+    expect(result.success).toBe(true);
+    expect(reviewModel.create).toHaveBeenCalledOnce();
   });
 });

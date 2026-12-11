@@ -14,6 +14,8 @@ import ShippingMethod from "@/models/ShippingMethod";
 import Ticket from "@/models/Ticket";
 import TicketMessage from "@/models/TicketMessage";
 import Notification from "@/models/Notification";
+import ReviewStatsJob from "@/models/ReviewStatsJob";
+import ReviewStatsCursor from "@/models/ReviewStatsCursor";
 
 const models = [
   Category,
@@ -30,6 +32,8 @@ const models = [
   Ticket,
   TicketMessage,
   Notification,
+  ReviewStatsJob,
+  ReviewStatsCursor,
 ];
 
 async function connectDB() {

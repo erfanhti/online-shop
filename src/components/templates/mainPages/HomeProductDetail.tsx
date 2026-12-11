@@ -17,11 +17,12 @@ import { IReview } from "@/models/Review";
 import DiscountCountdown from "@/components/modules/mainPage/DiscountCountdown";
 import { isDiscountActive } from "@/utils/productPricing";
 
-interface ProductReview extends Omit<IReview, "user"> {
+interface ProductReview extends Omit<IReview, "user" | "createdAt" | "updatedAt"> {
   user: {
     _id: string;
     name: string;
   };
+  createdAt?: string;
 }
 
 interface RelatedProduct extends Omit<IProduct, "category"> {
